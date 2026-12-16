@@ -106,8 +106,8 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <a href="timetable.html" data-nav="timetable" class="${active === 'timetable' ? 'on' : ''}">Timetable</a>
         <a href="tasks.html" data-nav="tasks" class="${active === 'tasks' ? 'on' : ''}">Tasks</a>
         <a href="study.html" data-nav="study" class="${active === 'study' ? 'on' : ''}">Study timer</a>
-        <a href="#" data-nav="habits" data-soon="1">Habits <em>soon</em></a>
-        <a href="#" data-nav="attendance" data-soon="1">Attendance <em>soon</em></a>
+        <a href="habits.html" data-nav="habits" class="${active === 'habits' ? 'on' : ''}">Habits</a>
+        <a href="attendance.html" data-nav="attendance" class="${active === 'attendance' ? 'on' : ''}">Attendance</a>
         <a href="#" data-nav="budget" data-soon="1">Budget <em>soon</em></a>
       </div>
       <div class="app-side-foot">
@@ -333,5 +333,89 @@ export function buildStudy() {
       </div>`;
   return appShell({
     title: 'Study timer', page: 'study', heading: 'Study timer', sub: 'A focus session that stays locked until the clock says so.', body, active: 'study',
+  });
+}
+
+
+/* ---------- HABITS (bullet-journal calendar style) ---------- */
+export function buildHabits() {
+  const body = `
+      <div class="hb-top">
+        <section class="lite-card hb-card">
+          <div class="app-card-head"><h3>My habits</h3><span class="app-count" id="hb-count"></span></div>
+          <form class="app-add hb-add" id="hb-form" novalidate>
+            <input class="auth2-input" id="hb-name" type="text" maxlength="60" placeholder="Add a habit — e.g. Read 20 pages" aria-label="Habit name" autocomplete="off">
+            <button class="btn primary sm" type="submit">Add</button>
+          </form>
+          <div class="hb-tints" id="hb-tint" role="radiogroup" aria-label="Sticker colour">
+            <button type="button" data-tint="butter" class="on" aria-label="Butter"></button>
+            <button type="button" data-tint="blush" aria-label="Blush"></button>
+            <button type="button" data-tint="sage" aria-label="Sage"></button>
+            <button type="button" data-tint="sky" aria-label="Sky"></button>
+            <button type="button" data-tint="peach" aria-label="Peach"></button>
+            <button type="button" data-tint="lavender" aria-label="Lavender"></button>
+            <span class="hb-tints-lab">Sticker colour</span>
+          </div>
+          <ul class="hb-list" id="hb-list"></ul>
+          <p class="app-empty" id="hb-empty">No habits yet. Add one above — a habit is a small thing you repeat.</p>
+          <p class="auth2-note" id="hb-msg" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <section class="lite-card hb-card">
+          <div class="app-card-head"><h3 id="hb-sum-title">Today</h3><span class="app-count" id="hb-today-count"></span></div>
+          <ul class="hb-today" id="hb-today"></ul>
+          <p class="app-empty" id="hb-today-empty">Add a habit first — then it shows up here each day.</p>
+        </section>
+      </div>
+
+      <section class="lite-card hb-cal-card">
+        <div class="hb-cal-head">
+          <h3>Journal calendar</h3>
+          <div class="hb-cal-nav">
+            <button type="button" class="hb-cal-btn" id="hb-prev" aria-label="Previous month">←</button>
+            <span class="hb-cal-month" id="hb-month">—</span>
+            <button type="button" class="hb-cal-btn" id="hb-next" aria-label="Next month">→</button>
+          </div>
+        </div>
+        <div class="hb-cal-week"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="hb-cal" id="hb-cal" aria-live="polite"></div>
+        <div class="hb-legend"><span class="hb-leg"><b class="dot dot-done"></b>done</span><span class="hb-leg"><b class="dot dot-partial"></b>some</span><span class="hb-leg"><b class="dot dot-none"></b>nothing</span></div>
+      </section>`;
+  return appShell({
+    title: 'Habits', page: 'habits', heading: 'Habits', sub: 'Small things, repeated — your journal calendar keeps the streak honest.', body, active: 'habits',
+  });
+}
+
+/* ---------- ATTENDANCE ---------- */
+export function buildAttendance() {
+  const body = `
+      <div class="at-layout">
+        <section class="lite-card at-card">
+          <div class="app-card-head"><h3>Subjects</h3><span class="app-count" id="at-count"></span></div>
+          <form class="app-add" id="at-form" novalidate>
+            <input class="auth2-input" id="at-subject" type="text" maxlength="60" placeholder="Add a subject — e.g. Thermodynamics" aria-label="Subject" autocomplete="off">
+            <input class="auth2-input at-target" id="at-target" type="number" min="1" max="100" value="75" aria-label="Attendance target percent" title="Target % (default 75%)">
+            <button class="btn primary sm" type="submit">Add</button>
+          </form>
+          <p class="auth2-fine" style="text-align:left;margin-top:-4px">Target % — usually 75% (many colleges require it).</p>
+          <ul class="hb-list" id="at-list"></ul>
+          <p class="app-empty" id="at-empty">No subjects yet. Add the ones you need to track.</p>
+          <p class="auth2-note" id="at-msg" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <section class="lite-card at-card" id="at-mark-card" hidden>
+          <div class="app-card-head"><h3>Mark attendance</h3><span class="app-count" id="at-mark-subject"></span></div>
+          <p class="at-date-lab" id="at-mark-date"></p>
+          <div class="at-status" id="at-status" role="group" aria-label="Attendance status">
+            <button type="button" data-status="present" class="on">Present</button>
+            <button type="button" data-status="absent">Absent</button>
+            <button type="button" data-status="cancelled">Class cancelled</button>
+          </div>
+          <button class="auth2-submit" type="button" id="at-save">Save today’s attendance</button>
+          <p class="auth2-fine" style="text-align:left">One entry per subject per day — saving again updates today’s entry.</p>
+        </section>
+      </div>`;
+  return appShell({
+    title: 'Attendance', page: 'attendance', heading: 'Attendance', sub: 'Present, absent or cancelled — with the percentage and how many classes you can miss.', body, active: 'attendance',
   });
 }
