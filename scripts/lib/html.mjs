@@ -54,6 +54,7 @@ export function shell({ title, description, page = '', crumbs = '', main, script
 ${extraHead}
 </head>
 <body data-page="${esc(page)}">
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="sidebar-scrim" id="sidebar-scrim"></div>
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="Primary navigation"></aside>
@@ -76,6 +77,7 @@ ${extraHead}
 <script src="assets/js/screen-render.js"></script>
 <script src="assets/js/site.js"></script>
 ${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
+${scripts.includes('assets/js/site-config.js') ? '' : '<script src="assets/js/site-config.js"></script>\n'}<script src="assets/js/monitor.js"></script>
 </body>
 </html>`;
 }
@@ -199,6 +201,7 @@ ${main}
 <script src="assets/js/screen-render.js"></script>
 <script src="assets/js/public.js"></script>
 ${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
+${scripts.includes('assets/js/site-config.js') ? '' : '<script src="assets/js/site-config.js"></script>\n'}<script src="assets/js/monitor.js"></script>
 </body>
 </html>`;
 }

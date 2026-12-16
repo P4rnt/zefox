@@ -10,7 +10,9 @@
     "screens:render": "node scripts/render-screens.mjs",
     "dev": "node scripts/dev.mjs",
     "figma:sync": "node scripts/figma-sync.mjs",
-    "figma:check": "node scripts/figma-sync.mjs --check"
+    "figma:check": "node scripts/figma-sync.mjs --check",
+    "audit": "node scripts/hardening-audit.mjs",
+    "audit:write": "node scripts/hardening-audit.mjs --write"
   },
   "devDependencies": {
     "@sparticuz/chromium": "^131.0.0",

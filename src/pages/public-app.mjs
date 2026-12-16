@@ -119,7 +119,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <button type="button" id="today-logout">Log out</button>
       </div>
     </aside>
-    <content class="app-main">
+    <main class="app-main" id="main">
       <header class="app-head">
         <div>
           <span class="tag sage" id="today-tag">Loading…</span>
@@ -133,7 +133,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <span>Your space setup is not finished yet — add your course, goal and focus areas.</span>
         <a class="btn butter" href="onboarding.html?edit=1">Finish setup</a>
       </div>
-    </content>
+    </main>
   </div>
   <p class="app-lite-note" id="today-guest" hidden>You are not logged in. <a href="login.html?next=today.html">Log in</a> to open your space.</p>`,
     scripts: SCRIPTS,

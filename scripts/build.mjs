@@ -220,6 +220,7 @@ const templatePage = shell({
           <p class="muted" style="font-size:var(--fs-small);margin-top:12px">Warm cream grid paper, six pastel day-cards, hand-marker headings and doodle stars — translated into the design tokens on this site.</p>
         </div>
         <div class="stack">
+          <div class="table-scroll">
           <table class="spec-table">
             <thead><tr><th>Template element</th><th>Token / component</th><th>Where used</th></tr></thead>
             <tbody>
@@ -232,6 +233,7 @@ const templatePage = shell({
               <tr><td>\"well done!\" sticker energy</td><td class="mono">.sticker-burst text</td><td>Completion states</td></tr>
             </tbody>
           </table>
+          </div>
           <div class="card" style="background:var(--paper-deep)">
             <div class="kicker">Also included: the phone preview</div>
             <p style="margin:0;font-size:var(--fs-small)">Click <b>Preview template in detail</b> to open the modal with the phone mock showing how the template renders a real screen — plus the mapping table above. This is the approval gate: <span class="hl">no screen is generated with anything else</span>.</p>
@@ -415,10 +417,10 @@ const dbPage = shell({
         ${tableGroups.map(([g, tables]) => `
           <div class="card sticker">
             <div class="kicker">${g}</div>
-            <table class="spec-table" style="margin-top:8px">
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
               <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
               <tbody>${tables.map(([t, f]) => `<tr><td class="mono">${t}</td><td>${esc(f)}</td></tr>`).join('')}</tbody>
-            </table>
+            </table></div>
           </div>`).join('')}
       </div>
     </section>

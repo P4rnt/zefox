@@ -125,6 +125,7 @@
   border: 1.5px solid var(--line); background: #fff;
   font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
   white-space: nowrap;
+  max-width: 100%;
 }
 .tag.butter { background: var(--butter); }
 .tag.blush { background: var(--blush); }
@@ -252,3 +253,7 @@
 .chip { padding: 6px 14px; border-radius: var(--radius-pill); border: 1.5px solid var(--line); background: #fff; font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
 .chip.is-active { background: var(--ink); color: var(--paper); }
 .chip.butter.is-active { background: var(--butter); color: var(--ink); }
+
+/* Step 13: skip link for the internal/design shell (public shell already has its own in public.css) */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 200; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: var(--fs-small); transition: top .15s ease; }
+.skip-link:focus { top: 12px; }
