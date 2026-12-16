@@ -4,10 +4,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ROOT, DIST, readModules, write, copyPublic, shell, publicShell, esc, inlineIcon } from './lib/html.mjs';
+import { writeFigmaFiles, checkSync } from './figma-sync.mjs';
 import { buildLanding, buildLogin, buildSignup } from '../src/pages/public-pages.mjs';
 import { buildFeatures, buildPricing, buildAbout, buildDownload, buildFaq } from '../src/pages/public-info.mjs';
 import { buildOnboarding, buildToday, buildTimetable, buildTasks, buildStudy, buildHabits, buildAttendance, buildBudget, buildInsights, buildAccount, buildAdmin } from '../src/pages/public-app.mjs';
-import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildMinors, buildContact } from '../src/pages/public-auth.mjs';
+import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildMinors, buildContact, buildGuardianConsent } from '../src/pages/public-auth.mjs';
 
 const modules = readModules();
 const screensTotal = modules.reduce((n, m) => n + m.screens.length, 0);
@@ -56,6 +57,7 @@ write('insights.html', buildInsights());
 write('account.html', buildAccount());
 write('admin.html', buildAdmin());
 write('parental-consent.html', buildParentalConsent());
+write('guardian-consent.html', buildGuardianConsent());
 write('privacy.html', buildPrivacy());
 write('terms.html', buildTerms());
 write('cookies.html', buildCookies());
@@ -593,5 +595,10 @@ write('manifest.json', JSON.stringify({
   background_color: '#fdf9f0', theme_color: '#fdf9f0', lang: 'en-IN',
   icons: [{ src: 'assets/img/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
 }, null, 2) + '\n');
+
+/* Figma sync export: tokens.css → dist/design/*.json (screens manifest, tokens, naming map) */
+const fig = writeFigmaFiles();
+const figc = checkSync();
+if (!figc.ok) throw new Error('Figma token sync failed: ' + JSON.stringify(figc));
 
 console.log(`✅ Built ${modules.length} module pages + home, template, gallery, database, docs, 404 (${screensTotal} screens) → ${DIST}`);
