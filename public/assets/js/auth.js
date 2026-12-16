@@ -131,9 +131,10 @@
         id: user.uid,
         full_name: d.full_name || user.displayName || null,
         age_band: d.age_band || null,
-        consent_status: d.guardian_required ? 'parental_pending' : 'self',
+        consent_status: d.age_band === 'minor_self' ? 'minor_self_declared' : 'self',
       };
       if (d.dob) body.dob = d.dob;
+      if (d.guardian_required) body.consent_status = 'parental_pending';
       const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?on_conflict=id', {
         method: 'POST',
         headers: {
@@ -143,6 +144,33 @@
           Prefer: 'resolution=merge-duplicates,return=minimal',
         },
         body: JSON.stringify(body),
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  }
+
+
+  /* ---------- record an under-18 declaration in Supabase (zefox_consents) ---------- */
+  async function recordConsent(user, statementVersion, statementHash) {
+    try {
+      if (!user || !(CFG.url && CFG.key)) return false;
+      await ensureClaim(user);
+      const token = await user.getIdToken();
+      const res = await fetch(CFG.url + '/rest/v1/zefox_consents', {
+        method: 'POST',
+        headers: {
+          apikey: CFG.key, Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json', Prefer: 'return=minimal',
+        },
+        body: JSON.stringify({
+          user_id: user.uid,
+          consent_type: 'minor_self_declared',
+          document_version: statementVersion,
+          statement_version: statementVersion,
+          statement_hash: statementHash,
+          coppa_under_13: false,
+          user_agent: (navigator.userAgent || '').slice(0, 300),
+        }),
       });
       return res.ok;
     } catch (e) { return false; }
@@ -248,6 +276,18 @@
       if (!a) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'signup-msg'); return; }
 
       const minor = age < 18;
+      if (minor) {
+        const ack = $('#minor-ack'); const notUnder13 = $('#minor-under13-check');
+        if (notUnder13 && !notUnder13.checked) {
+          showMsg(form, 'Accounts are only for users aged 13 and above. If you are under 13, please do not create an account.', 'err', 'signup-msg');
+          return;
+        }
+        if (ack && !ack.checked) {
+          showMsg(form, 'Please tick the under-18 declaration box to continue.', 'err', 'signup-msg');
+          ack.focus && ack.focus();
+          return;
+        }
+      }
       rememberPending(email);
       setBusy(btn, true, 'Creating account');
       try {
@@ -255,7 +295,12 @@
         const user = cred.user;
         try { await user.updateProfile({ displayName: name }); } catch (e2) {}
         ensureClaim(user);
-        saveDraft(user.uid, { full_name: name, dob: dobVal, age_band: minor ? 'under18' : 'adult', guardian_required: minor });
+        if (minor) { await recordConsent(user, '1.0', 'u18-decl-v1-2026-12-16'); }
+        saveDraft(user.uid, {
+          full_name: name, dob: dobVal,
+          age_band: minor ? 'minor_self' : 'adult',
+          guardian_required: false,
+        });
         try {
           await user.sendEmailVerification({ url: ABS('verify.html'), handleCodeInApp: false });
         } catch (e3) { /* account exists; user can resend from verify page */ }
@@ -289,6 +334,7 @@
       setBusy(btn, true, 'Verifying');
       const landing = (u) => {
         const draft = (u && loadDraft(u.uid)) || {};
+        if (draft.age_band === 'minor_self') return 'auth-done.html?minor=1';
         return draft.guardian_required ? 'parental-consent.html' : 'auth-done.html';
       };
       a.applyActionCode(oobCode).then(async () => {
@@ -334,7 +380,7 @@
           ensureClaim(u);
           const draft = loadDraft(u.uid) || {};
           showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
-          setTimeout(() => { window.location.href = draft.guardian_required ? 'parental-consent.html' : 'auth-done.html'; }, 500);
+          setTimeout(() => { window.location.href = draft.age_band === 'minor_self' ? 'auth-done.html?minor=1' : (draft.guardian_required ? 'parental-consent.html' : 'auth-done.html'); }, 500);
         } else {
           showMsg(form, 'Not verified yet — open the link from the email first, then tap “I’ve clicked the link”.', 'err', 'verify-msg');
         }
@@ -389,7 +435,7 @@
         const draft = loadDraft(u.uid) || {};
         setBusy(btn, false);
         if (draft.guardian_required) {
-          showMsg(form, 'This account is under 18 — parent consent still has to be completed. Taking you there now…', 'ok', 'login-msg');
+          showMsg(form, 'This account needs a parent or guardian confirmation — taking you there now…', 'ok', 'login-msg');
           setTimeout(() => { window.location.href = 'parental-consent.html'; }, 700);
           return;
         }
@@ -492,6 +538,10 @@
       if (fine) fine.innerHTML = (user.emailVerified ? '' : 'Please verify your email — <a href="verify.html">open the verify page</a>. · ')
         + '<a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a>';
       if (draft.guardian_required) { const note = $('#done-age-note'); if (note) note.hidden = false; }
+      else if (draft.age_band === 'minor_self') {
+        const note = $('#done-minor-note'); if (note) note.hidden = false;
+        const t = $('#done-tag'); if (t) t.textContent = 'Signed in · under 18';
+      }
     });
     if (outBtn) outBtn.addEventListener('click', async () => {
       await a.signOut();
