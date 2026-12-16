@@ -11,6 +11,14 @@
 > publishes the `gh-pages` branch at the URL above automatically, and every push to `main`
 > re-publishes it via the workflow.
 
+## 🚀 Deploy (Vercel + GitHub Pages)
+
+- **GitHub Pages** — live at https://p4rnt.github.io/zefox/ (auto-deploys on every push to `main`).
+- **Vercel** — repo is ready: `vercel.json` sets build `npm run build`, output `dist/`, install `npm ci --omit=dev`.
+  Import `P4rnt/zefox` at <https://vercel.com/new> (or run `vercel --prod`), then add the Vercel domain to
+  Firebase authorized domains + Supabase redirect URLs — full checklist in **[`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md)**.
+  Auth links work on both hosts: `siteUrl` in `site-config.js` is computed from `location` (`/zefox/` on `github.io`, `/` elsewhere).
+
 ## 📸 Screen previews
 
 | Home | Template approval (step 1) |
