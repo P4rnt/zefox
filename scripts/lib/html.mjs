@@ -146,7 +146,7 @@ ${main}
     </div>
     <div><h4>Product</h4>
       <a href="index.html#features">Features</a>
-      <a href="index.html#modules">21 modules</a>
+      <a href="index.html#modules">What’s inside</a>
       <a href="template.html">Design system</a>
       <a href="gallery.html">152 screens</a>
       <a href="template.html#approval">Template approval</a>

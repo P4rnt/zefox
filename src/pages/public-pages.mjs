@@ -2,6 +2,7 @@
    Imported by scripts/build.mjs. All pages use the public shell (top navbar,
    no sidebar) so a visitor sees the public website first. */
 import { publicShell, esc, inlineIcon } from '../../scripts/lib/html.mjs';
+import { artStudy, artOffline, artShield, artAvatar } from './public-art.mjs';
 
 const TINT = (t) => (t === 'lav' ? 'lavender' : t);
 const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>`;
@@ -12,7 +13,8 @@ const ico = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 /* ---------- 1. LANDING ---------- */
 export function buildLanding(modules) {
   const total = modules.reduce((n, m) => n + m.screens.length, 0);
-  const marqueeItems = modules.map((m) => `<span class="pmarquee-item"><i style="background:var(--${TINT(m.tint)})"></i>${esc(m.name.replace(' / Today', ''))} · ${m.count}</span>`).join('');
+  const FRIENDLY = { 'onboarding': 'Getting started', 'authentication': 'Your account', 'dashboard-today': 'Today', 'habit-management': 'Habits', 'academic-management': 'Academics', 'study-management': 'Study timer', 'college-management': 'College & attendance', 'examination-revision': 'Exams & revision', 'task-management': 'Tasks', 'calendar-time-management': 'Planner', 'travel-management': 'Travel', 'health-wellness': 'Health & wellness', 'goals-management': 'Goals', 'project-management': 'Projects', 'notes-knowledge': 'Notes', 'finance': 'Money', 'analytics-insights': 'Insights', 'ai-assistant': 'AI assistant', 'notifications': 'Reminders', 'settings-personalization': 'Settings', 'backup-synchronization': 'Backup & sync' };
+  const marqueeItems = modules.map((m) => `<span class="pmarquee-item"><i style="background:var(--${TINT(m.tint)})"></i>${esc(FRIENDLY[m.slug] || m.name.replace(' / Today', ''))}</span>`).join('');
   const marquee = marqueeItems + marqueeItems;
 
   const main = `
@@ -26,7 +28,7 @@ export function buildLanding(modules) {
           <p class="phero-sub reveal" style="--d:120ms">Academics, habits, study sessions, attendance, travel, wellness, goals, notes and money — organised in one offline-first app that works without internet and syncs safely when you're back online.</p>
           <div class="phero-cta reveal" style="--d:180ms">
             <a class="btn primary pill-lg" href="signup.html">Start free — create account ${arrow}</a>
-            <a class="btn butter pill-lg" href="#modules">Explore 21 modules</a>
+            <a class="btn butter pill-lg" href="#modules">See what’s inside</a>
           </div>
           <div class="phero-trust reveal" style="--d:240ms">
             <span>${check} Works offline</span>
@@ -34,7 +36,7 @@ export function buildLanding(modules) {
             <span>${check} Under-18? Parent consent, DPDP-safe</span>
           </div>
         </div>
-        <div class="phero-stage reveal-scale" style="--d:120ms" aria-hidden="true">
+        <div class="phero-stage reveal-scale" style="--d:120ms">
           <div class="phero-ring"></div>
           <div class="phero-ring alt"></div>
           <div class="phero-phone">
@@ -42,10 +44,11 @@ export function buildLanding(modules) {
               <div class="phone-screen">
                 <div class="ps-status"><span>9:41</span><span>Personal Life OS</span><span>100%</span></div>
                 <div class="ps-body" id="hero-phone-body"><div class="ph-note" style="padding:20px">Loading today’s plan…</div></div>
-                <div class="ps-tabs"><span class="on">Today</span><span>Planner</span><span>Habits</span><span>Insights</span></div>
+                <div class="ps-tabs" id="hero-phone-tabs"><span class="on">Today</span><span>Planner</span><span>Habits</span><span>Insights</span></div>
               </div>
             </div>
           </div>
+          <span class="ptouch-hint" aria-hidden="true">${ico('<path d="M9 11V6a2 2 0 014 0v4"/><path d="M13 10V8a2 2 0 014 0v3"/><path d="M17 11v-1a2 2 0 014 0v6a6 6 0 01-6 6h-2a6 6 0 01-6-6v-3a2 2 0 014 0"/>', 14)} Tap the screen</span>
           <div class="pfloat f-streak"><span class="pf-k">Habit streak</span>21 days 🔥<small>Wake up 6:00</small></div>
           <div class="pfloat f-timer"><span class="pf-k">Focus timer</span>24:18<small>Thermodynamics · Unit 3</small></div>
           <div class="pfloat f-sync"><span class="pf-k">Sync</span>Saved offline ✓<small>2 writes queued</small></div>
@@ -117,7 +120,7 @@ export function buildLanding(modules) {
         <div class="psec-head reveal">
           <div class="psec-kicker">What’s inside</div>
           <h2 class="psec-title">Built for the way <em>students</em> actually study.</h2>
-          <p>Twenty-one modules, one source of truth. Every record links to the others — a study session knows its subject and topic; an expense knows its journey.</p>
+          <p>One connected system — not twenty separate apps. Every record links to the others: a study session knows its subject and topic, an expense knows its journey.</p>
         </div>
         <div class="pbento">
           <div class="pbento-card third t-butter reveal">
@@ -174,7 +177,7 @@ export function buildLanding(modules) {
     <!-- ============ NUMBERS BAND ============ -->
     <div class="pnumbers reveal">
       <div class="pnumbers-in">
-        <div class="pnum"><b data-count="21">21</b><span>modules in one app</span></div>
+        <div class="pnum"><b data-count="6">6</b><span>life areas in one place</span></div>
         <div class="pnum"><b data-count="152">152</b><span>designed screens</span></div>
         <div class="pnum"><b data-count="100" data-suffix="%">100%</b><span>offline-first core</span></div>
         <div class="pnum"><b data-count="0">0</b><span>ads or data selling</span></div>
@@ -185,13 +188,31 @@ export function buildLanding(modules) {
     <section class="psec" id="modules">
       <div class="psec-in">
         <div class="psec-head reveal">
-          <div class="psec-kicker">Complete inventory</div>
-          <h2 class="psec-title">21 modules. <em>Pick one</em> to preview.</h2>
-          <p>Click a module to see what it covers and a live screen preview — the same design system across all 152 screens.</p>
+          <div class="psec-kicker">Product tour</div>
+          <h2 class="psec-title">Everything you need, <em>in one place</em>.</h2>
+          <p>Tap the phone to explore the app — every screen is live and touchable. Or pick an area below to see what it does.</p>
         </div>
-        <div id="mod-explorer">
-          <div class="pmodtabs reveal" id="mod-tabs" role="tablist" aria-label="Modules"></div>
-          <div class="pmodpanel reveal" id="mod-panel"></div>
+        <div class="pexp reveal" id="mod-explorer">
+          <div class="pexp-phonecol">
+            <div class="pexp-phonewrap">
+              <div class="phone pexp-phone" id="exp-phone">
+                <div class="phone-screen">
+                  <div class="ps-status"><span>9:41</span><span>Personal Life OS</span><span>100%</span></div>
+                  <div class="ps-body" id="exp-body"></div>
+                  <div class="ps-tabs" id="exp-tabs"><span class="on">Today</span><span>Planner</span><span>Habits</span><span>Insights</span></div>
+                </div>
+              </div>
+              <button class="pexp-arrow prev" id="exp-prev" type="button" aria-label="Previous screen">${ico('<path d="M15 5l-7 7 7 7"/>', 22)}</button>
+              <button class="pexp-arrow next" id="exp-next" type="button" aria-label="Next screen">${ico('<path d="M9 5l7 7-7 7"/>', 22)}</button>
+              <span class="pexp-toast" id="exp-toast" role="status" aria-live="polite">Tap inside to try it</span>
+            </div>
+            <div class="pexp-dots" id="exp-dots" aria-hidden="true"></div>
+            <div class="pexp-caption"><b id="exp-cap-title"></b><span id="exp-cap-sub"></span></div>
+          </div>
+          <div class="pexp-info">
+            <div class="pexp-areas" id="mod-tabs" role="tablist" aria-label="Life areas"></div>
+            <div class="pmodpanel" id="mod-panel"></div>
+          </div>
         </div>
         <div class="row center" style="margin-top:26px">
           <a class="btn butter" href="gallery.html">${inlineIcon('grid', 16)} Open the 152-screen gallery</a>
@@ -206,62 +227,99 @@ export function buildLanding(modules) {
         <div class="psec-head reveal">
           <div class="psec-kicker">How it works</div>
           <h2 class="psec-title">Three steps, <em>two minutes</em>.</h2>
-          <p>No long setup. Start with Today and add modules as your semester goes on.</p>
+          <p>No long setup. Start with Today and turn on only what your semester needs.</p>
         </div>
         <div class="psteps">
           <div class="pstep reveal"><h3>Create your account</h3><p>Email + date of birth. Under 18? A parent or guardian gives verifiable consent (DPDP Rule 10) — then you’re in.</p></div>
-          <div class="pstep reveal" style="--d:80ms"><h3>Pick your life areas</h3><p>Academics, habits, finance, wellness… turn on only what you need. Everything else stays out of your way.</p></div>
+          <div class="pstep reveal" style="--d:80ms"><h3>Pick your life areas</h3><p>Academics, habits, finance, wellness and more — switch on only what you need. Everything else stays out of your way.</p></div>
           <div class="pstep reveal" style="--d:160ms"><h3>Live your day in Today</h3><p>Check your timeline, tick habits, start a focus timer, log an expense. Review the week in Insights.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ TEMPLATE SHOWCASE ============ -->
+    <!-- ============ DESIGN PREVIEW (friendly, no colour/token talk) ============ -->
     <section class="psec" id="design">
       <div class="psec-in">
-        <div class="ptemplate reveal">
-          <div class="ptemplate-swatches" aria-hidden="true">
-            <span style="background:var(--butter)">Butter</span><span style="background:var(--blush)">Blush</span><span style="background:var(--sage)">Sage</span>
-            <span style="background:var(--peach)">Peach</span><span style="background:var(--sky)">Sky</span><span style="background:var(--lavender)">Lavender</span>
-          </div>
+        <div class="psec-head reveal">
+          <div class="psec-kicker">Designed for real student days</div>
+          <h2 class="psec-title">Every piece looks <em>just right</em>.</h2>
+          <p>One clean design language across the whole app — so a timetable entry, a study session or an expense feels familiar the moment you see it.</p>
+        </div>
+        <div class="punit-grid">
+          <article class="punit reveal">
+            <span class="punit-tag" style="background:var(--butter)">Timetable</span>
+            <h4>Tuesday · 09:00</h4>
+            <p class="punit-title">Thermodynamics · Room 204</p>
+            <div class="punit-meta"><span>Lecture 45 min</span><span>Attendance ✓</span></div>
+          </article>
+          <article class="punit reveal" style="--d:70ms">
+            <span class="punit-tag" style="background:var(--blush)">Study session</span>
+            <h4>24:18</h4>
+            <p class="punit-title">Thermodynamics · Unit 3</p>
+            <div class="punit-meta"><span>60 min planned</span><span>Focus timer</span></div>
+          </article>
+          <article class="punit reveal" style="--d:140ms">
+            <span class="punit-tag" style="background:var(--sage)">Habit</span>
+            <h4>Wake up 6:00</h4>
+            <p class="punit-title">21-day streak</p>
+            <div class="punit-meta"><span>Daily target</span><span>History kept</span></div>
+          </article>
+          <article class="punit reveal" style="--d:210ms">
+            <span class="punit-tag" style="background:var(--sky)">Expense</span>
+            <h4>₹240</h4>
+            <p class="punit-title">Food · Hostel mess top-up</p>
+            <div class="punit-meta"><span>Monthly budget</span><span>Category: Food</span></div>
+          </article>
+        </div>
+        <div class="ptemplate reveal" style="margin-top:22px">
           <div>
-            <div class="kicker">Design authority</div>
-            <h3>One Canva template → every screen</h3>
-            <p class="muted" style="font-size:0.92rem;margin:0 0 14px">Cream paper, graph-paper grid, pastel blocks, black rules and marker headings — taken from a free Canva planner template and locked into design tokens, so nothing drifts.</p>
+            <div class="kicker">Made to feel effortless</div>
+            <h3>Simple, warm and easy on the eyes.</h3>
+            <p class="muted" style="font-size:0.92rem;margin:0 0 14px">Soft paper tones, clear headings and generous spacing. Nothing shouts at you, nothing hides — so you can open it between lectures and know exactly where you are.</p>
             <div class="row">
-              <a class="btn primary sm" href="template.html">Open template &amp; tokens ${arrow}</a>
-              <a class="btn sm" href="gallery.html">View 152 screens</a>
+              <a class="btn primary sm" href="gallery.html">See the 152 screens ${arrow}</a>
+              <a class="btn sm" href="template.html">How it’s designed</a>
             </div>
+          </div>
+          <div class="punit-mock" aria-hidden="true">
+            <div class="punit-mock-row"><span class="dot" style="background:var(--butter)"></span><b>Today</b><em>Good morning, Prashant</em></div>
+            <div class="punit-mock-row"><span class="dot" style="background:var(--sage)"></span><b>Next up</b><em>Thermodynamics · 09:00</em></div>
+            <div class="punit-mock-row"><span class="dot" style="background:var(--blush)"></span><b>Habits</b><em>2 of 4 done</em></div>
+            <div class="punit-mock-row"><span class="dot" style="background:var(--sky)"></span><b>This week</b><em>18.5 study hours</em></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ TESTIMONIALS (placeholder) ============ -->
-    <section class="psec">
+    <!-- ============ COMMUNITY FEEDBACK (slider + real users) ============ -->
+    <section class="psec" id="reviews">
       <div class="psec-in">
-        <div class="psec-head center reveal">
-          <div class="psec-kicker">Early access</div>
-          <h2 class="psec-title">What testers are <em>saying</em>.</h2>
-          <p>We’re in free beta — these are early testers from the first college batch.</p>
+        <div class="psec-head reveal">
+          <div class="psec-kicker">From our first users</div>
+          <h2 class="psec-title">Real people, <em>real feedback</em>.</h2>
+          <p>We’re in free beta. Every review here — including yours — is shown as it was written. Swipe or drag to see more.</p>
         </div>
-        <div class="ptestis">
-          <div class="ptesti reveal" style="background:var(--butter)">
-            <div class="stars">★★★★★</div>
-            <p>“Finally I can see which subject actually gets my study time. Thermo was my weak spot and I only realised it after two weeks of Insights.”</p>
-            <div class="who"><span class="av" style="background:var(--blush)">AK</span><div><b>Ankit K.</b><small>B.Tech 2nd year</small></div></div>
-          </div>
-          <div class="ptesti reveal" style="--d:80ms">
-            <div class="stars">★★★★★</div>
-            <p>“Attendance 2% short tha, pata hi nahi chala. Ab har lecture log karta hoon and the percentage is right in front of me.”</p>
-            <div class="who"><span class="av" style="background:var(--sage)">PS</span><div><b>Priya S.</b><small>B.Sc final year</small></div></div>
-          </div>
-          <div class="ptesti reveal" style="--d:160ms;background:var(--sky)">
-            <div class="stars">★★★★★</div>
-            <p>“Hostel me internet nahi hota. App offline bhi chalta hai aur baad me sync ho jaata hai — that’s the whole reason I use it.”</p>
-            <div class="who"><span class="av" style="background:var(--butter)">RM</span><div><b>Rahul M.</b><small>Diploma student</small></div></div>
-          </div>
+        <div class="previews-wrap reveal">
+          <button class="previews-nav prev" id="reviews-prev" type="button" aria-label="Previous reviews">${ico('<path d="M15 5l-7 7 7 7"/>', 20)}</button>
+          <div class="previews-track" id="reviews-track" tabindex="0" aria-label="User reviews, scrollable"></div>
+          <button class="previews-nav next" id="reviews-next" type="button" aria-label="Next reviews">${ico('<path d="M9 5l7 7-7 7"/>', 20)}</button>
         </div>
+        <div class="preview-add reveal" id="review-add">
+          <button class="btn butter" id="review-open" type="button">${ico('<path d="M12 5v14M5 12h14"/>', 16)} Write a review</button>
+          <span class="muted" style="font-size:0.82rem">Used the app? Tell us how it’s going — your review appears right here.</span>
+        </div>
+        <form class="preview-form" id="review-form" hidden novalidate>
+          <div class="preview-form-row">
+            <div class="field"><label for="rv-name">Your name</label><input class="control" id="rv-name" type="text" placeholder="e.g. Priya S." required></div>
+            <div class="field"><label for="rv-role">You are</label><input class="control" id="rv-role" type="text" placeholder="e.g. B.Sc final year"></div>
+          </div>
+          <div class="field"><label for="rv-text">Your feedback</label><textarea class="control" id="rv-text" rows="3" placeholder="What do you like? What should we improve?" required></textarea></div>
+          <div class="row">
+            <button class="btn primary sm" type="submit">Post review</button>
+            <button class="btn sm" type="button" id="review-cancel">Cancel</button>
+            <span class="auth-note" id="review-note" hidden></span>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -301,104 +359,120 @@ export function buildLanding(modules) {
 
   return publicShell({
     title: 'Your whole life, one calm planner',
-    description: `Personal Life OS — 21 modules, ${total} designed screens, offline-first and cloud-synced. Academics, habits, study, attendance, travel, wellness, goals, notes and finance in one free app for students.`,
+    description: `Personal Life OS — one connected planner for academics, habits, study, attendance, travel, wellness, goals, notes and money. Offline-first, cloud-synced, DPDP-ready. ${total} designed screens.`,
     page: 'landing',
     active: 'features',
     main,
   });
 }
 
-/* ---------- 2. AUTH DESIGN PREVIEWS ---------- */
-function authSide({ tint = 'butter', kicker, title, sub, points, sticker }) {
+/* ---------- 2. AUTH DESIGN PREVIEWS (friendly split-card, Tuga-style reference) ---------- */
+const EYE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const GOOGLE = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.2c0-.7-.1-1.3-.2-2H12v3.9h5c-.2 1.1-.9 2.1-2 2.8v2.3h3.2c1.9-1.8 2.8-4.3 2.8-7z" fill="currentColor"/><path d="M12 21c2.7 0 4.9-.9 6.5-2.4l-3.2-2.3c-.9.6-2 1-3.3 1-2.6 0-4.7-1.7-5.5-4H3.2v2.4C4.8 19 8.1 21 12 21z" fill="currentColor"/><path d="M6.5 13.3c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.3H3.2C2.4 8.7 2 10.3 2 12s.4 3.3 1.2 4.7l3.3-2.4z" fill="currentColor"/><path d="M12 6.7c1.5 0 2.8.5 3.8 1.5l2.8-2.8C16.9 3.8 14.7 3 12 3 8.1 3 4.8 5 3.2 8.3l3.3 2.4c.8-2.3 2.9-4 5.5-4z" fill="currentColor"/></svg>`;
+const APPLE = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12.6c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.3-.1-2.4.7-3 .7-.7 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.3 1 8.4.7 1 1.5 2.2 2.6 2.1 1-.04 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.02-.01-2.3-.9-2.3-3.5zM14.6 6.5c.6-.7 1-1.7.9-2.7-.9.04-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z" fill="currentColor"/></svg>`;
+const FACEBOOK = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.6V3.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.4H7.8V13h2.7v8h3z" fill="currentColor"/></svg>`;
+
+function authRight({ slides, tone = 'sage', floats = '' }) {
   return `
-    <div class="auth-side" style="background:var(--${tint})">
-      <div class="kicker">${kicker}</div>
-      <h1>${title}</h1>
-      <p>${sub}</p>
-      <ul class="auth-points">${points.map((p) => `<li>${check} ${p}</li>`).join('')}</ul>
-      ${sticker ? `<span class="sticker-burst auth-sticker">${sticker}</span>` : ''}
+    <aside class="auth2-right" style="background:var(--${tone})">
+      ${floats}
+      ${slides.map((s, i) => `<div class="auth2-slide ${i === 0 ? 'on' : ''}">${s.art}<p>${s.text}</p></div>`).join('')}
+      <div class="auth2-dots">${slides.map((_, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" aria-label="Slide ${i + 1}"></button>`).join('')}</div>
+    </aside>`;
+}
+
+function socialRow() {
+  return `
+    <div class="auth2-or">or continue with</div>
+    <div class="auth2-social">
+      <button type="button" aria-label="Continue with Google (coming soon)" title="Continue with Google — coming soon">${GOOGLE}</button>
+      <button type="button" aria-label="Continue with Apple (coming soon)" title="Continue with Apple — coming soon">${APPLE}</button>
+      <button type="button" aria-label="Continue with Facebook (coming soon)" title="Continue with Facebook — coming soon">${FACEBOOK}</button>
     </div>`;
 }
 
 export function buildLogin() {
   const main = `
   <main class="auth-page" id="main">
-    <div class="auth-wrap reveal-scale">
-      ${authSide({
-        tint: 'butter', kicker: 'Welcome back',
-        title: 'Pick up where you <em>left off</em>.',
-        sub: 'Your data stays yours — sign in to sync across devices.',
-        points: ['Offline-first — your device keeps working', 'Sync is end-to-end encrypted in transit', 'AI never changes a record without your OK'],
-        sticker: 'good to see you!',
-      })}
-      <div class="auth-main">
+    <div class="auth2-card reveal-scale">
+      <div class="auth2-left">
         <span class="auth-demo-tag">Design preview · no backend yet</span>
-        <h2>Log in</h2>
-        <p class="auth-sub">Use the email you signed up with.</p>
-        <form class="auth-form" data-auth-mock="Design preview only — in the real app you would be logged in and taken to Today. No data was sent." novalidate>
-          <div class="field"><label for="login-email">Email address</label><input class="control" id="login-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
-          <div class="field"><label for="login-pass">Password</label><input class="control" id="login-pass" type="password" placeholder="Your password" autocomplete="current-password"></div>
-          <div class="auth-row">
-            <label class="auth-check"><input type="checkbox"> Keep me signed in on this device</label>
-            <a class="btn-link" href="forgot-password.html">Forgot password?</a>
+        <h1>Welcome back!</h1>
+        <p class="auth2-sub">Simplify your day and keep your studies, habits and money in one calm place — pick up right where you left off.</p>
+        <form class="auth2-form" data-auth-mock="Design preview only — in the real app you would be logged in and taken to Today. No data was sent." novalidate>
+          <div class="auth2-inputwrap"><input class="auth2-input" id="login-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
+          <div class="auth2-inputwrap">
+            <input class="auth2-input has-eye" id="login-pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+            <button class="auth2-eye" type="button" aria-label="Show password">${EYE}</button>
           </div>
-          <button class="btn primary pill-lg" type="submit" style="width:100%">Log in</button>
-          <div class="auth-divider">or</div>
-          <button class="btn auth-google" type="button" aria-disabled="true" title="Coming with Supabase auth">${ico('<path d="M21 12.2c0-.7-.1-1.3-.2-2H12v3.9h5c-.2 1.1-.9 2.1-2 2.8v2.3h3.2c1.9-1.8 2.8-4.3 2.8-7z" fill="currentColor" stroke="none"/><path d="M12 21c2.7 0 4.9-.9 6.5-2.4l-3.2-2.3c-.9.6-2 1-3.3 1-2.6 0-4.7-1.7-5.5-4H3.2v2.4C4.8 19 8.1 21 12 21z" fill="currentColor" stroke="none"/><path d="M6.5 13.3c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.3H3.2C2.4 8.7 2 10.3 2 12s.4 3.3 1.2 4.7l3.3-2.4z" fill="currentColor" stroke="none"/><path d="M12 6.7c1.5 0 2.8.5 3.8 1.5l2.8-2.8C16.9 3.8 14.7 3 12 3 8.1 3 4.8 5 3.2 8.3l3.3 2.4c.8-2.3 2.9-4 5.5-4z" fill="currentColor" stroke="none"/>')} Continue with Google <span class="tag plain">soon</span></button>
-          <p class="auth-note" data-auth-msg hidden></p>
+          <a class="auth2-forgot" href="forgot-password.html">Forgot password?</a>
+          <button class="auth2-submit" type="submit">Log in</button>
+          <p class="auth2-note" data-auth-msg hidden></p>
         </form>
-        <div class="auth-alt">
-          <h4>${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 16)} Under 18 (child account)?</h4>
-          <p>Guarded by DPDP Act 2023 §9. A parent/guardian must complete <a href="signup.html#under18" style="font-weight:700;text-decoration:underline">verifiable consent</a> before this account can be used.</p>
-        </div>
-        <div class="auth-swap">New here? <a href="signup.html">Create a free account</a></div>
-        <p class="auth-note" style="margin-top:14px">By continuing you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="privacy.html" style="text-decoration:underline">Privacy Policy</a>.</p>
+        ${socialRow()}
+        <p class="auth2-bottom">Not a member? <a href="signup.html">Register now</a></p>
+        <p class="auth2-fine">Under 18? A parent or guardian must complete <a href="signup.html#under18">verifiable consent</a> (DPDP Act §9). · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
       </div>
+      ${authRight({
+        tone: 'sage',
+        floats: `<span class="auth2-avatar a1">${artAvatar('a')}</span><span class="auth2-avatar a2">${artAvatar('b')}</span>
+          <span class="auth2-float f1">Today · 3 things<small>Thermo · Maths · Gym</small></span>
+          <span class="auth2-float f2">Study streak<small>18 days 🔥</small></span>`,
+        slides: [
+          { art: artStudy(), text: 'Make your day easier and more organised with <b>Personal Life OS</b>' },
+          { art: artOffline(), text: 'Works <b>offline</b> anywhere — syncs safely when you’re back online' },
+          { art: artShield(), text: 'Your data stays <b>yours</b> — no ads, no tracking, DPDP-ready' },
+        ],
+      })}
     </div>
   </main>`;
-  return publicShell({ title: 'Log in', description: 'Log in to Personal Life OS — design preview.', page: 'login', main });
+  return publicShell({ title: 'Log in', description: 'Log in to Personal Life OS — design preview.', page: 'login', bodyClass: 'auth-body', main });
 }
 
 export function buildSignup() {
   const main = `
   <main class="auth-page" id="main">
-    <div class="auth-wrap reveal-scale">
-      ${authSide({
-        tint: 'blush', kicker: 'Create account',
-        title: 'Your <em>calm</em> life OS starts here.',
-        sub: 'Free beta. No ads, no data selling, cancel anytime.',
-        points: ['Date of birth → DPDP-safe age check', 'Under 18? Guardian consent flow, no tracking', 'Export or delete your data anytime'],
-        sticker: 'welcome aboard!',
-      })}
-      <div class="auth-main">
+    <div class="auth2-card reveal-scale">
+      <div class="auth2-left">
         <span class="auth-demo-tag">Design preview · no backend yet</span>
-        <h2>Create your free account</h2>
-        <p class="auth-sub">It takes about two minutes.</p>
-        <form class="auth-form" id="signup-form" novalidate>
-          <div class="field"><label for="su-name">Full name</label><input class="control" id="su-name" type="text" placeholder="Prashant Kumar" autocomplete="name"></div>
-          <div class="field"><label for="su-email">Email address</label><input class="control" id="su-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
-          <div class="field">
-            <label for="dob">Date of birth <span class="muted" style="font-weight:400">(required — DPDP age check)</span></label>
-            <input class="control" id="dob" type="date" max="2026-12-16" autocomplete="bday">
-            <div class="age-gate" id="age-gate">
-              <p>We store your date of birth to confirm you are an adult (18+) or to route you to a guardian consent flow if you are under 18 — as required by the DPDP Act 2023.</p>
-              <div class="age-result" id="age-result" role="status" aria-live="polite"></div>
-            </div>
+        <h1>Hello there!</h1>
+        <p class="auth2-sub">Create your free account and bring your timetable, study timer, habits and budget into one place.</p>
+        <form class="auth2-form" id="signup-form" novalidate>
+          <div class="auth2-inputwrap"><input class="auth2-input" id="su-name" type="text" placeholder="Full name" autocomplete="name" aria-label="Full name"></div>
+          <div class="auth2-inputwrap"><input class="auth2-input" id="su-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
+          <div class="auth2-agebox" id="age-gate">
+            <p><b>Date of birth</b> — we check this to know if you are 18 or older, or to arrange parent consent if you’re under 18 (DPDP Act 2023).</p>
+            <div style="margin-top:8px"><input class="auth2-input" id="dob" type="date" max="2026-12-16" autocomplete="bday" aria-label="Date of birth"></div>
+            <div class="age-result" id="age-result" hidden role="status" aria-live="polite"></div>
           </div>
-          <div class="field"><label for="su-pass">Password</label><input class="control" id="su-pass" type="password" placeholder="At least 8 characters" autocomplete="new-password"><span class="hint">Use a passphrase you don’t reuse anywhere else.</span></div>
-          <label class="auth-check"><input type="checkbox"> I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>, including how my date of birth is used for age verification.</label>
-          <label class="auth-check"><input type="checkbox"> Send me occasional product updates (optional — you can turn this off).</label>
-          <div class="auth-alt" id="parental-note" hidden>
-            <h4>${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 16)} Parent / guardian consent needed (under 18)</h4>
-            <p>Under the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10), we must obtain <b>verifiable consent from a parent or lawful guardian</b> before creating an account for anyone under 18. Next step: guardian verifies identity via DigiLocker / virtual token. <a href="children-privacy.html" style="font-weight:700;text-decoration:underline">Read the policy</a>.</p>
+          <div class="auth2-inputwrap">
+            <input class="auth2-input has-eye" id="su-pass" type="password" placeholder="Password (at least 8 characters)" autocomplete="new-password" aria-label="Password">
+            <button class="auth2-eye" type="button" aria-label="Show password">${EYE}</button>
           </div>
-          <button class="btn primary pill-lg" id="signup-submit" type="submit" style="width:100%">Create free account</button>
-          <p class="auth-note" id="signup-msg" hidden></p>
+          <label class="auth2-checkrow"><input type="checkbox"> I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>, including how my date of birth is used for the age check.</label>
+          <div class="auth2-consent-note" id="parental-note" hidden>
+            <b>Parent / guardian consent needed (under 18)</b><br>
+            Under the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10), a parent or lawful guardian must give <b>verifiable consent</b> before the account is created. Next step: guardian verification via DigiLocker / virtual token. <a href="parental-consent.html" style="font-weight:700;text-decoration:underline">See how it works</a> · <a href="children-privacy.html" style="font-weight:700;text-decoration:underline">Children’s Privacy</a>
+          </div>
+          <button class="auth2-submit" id="signup-submit" type="submit">Create free account</button>
+          <p class="auth2-note" id="signup-msg" hidden></p>
         </form>
-        <div class="auth-swap">Already have an account? <a href="login.html">Log in</a></div>
-        <p class="auth-note" style="margin-top:14px">Data Fiduciary: <b>Zefox</b> · Personal Life OS. Questions? <a href="grievance.html" style="text-decoration:underline">Grievance Redressal</a>.</p>
+        ${socialRow()}
+        <p class="auth2-bottom">Already have an account? <a href="login.html">Log in</a></p>
+        <p class="auth2-fine">Data Fiduciary: <b>Zefox</b> · Personal Life OS · <a href="grievance.html">Grievance Redressal</a></p>
       </div>
+      ${authRight({
+        tone: 'blush',
+        floats: `<span class="auth2-avatar a1">${artAvatar('b')}</span><span class="auth2-avatar a2">${artAvatar('a')}</span>
+          <span class="auth2-float f1">Free beta<small>no card needed</small></span>
+          <span class="auth2-float f2">Offline first<small>works without internet</small></span>`,
+        slides: [
+          { art: artOffline(), text: 'Start on your phone, continue on your laptop — <b>one account</b>, always in sync' },
+          { art: artStudy(), text: 'Your timetable, study sessions and habits — <b>together at last</b>' },
+          { art: artShield(), text: 'No ads, no data selling — <b>built for students, not advertisers</b>' },
+        ],
+      })}
     </div>
   </main>`;
-  return publicShell({ title: 'Create account', description: 'Create your free Personal Life OS account — design preview with DPDP-safe age check.', page: 'signup', main, bodyClass: 'auth-body' });
+  return publicShell({ title: 'Create account', description: 'Create your free Personal Life OS account — design preview with DPDP-safe age check.', page: 'signup', bodyClass: 'auth-body', main });
 }

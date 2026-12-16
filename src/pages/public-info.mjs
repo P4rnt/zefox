@@ -21,7 +21,7 @@ export function buildFeatures(modules) {
     <section class="pinfo-hero">
       <div class="kicker reveal">Features</div>
       <h1 class="reveal" style="--d:60ms">Everything a student needs, <em>in one calm place</em>.</h1>
-      <p class="reveal" style="--d:120ms">Personal Life OS brings together 21 modules across academics, habits, study, health, travel, goals and money — offline-first, private by design and DPDP-ready.</p>
+      <p class="reveal" style="--d:120ms">Personal Life OS brings your academics, habits, study, health, travel, goals and money into one place — offline-first, private by design and DPDP-ready.</p>
       <div class="row reveal" style="--d:180ms">
         <a class="btn primary pill-lg" href="signup.html">Create free account ${arrow}</a>
         <a class="btn pill-lg" href="gallery.html">See all 152 screens</a>
@@ -46,13 +46,13 @@ export function buildFeatures(modules) {
         </div>
       </div>
       <div class="psec-head reveal" style="margin:44px 0 6px">
-        <div class="psec-kicker">The 21 modules</div>
+        <div class="psec-kicker">What’s inside</div>
         <h2 class="psec-title" style="font-size:clamp(1.6rem,3.2vw,2.2rem)">Every area of student life, <em>linked together</em>.</h2>
       </div>
       <div class="pfeat-grid">${modCards}</div>
     </section>
   </main>`;
-  return publicShell({ title: 'Features', description: 'Features of Personal Life OS — 21 modules, offline-first sync, DPDP-ready age safety and AI assistant.', page: 'features', main });
+  return publicShell({ title: 'Features', description: 'Features of Personal Life OS — every part of student life in one app, offline-first sync, DPDP-ready age safety and AI assistant.', page: 'features', main });
 }
 
 /* ---------- PRICING ---------- */
@@ -71,7 +71,7 @@ export function buildPricing() {
           <div class="price">₹0 <small>forever</small></div>
           <p class="plan-sub">Everything you need to run your day.</p>
           <ul>
-            <li>${check} All 21 modules</li>
+            <li>${check} Every feature, included</li>
             <li>${check} Offline-first use &amp; cloud sync</li>
             <li>${check} AI assistant (fair-use limits)</li>
             <li>${check} Under-18 guardian consent flow</li>
@@ -130,7 +130,7 @@ export function buildAbout() {
           <h2>DPDP-ready from day one</h2>
           <p>We follow the Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025. That means a real age check at signup, verifiable parental consent for anyone under 18, and no tracking or targeted advertising for child accounts.</p>
           <h2>Where we’re headed</h2>
-          <p>The design blueprint now covers 21 modules and 152 screens. Next up: shipping the live app, sync and an Android APK — while this public website stays the front door.</p>
+          <p>The design blueprint now covers every part of student life across 152 screens. Next up: shipping the live app, sync and an Android APK — while this public website stays the front door.</p>
         </div>
         <aside class="pabout-side reveal" style="--d:100ms">
           <h3>At a glance</h3>
@@ -138,7 +138,7 @@ export function buildAbout() {
           <div class="kv"><span>Data Fiduciary</span><span>Zefox</span></div>
           <div class="kv"><span>Based in</span><span>India 🇮🇳</span></div>
           <div class="kv"><span>Status</span><span>Free beta</span></div>
-          <div class="kv"><span>Modules designed</span><span>21</span></div>
+          <div class="kv"><span>Coverage</span><span>Every part of student life</span></div>
           <div class="kv"><span>Screens designed</span><span>152</span></div>
           <div class="kv"><span>Platforms</span><span>Web / PWA · Android APK (soon)</span></div>
           <div class="row" style="margin-top:14px">

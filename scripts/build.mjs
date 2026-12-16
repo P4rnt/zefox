@@ -60,7 +60,7 @@ write('faq.html', buildFaq());
 /* App shell overview (the old home, now inside the app design-space with sidebar) */
 const appHome = shell({
   title: 'App design space',
-  description: 'Personal Life OS app design space — 21 modules, 152 screens, template and database blueprint.',
+  description: 'Personal Life OS app design space — every module, 152 screens, template and database blueprint.',
   page: 'home',
   crumbs: `<a href="app.html">App</a> · <span>Overview</span>`,
   main: `
@@ -70,7 +70,7 @@ const appHome = shell({
         <div>
           <div class="eyebrow">
             <span class="tag butter">App design space</span>
-            <span class="tag plain">21 modules · 152 screens</span>
+            <span class="tag plain">152 screens · design workspace</span>
             <span class="tag plain"><a href="index.html" style="text-decoration:none">← Public website</a></span>
           </div>
           <h1 class="hero-title">Design <em>blueprint</em> workspace</h1>
@@ -98,7 +98,7 @@ const appHome = shell({
       <div class="section-head">
         <div class="left">
           <div class="kicker">Complete inventory</div>
-          <h2>21 modules, <em>152 screens</em></h2>
+          <h2>Every module, <em>152 screens</em></h2>
           <p>Every primary screen from the blueprint is mapped, named and designed — click a module to see its screens, then click any screen to open its blueprint preview.</p>
         </div>
         <a class="btn" href="gallery.html">All 152 screens ${inlineIcon('arrow', 16)}</a>
@@ -341,13 +341,13 @@ const galleryGroups = modules.map((m) => {
 
 const galleryPage = shell({
   title: '152-screen gallery',
-  description: 'All 152 primary screens of Personal Life OS across 21 modules — every screen designed from one approved Canva template.',
+  description: 'All 152 primary screens of Personal Life OS across every module — every screen designed from one approved Canva template.',
   page: 'gallery',
   crumbs: `<a href="index.html">Home</a> · <span>152-screen gallery</span>`,
   main: `
   <main class="page wide" id="main">
     <div class="hero" style="padding:36px 0 18px">
-      <div class="eyebrow"><span class="tag butter">152 / 152 screens</span><span class="tag plain">21 modules</span></div>
+      <div class="eyebrow"><span class="tag butter">152 / 152 screens</span><span class="tag plain">every module</span></div>
       <h1 class="hero-title" style="max-width:16ch">Every <em>screen</em>, one system</h1>
       <p class="hero-sub">All 152 primary screens from the master blueprint. Each card opens the live blueprint preview (phone mock) with its screen spec — rendered from the Canva template design system.</p>
       <div class="chip-row" style="margin-top:16px">${galleryChips}</div>
@@ -573,7 +573,7 @@ write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 write('manifest.json', JSON.stringify({
   name: 'Personal Life OS — by Zefox',
   short_name: 'Life OS',
-  description: 'One calm planner: 21 modules, 152 designed screens, offline-first and cloud-synced.',
+  description: 'One calm planner for every part of student life — 152 designed screens, offline-first and cloud-synced.',
   start_url: './index.html', scope: './', display: 'standalone',
   background_color: '#fdf9f0', theme_color: '#fdf9f0', lang: 'en-IN',
   icons: [{ src: 'assets/img/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],

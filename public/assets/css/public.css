@@ -431,3 +431,173 @@ html.js .reveal-scale.in { opacity: 1; transform: none; }
 @media (max-width: 900px) {
   .pfeat-grid, .ppricing-grid, .pabout-grid, .pdownload-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   v3 — interactive phone tour, unit designs, review slider,
+        Tuga-style auth pages
+   ============================================================ */
+
+/* ---------- Tap hint on hero phone ---------- */
+.phero-phone .ptouch-hint, .ptouch-hint {
+  position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%) rotate(-2deg);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: var(--ink); color: var(--paper); border-radius: 99px; padding: 5px 12px;
+  font-family: var(--font-hand); font-size: 0.92rem; font-weight: 700; z-index: 4;
+  animation: hintBob 2.6s ease-in-out infinite; pointer-events: none;
+}
+@keyframes hintBob { 0%, 100% { transform: translateX(-50%) rotate(-2deg) translateY(0); } 50% { transform: translateX(-50%) rotate(-2deg) translateY(-5px); } }
+.pexp-phone { cursor: pointer; }
+
+/* ---------- Interactive phone explorer (below the area tabs) ---------- */
+.pexp { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 36px; align-items: start; }
+.pexp-phonecol { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pexp-phonewrap { position: relative; padding: 6px 34px; }
+.pexp-phone.phone { width: 316px; max-width: 100%; box-shadow: 8px 8px 0 var(--line); }
+.pexp-phone .phone-screen { height: 600px; position: relative; }
+.pexp-phone .ps-body { cursor: pointer; touch-action: pan-y; user-select: none; }
+.pexp-phone .ps-tabs span { cursor: pointer; transition: background 0.15s; }
+.pexp-phone .ps-tabs span:hover { background: var(--paper-deep); color: var(--ink); }
+.pexp-phone .ph-habit, .pexp-phone .ph-pill, .pexp-phone .ph-task, .pexp-phone .ph-check, .pexp-phone .ph-cta { transition: transform 0.12s, background 0.2s, opacity 0.2s; }
+.pexp-phone .ph-habit.done, .pexp-phone .ph-task.done { background: var(--sage); }
+.pexp-phone .ph-cta:active, .pexp-phone .ph-habit:active, .pexp-phone .ph-pill:active { transform: scale(0.97); }
+.pexp-phone .ph-pill.on { background: var(--sage); }
+.pe-swap { animation: peSwap 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes peSwap { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.tap-ripple { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: rgba(20, 20, 20, 0.16); transform: translate(-50%, -50%) scale(0); animation: tapRipple 0.5s ease-out forwards; pointer-events: none; }
+@keyframes tapRipple { to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
+.pexp-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 2px 2px 0 var(--line); z-index: 3; color: var(--ink); }
+.pexp-arrow:hover { background: var(--butter); }
+.pexp-arrow:active { transform: translateY(-50%) translate(1px, 1px); box-shadow: none; }
+.pexp-arrow.prev { left: -4px; }
+.pexp-arrow.next { right: -4px; }
+.pexp-toast { position: absolute; left: 50%; bottom: 60px; transform: translate(-50%, 8px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 0.7rem; font-weight: 600; padding: 6px 12px; border-radius: 99px; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; z-index: 5; max-width: 90%; overflow: hidden; text-overflow: ellipsis; }
+.pexp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.pexp-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 330px; }
+.pexp-dots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+.pexp-dots button.on { background: var(--ink); transform: scale(1.25); }
+.pexp-caption { text-align: center; font-size: 0.76rem; color: var(--ink-muted); }
+.pexp-caption b { display: block; color: var(--ink); font-size: 0.86rem; }
+.pexp-info { display: flex; flex-direction: column; gap: 16px; }
+.pexp-areas { display: flex; gap: 8px; flex-wrap: wrap; }
+.pexp .pmodtab { font-size: 0.74rem; padding: 6px 11px; }
+.pexp .pmodpanel { display: block; padding: 24px; }
+.pexp .pmodpanel h3 { font-size: 1.5rem; }
+.pexp .pmodpanel p { margin-bottom: 14px; }
+.pmodpanel .pmod-screens button.schip { font: inherit; font-size: 0.72rem; font-weight: 600; border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 11px; background: var(--paper); cursor: pointer; color: var(--ink); }
+.pmodpanel .pmod-screens button.schip:hover { background: var(--butter); }
+.pmodpanel .pmod-screens button.schip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pexp-play { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.72rem; font-weight: 700; border: 1.5px solid var(--line); border-radius: 99px; background: #fff; padding: 4px 11px; cursor: pointer; }
+.pexp-play:hover { background: var(--paper-deep); }
+
+/* ---------- Unit designs (friendly replacement for swatches/tokens) ---------- */
+.punit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.punit { border: 1.5px solid var(--line); border-radius: var(--radius-lg); background: #fff; padding: 18px 18px 14px; box-shadow: 4px 4px 0 var(--line); display: flex; flex-direction: column; gap: 4px; }
+.punit-tag { align-self: flex-start; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; border: 1.5px solid var(--line); border-radius: 99px; padding: 3px 10px; margin-bottom: 8px; }
+.punit h4 { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.03em; margin: 0; line-height: 1; }
+.punit-title { font-size: 0.84rem; font-weight: 600; margin: 2px 0 8px; }
+.punit-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.68rem; color: var(--ink-muted); border-top: 1.5px dashed var(--grid-line); padding-top: 8px; margin-top: auto; }
+.punit-mock { background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 5px 5px 0 var(--line); }
+.punit-mock-row { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 0.78rem; background: var(--paper); }
+.punit-mock-row .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); flex: 0 0 9px; }
+.punit-mock-row em { margin-left: auto; font-style: normal; color: var(--ink-muted); font-size: 0.72rem; }
+
+/* ---------- Review slider ---------- */
+.previews-wrap { position: relative; }
+.previews-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 18px; scrollbar-width: none; cursor: grab; }
+.previews-track::-webkit-scrollbar { display: none; }
+.previews-track.dragging { cursor: grabbing; scroll-snap-type: none; }
+.previews-track .ptesti { flex: 0 0 330px; max-width: 82vw; scroll-snap-align: start; }
+.previews-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 3px 3px 0 var(--line); color: var(--ink); }
+.previews-nav:hover { background: var(--butter); }
+.previews-nav:active { transform: translateY(-50%) translate(1px, 1px); box-shadow: none; }
+.previews-nav.prev { left: -16px; }
+.previews-nav.next { right: -16px; }
+.preview-add { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.preview-form { margin-top: 14px; background: #fff; border: 1.5px solid var(--line); border-radius: var(--radius-lg); padding: 20px; box-shadow: 5px 5px 0 var(--line); display: flex; flex-direction: column; gap: 12px; }
+.preview-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ptesti .you-tag { align-self: flex-start; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: var(--ink); color: var(--paper); border-radius: 99px; padding: 2px 9px; }
+.ptesti .del { background: none; border: 0; font: inherit; font-size: 0.7rem; color: var(--ink-muted); text-decoration: underline; cursor: pointer; margin-left: auto; padding: 0; }
+
+/* ---------- Auth pages v2 (reference: friendly split card) ---------- */
+.auth2-card { width: 100%; max-width: 1060px; background: #fff; border: 1.5px solid var(--line); border-radius: 30px; box-shadow: 8px 8px 0 var(--line); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 6px; padding: 26px; }
+.auth2-left { padding: 18px 26px 14px; display: flex; flex-direction: column; justify-content: center; }
+.auth2-left h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 2.55rem); letter-spacing: -0.035em; line-height: 1; margin: 0 0 10px; }
+.auth2-left h1 em { font-family: var(--font-serif); font-weight: 400; font-style: italic; text-transform: none; letter-spacing: -0.01em; }
+.auth2-sub { color: var(--ink-muted); font-size: 0.88rem; margin: 0 0 18px; max-width: 36ch; }
+.auth2-left .auth-demo-tag { margin-bottom: 14px; align-self: flex-start; }
+.auth2-form { display: flex; flex-direction: column; gap: 13px; }
+.auth2-inputwrap { position: relative; }
+.auth2-input { width: 100%; border: 1.5px solid var(--line); border-radius: 99px; padding: 14px 20px; font: inherit; font-size: 0.9rem; background: #fff; color: var(--ink); }
+.auth2-input::placeholder { color: var(--ink-muted); }
+.auth2-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.1); }
+.auth2-input.has-eye { padding-right: 52px; }
+.auth2-eye { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--ink-muted); }
+.auth2-eye:hover { background: var(--paper-deep); color: var(--ink); }
+.auth2-forgot { display: block; text-align: right; font-size: 0.8rem; font-weight: 600; text-decoration: underline; margin: -2px 4px 2px auto; }
+.auth2-submit { width: 100%; border: 1.5px solid var(--line); background: var(--ink); color: var(--paper); font: inherit; font-weight: 700; font-size: 0.95rem; padding: 15px; border-radius: 99px; cursor: pointer; box-shadow: 4px 4px 0 rgba(20, 20, 20, 0.22); transition: transform 0.12s, box-shadow 0.12s; }
+.auth2-submit:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 rgba(20, 20, 20, 0.28); }
+.auth2-submit:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(20, 20, 20, 0.22); }
+.auth2-or { display: flex; align-items: center; gap: 12px; color: var(--ink-muted); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; margin: 16px 0 14px; }
+.auth2-or::before, .auth2-or::after { content: ''; height: 1.5px; background: var(--grid-line); flex: 1; }
+.auth2-social { display: flex; justify-content: center; gap: 14px; }
+.auth2-social button { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--ink); color: var(--paper); display: grid; place-items: center; cursor: pointer; box-shadow: 3px 3px 0 rgba(20, 20, 20, 0.2); }
+.auth2-social button:hover { background: var(--butter); color: var(--ink); }
+.auth2-bottom { text-align: center; font-size: 0.84rem; color: var(--ink-soft); margin: 18px 0 0; }
+.auth2-bottom a { font-weight: 700; color: var(--ink); text-decoration: underline; }
+.auth2-fine { font-size: 0.72rem; color: var(--ink-muted); text-align: center; margin: 10px 0 0; }
+.auth2-fine a { text-decoration: underline; }
+.auth2-right { position: relative; border-radius: 26px; background: var(--sage); padding: 26px 22px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; min-height: 540px; }
+.auth2-slide { display: none; flex-direction: column; align-items: center; gap: 14px; text-align: center; width: 100%; }
+.auth2-slide.on { display: flex; animation: fadeSlide 0.45s ease; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.auth2-slide svg { width: 100%; max-width: 330px; height: auto; display: block; }
+.auth2-slide p { font-size: 0.95rem; font-weight: 600; margin: 0; max-width: 28ch; line-height: 1.35; }
+.auth2-slide p b { font-family: var(--font-display); letter-spacing: -0.02em; }
+.auth2-dots { display: flex; gap: 7px; margin-top: 6px; }
+.auth2-dots button { width: 20px; height: 5px; border-radius: 99px; border: 0; background: rgba(20, 20, 20, 0.2); cursor: pointer; padding: 0; transition: width 0.2s, background 0.2s; }
+.auth2-dots button.on { background: var(--ink); width: 34px; }
+.auth2-float { position: absolute; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 0.7rem; font-weight: 700; box-shadow: 3px 3px 0 var(--line); z-index: 2; }
+.auth2-float small { display: block; font-weight: 500; color: var(--ink-muted); font-size: 0.62rem; }
+.auth2-float.f1 { top: 26px; left: 18px; transform: rotate(-3deg); }
+.auth2-float.f2 { bottom: 82px; right: 14px; transform: rotate(2.5deg); }
+.auth2-avatar { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; overflow: hidden; background: var(--butter); z-index: 2; box-shadow: 2px 2px 0 var(--line); font-family: var(--font-display); font-size: 0.72rem; color: var(--ink); }
+.auth2-avatar.a1 { top: 34px; right: 22px; background: var(--blush); }
+.auth2-avatar.a2 { bottom: 110px; left: 16px; background: var(--sky); }
+.auth2-consent-note { border: 1.5px dashed var(--line); border-radius: 16px; background: var(--paper); padding: 12px 14px; font-size: 0.76rem; color: var(--ink-soft); }
+.auth2-checkrow { display: block; position: relative; padding-left: 27px; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.5; }
+.auth2-checkrow input { position: absolute; left: 0; top: 2px; width: 17px; height: 17px; accent-color: var(--ink); margin: 0; }
+.auth2-checkrow a { color: var(--ink); font-weight: 600; text-decoration: underline; }
+.auth2-agebox { border: 1.5px solid var(--line); border-radius: 16px; background: var(--paper); padding: 11px 14px; font-size: 0.74rem; color: var(--ink-muted); }
+.auth2-agebox p { margin: 0; }
+.auth2-agebox .age-result { margin-top: 8px; font-size: 0.76rem; font-weight: 700; padding: 8px 11px; border-radius: 10px; border: 1.5px solid var(--line); }
+.auth2-agebox .age-result.adult { background: var(--sage); }
+.auth2-agebox .age-result.minor { background: var(--peach); }
+.auth2-note { font-size: 0.74rem; color: var(--ink-muted); margin: 2px 0 0; text-align: center; }
+.auth2-steps { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 6px; }
+.auth2-step { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); padding: 10px 12px; font-size: 0.78rem; }
+.auth2-step b { display: block; font-size: 0.82rem; margin-bottom: 2px; }
+.auth2-step .n { width: 24px; height: 24px; border-radius: 50%; background: var(--butter); border: 1.5px solid var(--line); display: grid; place-items: center; font-family: var(--font-display); font-size: 0.68rem; flex: 0 0 24px; }
+.auth2-step span.tx { color: var(--ink-soft); }
+
+@media (max-width: 1020px) {
+  .pexp { grid-template-columns: 1fr; gap: 26px; }
+  .pexp-phonecol { order: 1; }
+  .pexp-info { order: 2; }
+  .punit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auth2-card { grid-template-columns: 1fr; }
+  .auth2-right { min-height: 0; padding: 22px 18px 16px; }
+}
+@media (max-width: 640px) {
+  .punit-grid { grid-template-columns: 1fr; }
+  .preview-form-row { grid-template-columns: 1fr; }
+  .previews-nav { display: none; }
+  .auth2-card { padding: 16px; border-radius: 22px; }
+  .auth2-left { padding: 10px 6px; }
+  .auth2-float.f1 { left: 8px; top: 12px; }
+  .auth2-float.f2 { right: 8px; bottom: 66px; }
+  .pexp-phone.phone { width: 280px; }
+  .pexp-phone .phone-screen { height: 540px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pe-swap, .auth2-slide.on, .ptouch-hint, .tap-ripple { animation: none !important; }
+}
