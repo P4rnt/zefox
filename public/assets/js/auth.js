@@ -100,6 +100,54 @@
     try { return JSON.parse(localStorage.getItem('lifeos_profile_v1_' + uid) || 'null'); } catch (e) { return null; }
   }
 
+
+
+  /* ---------- ensure the Firebase ID token carries role:"authenticated" (Supabase RLS needs it) ---------- */
+  async function ensureClaim(user) {
+    try {
+      if (!user || !CFG.url) return;
+      const flag = 'lifeos_claim_v1_' + user.uid;
+      if (sessionStorage.getItem(flag) === '1') { try { await user.getIdToken(); } catch (e) {} return; }
+      const token = await user.getIdToken();
+      const res = await fetch(CFG.url + '/functions/v1/firebase-role-claim', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, apikey: CFG.key, 'Content-Type': 'application/json' },
+      });
+      if (res.ok) {
+        sessionStorage.setItem(flag, '1');
+        await user.getIdToken(true); // pick up the fresh claim immediately
+      }
+    } catch (e) { /* non-fatal: auth still works, DB calls wait for the claim */ }
+  }
+
+  /* ---------- profile upsert into Supabase (zefox_profiles) using the Firebase ID token ---------- */
+  async function syncProfile(user, draft) {
+    try {
+      if (!user || !(CFG.url && CFG.key)) return false;
+      await ensureClaim(user);
+      const token = await user.getIdToken();
+      const d = draft || loadDraft(user.uid) || {};
+      const body = {
+        id: user.uid,
+        full_name: d.full_name || user.displayName || null,
+        age_band: d.age_band || null,
+        consent_status: d.guardian_required ? 'parental_pending' : 'self',
+      };
+      if (d.dob) body.dob = d.dob;
+      const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?on_conflict=id', {
+        method: 'POST',
+        headers: {
+          apikey: CFG.key,
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify(body),
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  }
+
   /* ---------- password eye ---------- */
   function initEye() {
     $$('.auth2-eye').forEach((btn) => btn.addEventListener('click', () => {
@@ -206,6 +254,7 @@
         const cred = await a.createUserWithEmailAndPassword(email, pass);
         const user = cred.user;
         try { await user.updateProfile({ displayName: name }); } catch (e2) {}
+        ensureClaim(user);
         saveDraft(user.uid, { full_name: name, dob: dobVal, age_band: minor ? 'under18' : 'adult', guardian_required: minor });
         try {
           await user.sendEmailVerification({ url: ABS('verify.html'), handleCodeInApp: false });
@@ -241,7 +290,7 @@
       a.applyActionCode(oobCode).then(async () => {
         setBusy(btn, false);
         const u = a.currentUser;
-        if (u) { try { await u.reload(); } catch (e) {} }
+        if (u) { try { await u.reload(); } catch (e) {} if (a.currentUser) syncProfile(a.currentUser); }
         showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
         setTimeout(() => { window.location.href = (a.currentUser && a.currentUser.uid && (loadDraft(a.currentUser.uid) || {}).guardian_required) ? 'parental-consent.html' : 'auth-done.html'; }, 900);
       }).catch((err) => {
@@ -266,6 +315,7 @@
         await u.reload();
         setBusy(btn, false);
         if (u.emailVerified) {
+          ensureClaim(u);
           const draft = loadDraft(u.uid) || {};
           showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
           setTimeout(() => { window.location.href = draft.guardian_required ? 'parental-consent.html' : 'auth-done.html'; }, 500);
@@ -319,6 +369,7 @@
           setTimeout(() => { window.location.href = 'verify.html'; }, 800);
           return;
         }
+        ensureClaim(u);
         const draft = loadDraft(u.uid) || {};
         setBusy(btn, false);
         if (draft.guardian_required) {
@@ -414,6 +465,7 @@
         return;
       }
       const draft = loadDraft(user.uid) || {};
+      if (user.emailVerified) syncProfile(user, draft);
       const name = user.displayName || draft.full_name || '';
       if (tag) tag.textContent = 'Signed in';
       if (sub) sub.textContent = 'You’re logged in to Personal Life OS. The full app is the next build phase — your account is ready for it.';

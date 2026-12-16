@@ -3,7 +3,7 @@
    - reveal-on-scroll motion (IntersectionObserver, respects reduced motion)
    - count-up numbers
    - animated, touchable phone tour (hero + explorer): swipe, tap, tabs, autoplay
-   - scrolling reviews slider + real feedback (saved on this device)
+   - scrolling reviews slider + real feedback (saved in Supabase zefox_feedback)
    - auth previews: age gate, password eye, illustration slides
    - contact form: mailto (handled inline on contact.html) */
 (function () {
@@ -330,8 +330,8 @@
     }
   }
 
-  /* ---------- C. Reviews slider + real user feedback ---------- */
-  const REVIEW_KEY = 'lifeos_public_reviews_v1';
+  /* ---------- C. Reviews slider + real user feedback (stored in Supabase: public.zefox_feedback) ---------- */
+  const SB = window.LIFEOS_SUPABASE || {};
   const SEED_REVIEWS = [
     { name: 'Ankit K.', role: 'B.Tech 2nd year', text: 'Finally I can see which subject actually gets my study time. Thermo was my weak spot and I only realised it after two weeks of Insights.', tint: 'butter', initials: 'AK' },
     { name: 'Priya S.', role: 'B.Sc final year', text: 'Attendance 2% short tha, pata hi nahi chala. Ab har lecture log karta hoon and the percentage is right in front of me.', tint: '', initials: 'PS' },
@@ -339,15 +339,33 @@
     { name: 'Sneha T.', role: 'B.Com 1st year', text: 'I used to keep expenses in my head. Now I just tap “+ Add” and the month’s total is already there. No spreadsheet, no stress.', tint: 'paper', initials: 'ST' },
     { name: 'Imran A.', role: 'B.E. 3rd year', text: 'The exam countdown + revision list keeps me honest. I stopped guessing how prepared I am.', tint: 'peach', initials: 'IA' },
   ];
-  function loadUserReviews() {
-    try { const raw = localStorage.getItem(REVIEW_KEY); const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
-  }
-  function saveUserReviews(arr) { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(arr)); } catch (e) {} }
   function initialsOf(name) {
     const p = String(name || 'You').trim().split(/\s+/).filter(Boolean);
     return ((p[0] || 'Y')[0] + ((p[1] || '')[0] || '')).toUpperCase();
   }
   const TINTS_SAFE = ['butter', 'blush', 'sage', 'sky', 'peach', 'paper'];
+
+  async function fetchApprovedReviews() {
+    if (!(SB.url && SB.key)) return [];
+    try {
+      const res = await fetch(SB.url + '/rest/v1/zefox_feedback?select=name,role,text,created_at&approved=eq.true&order=created_at.desc&limit=30', {
+        headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key },
+      });
+      if (!res.ok) return [];
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows : [];
+    } catch (e) { return []; }
+  }
+  async function submitReview(payload) {
+    if (!(SB.url && SB.key)) throw new Error('offline');
+    const res = await fetch(SB.url + '/rest/v1/zefox_feedback', {
+      method: 'POST',
+      headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('submit-failed-' + res.status);
+    return true;
+  }
 
   function initReviews() {
     const track = $('#reviews-track'); if (!track) return;
@@ -356,35 +374,28 @@
     const nameEl = $('#rv-name'); const roleEl = $('#rv-role'); const textEl = $('#rv-text'); const note = $('#review-note');
     const addWrap = $('#review-add');
 
-    const cardHTML = (r, i, mine) => {
-      const tint = mine ? TINTS_SAFE[(i + 1) % TINTS_SAFE.length] : (r.tint === 'paper' ? 'paper-deep' : r.tint);
-      const bg = mine ? `var(--${tint})` : (r.tint ? `var(--${r.tint})` : '');
+    const cardHTML = (r, i) => {
+      const tint = r.tint === 'paper' ? 'paper-deep' : (r.tint || TINTS_SAFE[i % TINTS_SAFE.length]);
+      const bg = `var(--${tint})`;
+      const rating = Number(r.rating) > 0 ? Number(r.rating) : 5;
       return `
-        <article class="ptesti" style="${bg ? 'background:' + bg : ''}">
-          ${mine ? '<span class="you-tag">Your review</span>' : '<div class="stars">★★★★★</div>'}
+        <article class="ptesti" style="background:${bg}">
+          <div class="stars" aria-label="${rating} out of 5 stars">${'★'.repeat(Math.min(5, rating))}${'☆'.repeat(Math.max(0, 5 - rating))}</div>
           <p>“${esc(r.text)}”</p>
           <div class="who">
             <span class="av" style="background:var(--${TINTS_SAFE[(i + 2) % TINTS_SAFE.length]})">${esc(r.initials || initialsOf(r.name))}</span>
             <div><b>${esc(r.name)}</b><small>${esc(r.role || 'Personal Life OS user')}</small></div>
-            ${mine ? `<button type="button" class="del" data-del="${esc(r.ts)}">Remove</button>` : ''}
           </div>
         </article>`;
     };
 
+    let realReviews = [];
     const render = () => {
-      const mine = loadUserReviews();
-      // newest user reviews first, then the seed reviews
-      track.innerHTML = mine.map((r, i) => cardHTML(r, i, true)).join('') + SEED_REVIEWS.map((r, i) => cardHTML(r, i + mine.length, false)).join('');
-      track.scrollLeft = 0;
+      const list = realReviews.map((r) => ({ name: r.name || 'Personal Life OS user', role: r.role, text: r.text, rating: r.rating, initials: initialsOf(r.name) }));
+      track.innerHTML = list.map((r, i) => cardHTML(r, i)).join('') + SEED_REVIEWS.map((r, i) => cardHTML(r, i + list.length)).join('');
     };
 
-    track.addEventListener('click', (e) => {
-      const del = e.target.closest('[data-del]');
-      if (!del) return;
-      const ts = del.getAttribute('data-del');
-      saveUserReviews(loadUserReviews().filter((r) => String(r.ts) !== String(ts)));
-      render();
-    });
+    fetchApprovedReviews().then((rows) => { realReviews = rows; render(); });
 
     // arrows
     const stepBy = () => Math.max(260, Math.round(track.clientWidth * 0.7));
@@ -392,22 +403,20 @@
     if (next) next.addEventListener('click', () => track.scrollBy({ left: stepBy(), behavior: 'smooth' }));
 
     // mouse drag to scroll
-    let dragging = false, startX = 0, startLeft = 0, moved = false;
+    let dragging = false, startX = 0, startLeft = 0;
     track.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') return; // native touch scrolling
-      dragging = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+      dragging = true; startX = e.clientX; startLeft = track.scrollLeft;
       track.classList.add('dragging');
     });
     window.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) moved = true;
-      track.scrollLeft = startLeft - dx;
+      track.scrollLeft = startLeft - (e.clientX - startX);
     });
     window.addEventListener('pointerup', () => { if (dragging) { dragging = false; track.classList.remove('dragging'); } });
 
     // gentle auto-advance while visible, pauses on hover / touch / reduced motion
-    let auto = null, hover = false;
+    let hover = false;
     const tick = () => {
       if (hover || document.hidden) return;
       const max = track.scrollWidth - track.clientWidth - 4;
@@ -416,7 +425,7 @@
       track.scrollTo({ left: atEnd ? 0 : Math.min(max, track.scrollLeft + stepBy()), behavior: 'smooth' });
     };
     if (!reduced) {
-      auto = setInterval(tick, 5200);
+      setInterval(tick, 5200);
       track.addEventListener('mouseenter', () => { hover = true; });
       track.addEventListener('mouseleave', () => { hover = false; });
       track.addEventListener('touchstart', () => { hover = true; }, { passive: true });
@@ -433,7 +442,7 @@
     }
     if (cancelBtn && form) cancelBtn.addEventListener('click', () => { form.hidden = true; if (addWrap) addWrap.hidden = false; if (note) note.hidden = true; });
 
-    if (form) form.addEventListener('submit', (e) => {
+    if (form) form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = (nameEl && nameEl.value || '').trim();
       const role = (roleEl && roleEl.value || '').trim();
@@ -441,14 +450,16 @@
       const showNote = (m) => { if (note) { note.hidden = false; note.textContent = m; } };
       if (name.length < 2) { showNote('Please add your name first.'); nameEl && nameEl.focus(); return; }
       if (text.length < 10) { showNote('Tell us a little more — at least 10 characters.'); textEl && textEl.focus(); return; }
-      const mine = loadUserReviews();
-      mine.unshift({ name, role: role || 'Personal Life OS user', text, initials: initialsOf(name), ts: Date.now(), mine: true });
-      saveUserReviews(mine.slice(0, 30));
-      render();
-      form.reset(); form.hidden = true; if (addWrap) addWrap.hidden = false;
-      if (note) note.hidden = true;
-      const first = track.querySelector('.ptesti');
-      if (first) first.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+      if (text.length > 1200) { showNote('Please keep it under 1200 characters.'); textEl && textEl.focus(); return; }
+      showNote('Sending…');
+      try {
+        await submitReview({ name: name.slice(0, 80), role: role ? role.slice(0, 80) : null, text, rating: 5, approved: false });
+        form.reset(); form.hidden = true; if (addWrap) addWrap.hidden = false;
+        showNote('Thanks! Your review is saved and will appear here once it’s approved.');
+        if (note) note.hidden = false;
+      } catch (err) {
+        showNote('Could not send your review right now — please check your internet and try again.');
+      }
     });
 
     render();
