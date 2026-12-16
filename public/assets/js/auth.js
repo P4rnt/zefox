@@ -287,13 +287,29 @@
 
     if (a && oobCode && params.get('mode') === 'verifyEmail') {
       setBusy(btn, true, 'Verifying');
+      const landing = (u) => {
+        const draft = (u && loadDraft(u.uid)) || {};
+        return draft.guardian_required ? 'parental-consent.html' : 'auth-done.html';
+      };
       a.applyActionCode(oobCode).then(async () => {
         setBusy(btn, false);
         const u = a.currentUser;
-        if (u) { try { await u.reload(); } catch (e) {} if (a.currentUser) syncProfile(a.currentUser); }
+        if (u) { try { await u.reload(); } catch (e) {} if (a.currentUser) { syncProfile(a.currentUser); } }
         showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
-        setTimeout(() => { window.location.href = (a.currentUser && a.currentUser.uid && (loadDraft(a.currentUser.uid) || {}).guardian_required) ? 'parental-consent.html' : 'auth-done.html'; }, 900);
-      }).catch((err) => {
+        setTimeout(() => { window.location.href = landing(a.currentUser); }, 900);
+      }).catch(async (err) => {
+        // The link may already have been applied by Firebase's own action page (same link, handled there)
+        const u = a.currentUser;
+        if (u) {
+          try { await u.reload(); } catch (e) {}
+          if (u.emailVerified) {
+            setBusy(btn, false);
+            syncProfile(u);
+            showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
+            setTimeout(() => { window.location.href = landing(u); }, 700);
+            return;
+          }
+        }
         setBusy(btn, false);
         showMsg(form, friendly(err) + ' You can request a fresh link below.', 'err', 'verify-msg');
       });
