@@ -463,6 +463,262 @@
       } catch (e) { /* offline */ }
     }
 
+
+    /* ---------- HABITS (Step 5): journal calendar with sticker dots ---------- */
+    const HB_KEY = 'zefox_habits_ui_v1';
+    function initHabits() {
+      if (!$('#hb-cal')) return;
+      const TINTS_H = ['butter', 'blush', 'sage', 'sky', 'peach', 'lavender'];
+      let habits = [], logs = []; // logs: [{habit_id, log_date}]
+      let tint = 'butter';
+      let view = new Date(); view.setDate(1);
+
+      const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const today = todayISO();
+      const addDays = (dstr, n) => { const d = new Date(dstr + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+
+      const toastH = (text, tone) => { const el = $('#hb-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.dataset.tone = tone || 'info'; el.className = 'auth2-note ' + (tone || ''); clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 3800); };
+
+      const streakOf = (habitId) => {
+        const set = new Set(logs.filter((l) => String(l.habit_id) === String(habitId)).map((l) => l.log_date));
+        let n = 0; let d = today;
+        if (!set.has(d)) d = addDays(d, -1);
+        while (set.has(d)) { n++; d = addDays(d, -1); }
+        return n;
+      };
+
+      const renderHabits = () => {
+        const list = $('#hb-list'); const empty = $('#hb-empty'); const count = $('#hb-count');
+        if (count) count.textContent = habits.length ? habits.length + ' habit' + (habits.length > 1 ? 's' : '') : '';
+        if (empty) empty.hidden = habits.length > 0;
+        if (list) list.innerHTML = habits.map((h) => {
+          const st = streakOf(h.id);
+          return `<li class="hb-item" data-id="${h.id}">
+            <span class="hb-dot tint-${esc(h.tint || 'butter')}"></span>
+            <span class="hb-nm">${esc(h.name)}</span>
+            <span class="hb-streak">${st ? st + ' day streak' : 'no streak yet'}</span>
+            <button type="button" class="task-del" data-del-habit="${h.id}" aria-label="Delete ${esc(h.name)}">×</button>
+          </li>`;
+        }).join('');
+      };
+
+      const renderToday = () => {
+        const box = $('#hb-today'); const empty = $('#hb-today-empty'); const c = $('#hb-today-count');
+        if (!box) return;
+        const doneSet = new Set(logs.filter((l) => l.log_date === today).map((l) => String(l.habit_id)));
+        if (c) c.textContent = habits.length ? (doneSet.size + ' of ' + habits.length + ' done') : '';
+        if (empty) empty.hidden = habits.length > 0;
+        box.innerHTML = habits.map((h) => {
+          const on = doneSet.has(String(h.id));
+          return `<li class="hb-today-item ${on ? 'on' : ''}" data-id="${h.id}">
+            <button type="button" class="hb-tick tint-${esc(h.tint || 'butter')} ${on ? 'on' : ''}" data-tick="${h.id}" aria-pressed="${on}" aria-label="${on ? 'Unmark' : 'Mark'} ${esc(h.name)} done today">${on ? '✓' : ''}</button>
+            <span>${esc(h.name)}</span>
+          </li>`;
+        }).join('');
+      };
+
+      const renderCalendar = () => {
+        const cal = $('#hb-cal'); const monthEl = $('#hb-month');
+        const y = view.getFullYear(), m = view.getMonth();
+        if (monthEl) monthEl.textContent = view.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        const first = new Date(y, m, 1);
+        const startPad = (first.getDay() + 6) % 7; // Monday-first grid
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const byDate = {};
+        logs.forEach((l) => { (byDate[l.log_date] = byDate[l.log_date] || new Set()).add(String(l.habit_id)); });
+        let html = '';
+        for (let i = 0; i < startPad; i++) html += '<span class="hb-cell pad"></span>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = y + '-' + pad(m + 1) + '-' + pad(d);
+          const doneN = byDate[key] ? byDate[key].size : 0;
+          const frac = habits.length ? doneN / habits.length : 0;
+          const cls = frac >= 1 ? 'all' : (frac > 0 ? 'some' : '');
+          const future = key > today;
+          html += `<span class="hb-cell ${cls} ${key === today ? 'today' : ''} ${future ? 'future' : ''}" title="${key} — ${doneN}/${habits.length}">
+            <span class="hb-num">${d}</span>
+            <span class="hb-dots">${habits.slice(0, 6).map((h) => (byDate[key] && byDate[key].has(String(h.id)) ? `<i class="dot tint-${esc(h.tint || 'butter')}"></i>` : '')).join('')}</span>
+          </span>`;
+        }
+        cal.innerHTML = html;
+      };
+
+      async function loadHabits(user) {
+        try {
+          const h = await headers(user);
+          const [hs, ls] = await Promise.all([
+            fetch(CFG.url + '/rest/v1/zefox_habits?select=id,name,tint&archived=eq.false&order=created_at.asc&limit=60', { headers: h }).then((r) => r.ok ? r.json() : []),
+            fetch(CFG.url + '/rest/v1/zefox_habit_logs?select=habit_id,log_date&order=log_date.desc&limit=2000', { headers: h }).then((r) => r.ok ? r.json() : []),
+          ]);
+          habits = hs || []; logs = ls || [];
+          renderHabits(); renderToday(); renderCalendar();
+        } catch (e) { /* offline */ }
+      }
+
+      $$('#hb-tint button').forEach((b) => b.addEventListener('click', () => { tint = b.dataset.tint; $$('#hb-tint button').forEach((x) => x.classList.toggle('on', x === b)); }));
+
+      const form = $('#hb-form');
+      if (form) form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = $('#hb-name'); const name = (inp.value || '').trim();
+        if (name.length < 1 || !currentUser) { inp.focus(); return; }
+        if (habits.some((h) => h.name.toLowerCase() === name.toLowerCase())) { toastH('That habit is already on your list.', 'err'); return; }
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          await rest('zefox_habits', { method: 'POST', headers: h, body: JSON.stringify({ user_id: currentUser.uid, name: name.slice(0, 60), tint }) });
+          inp.value = ''; await loadHabits(currentUser); toastH('Habit added — tick it off today.', 'ok');
+        } catch (err) { toastH('Could not add the habit — check your internet and try again.', 'err'); }
+      });
+
+      const list = $('#hb-list');
+      if (list) list.addEventListener('click', async (e) => {
+        const del = e.target.closest('[data-del-habit]'); if (!del || !currentUser) return;
+        const id = del.getAttribute('data-del-habit');
+        if (!window.confirm('Delete this habit and its history?')) return;
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          await rest('zefox_habits?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: h });
+          await loadHabits(currentUser); toastH('Habit deleted.', 'ok');
+        } catch (err) { toastH('Could not delete the habit — try again.', 'err'); }
+      });
+
+      const todayBox = $('#hb-today');
+      if (todayBox) todayBox.addEventListener('click', async (e) => {
+        const tick = e.target.closest('[data-tick]'); if (!tick || !currentUser) return;
+        const id = tick.getAttribute('data-tick');
+        const on = tick.classList.contains('on');
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          if (on) await rest('zefox_habit_logs?habit_id=eq.' + encodeURIComponent(id) + '&log_date=eq.' + today, { method: 'DELETE', headers: h });
+          else await rest('zefox_habit_logs', { method: 'POST', headers: h, body: JSON.stringify({ user_id: currentUser.uid, habit_id: Number(id), log_date: today }) });
+          await loadHabits(currentUser);
+        } catch (err) { toastH('Could not save that — try again.', 'err'); }
+      });
+
+      const prev = $('#hb-prev'), next = $('#hb-next');
+      if (prev) prev.addEventListener('click', () => { view.setMonth(view.getMonth() - 1); renderCalendar(); });
+      if (next) next.addEventListener('click', () => { view.setMonth(view.getMonth() + 1); renderCalendar(); });
+
+      // First load is triggered after auth in the shared handler.
+      return loadHabits;
+    }
+
+    /* ---------- ATTENDANCE (Step 5) ---------- */
+    function initAttendance() {
+      if (!$('#at-list')) return;
+      let subjects = []; // {id, name, target}
+      let records = [];  // {subject, attend_date, status}
+      let activeId = null, status = 'present';
+      const toastA = (text, tone) => { const el = $('#at-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.dataset.tone = tone || 'info'; el.className = 'auth2-note ' + (tone || ''); clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 3800); };
+      const tkey = () => { try { return JSON.parse(localStorage.getItem('zefox_at_target_v1') || '{}'); } catch (e) { return {}; } };
+      const tsave = (m) => { try { localStorage.setItem('zefox_at_target_v1', JSON.stringify(m)); } catch (e) {} };
+
+      const statsFor = (name) => {
+        const rows = records.filter((r) => r.subject === name && r.status !== 'cancelled');
+        const present = rows.filter((r) => r.status === 'present').length;
+        const total = rows.length;
+        const pct = total ? Math.round((present * 100) / total) : null;
+        const target = Number(tkey()[name.toLowerCase()] || 75);
+        // how many upcoming classes you can skip and still stay at/above target
+        const canMiss = total ? Math.max(0, Math.floor((present * 100) / target) - total) : null;
+        return { present, total, pct, target, canMiss };
+      };
+
+      const render = () => {
+        const list = $('#at-list'); const empty = $('#at-empty'); const count = $('#at-count');
+        if (count) count.textContent = subjects.length ? subjects.length + ' subject' + (subjects.length > 1 ? 's' : '') : '';
+        if (empty) empty.hidden = subjects.length > 0;
+        if (list) list.innerHTML = subjects.map((s) => {
+          const st = statsFor(s.name);
+          const pctTxt = st.pct === null ? 'no classes yet' : (st.pct + '%');
+          const warn = st.pct !== null && st.pct < st.target;
+          return `<li class="at-item ${activeId === String(s.id) ? 'on' : ''}" data-id="${s.id}">
+            <button type="button" class="at-main" data-pick="${s.id}">
+              <span class="at-name">${esc(s.name)}</span>
+              <span class="at-meta">${esc(pctTxt)}${st.total ? ' · ' + st.present + '/' + st.total + ' classes' : ''}${st.pct !== null && !warn && st.canMiss !== null ? ' · can miss ' + Math.max(0, st.canMiss) : ''}${warn ? ' · below ' + st.target + '%' : ''}</span>
+            </button>
+            <span class="at-bar"><i class="${warn ? 'warn' : ''}" style="width:${st.pct === null ? 0 : Math.min(100, st.pct)}%"></i></span>
+            <button type="button" class="task-del" data-del-subject="${s.id}" aria-label="Delete ${esc(s.name)}">×</button>
+          </li>`;
+        }).join('');
+        const markCard = $('#at-mark-card');
+        if (markCard) {
+          markCard.hidden = !activeId;
+          if (activeId) {
+            const s = subjects.find((x) => String(x.id) === String(activeId));
+            const subEl = $('#at-mark-subject'); if (subEl) subEl.textContent = s ? s.name : '';
+            const dateEl = $('#at-mark-date'); if (dateEl) dateEl.textContent = 'Today · ' + new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+            const existing = records.find((r) => r.subject === (s && s.name) && r.attend_date === todayISO());
+            const st = existing ? existing.status : status;
+            $$('#at-status button').forEach((b) => b.classList.toggle('on', b.dataset.status === st));
+          }
+        }
+      };
+
+      async function load(user) {
+        try {
+          const h = await headers(user);
+          const [subs, recs] = await Promise.all([
+            fetch(CFG.url + '/rest/v1/zefox_subjects?select=id,name&archived=eq.false&order=created_at.asc&limit=80', { headers: h }).then((r) => r.ok ? r.json() : []),
+            fetch(CFG.url + '/rest/v1/zefox_attendance?select=subject,attend_date,status&order=attend_date.desc&limit=3000', { headers: h }).then((r) => r.ok ? r.json() : []),
+          ]);
+          subjects = subs || []; records = recs || [];
+          render();
+        } catch (e) { /* offline */ }
+      }
+
+      const form = $('#at-form');
+      if (form) form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = $('#at-subject'); const name = (inp.value || '').trim();
+        const tgt = Math.min(100, Math.max(1, Number($('#at-target').value) || 75));
+        if (!name || !currentUser) { inp.focus(); return; }
+        if (subjects.some((s) => s.name.toLowerCase() === name.toLowerCase())) { toastA('That subject is already listed.', 'err'); return; }
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          await rest('zefox_subjects', { method: 'POST', headers: h, body: JSON.stringify({ user_id: currentUser.uid, name: name.slice(0, 60) }) });
+          const map = tkey(); map[name.toLowerCase()] = tgt; tsave(map);
+          inp.value = ''; await load(currentUser); toastA('Subject added.', 'ok');
+        } catch (err) { toastA('Could not add the subject — try again.', 'err'); }
+      });
+
+      const list = $('#at-list');
+      if (list) list.addEventListener('click', async (e) => {
+        const pick = e.target.closest('[data-pick]');
+        if (pick) { activeId = pick.getAttribute('data-pick'); status = 'present'; render(); return; }
+        const del = e.target.closest('[data-del-subject]');
+        if (del && currentUser) {
+          const id = del.getAttribute('data-del-subject');
+          const s = subjects.find((x) => String(x.id) === String(id));
+          if (!window.confirm('Delete this subject? Its attendance history stays in the logs.')) return;
+          try {
+            const h = await headers(currentUser, { Prefer: 'return=minimal' });
+            await rest('zefox_subjects?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: h });
+            if (String(activeId) === String(id)) activeId = null;
+            await load(currentUser); toastA('Subject removed.', 'ok');
+          } catch (err) { toastA('Could not delete the subject — try again.', 'err'); }
+        }
+      });
+
+      $$('#at-status button').forEach((b) => b.addEventListener('click', () => { status = b.dataset.status; $$('#at-status button').forEach((x) => x.classList.toggle('on', x === b)); }));
+      const save = $('#at-save');
+      if (save) save.addEventListener('click', async () => {
+        if (!currentUser || !activeId) return;
+        const s = subjects.find((x) => String(x.id) === String(activeId)); if (!s) return;
+        const chosen = status;
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          // upsert one row per subject per day
+          await rest('zefox_attendance?on_conflict=user_id,subject,attend_date', {
+            method: 'POST', headers: { ...h, Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: currentUser.uid, subject: s.name, attend_date: todayISO(), status: chosen }),
+          });
+          await load(currentUser); toastA('Saved — ' + chosen + ' for ' + s.name + ' today.', 'ok');
+        } catch (err) { toastA('Could not save attendance — try again.', 'err'); }
+      });
+
+      return load;
+    }
+
     /* ---------- shared sidebar + header, then per-page loads ---------- */
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
@@ -471,11 +727,12 @@
       const draft = loadDraft(user.uid);
       const name = (prof && prof.full_name) || user.displayName || draft.full_name || '';
       const first = name ? name.split(' ')[0] : '';
+      const isTodayPage = !!(document.body.dataset.page === 'today' || $('#today-name'));
       const hello = $('#today-hello');
-      if (hello) hello.textContent = first ? ('Hi, ' + first + '!') : 'Welcome back!';
-      const tag = $('#today-tag'); if (tag) tag.textContent = 'Signed in';
+      if (hello && isTodayPage) hello.textContent = first ? ('Hi, ' + first + '!') : 'Welcome back!';
+      const tag = $('#today-tag'); if (tag) tag.textContent = isTodayPage ? 'Signed in' : (tag.textContent === 'Loading…' ? 'Signed in' : tag.textContent);
       const sub = $('#today-sub');
-      if (sub) sub.textContent = 'Here is your Personal Life OS space' + (((prof && prof.course) || draft.course) ? ' — ' + ((prof && prof.course) || draft.course) : '') + '.';
+      if (sub && isTodayPage) sub.textContent = 'Here is your Personal Life OS space' + (((prof && prof.course) || draft.course) ? ' — ' + ((prof && prof.course) || draft.course) : '') + '.';
       const dateEl = $('#today-date');
       if (dateEl) { const d = new Date(); dateEl.textContent = DOW_SHORT[d.getDay()] + ', ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); }
       const sn = $('#app-user-name'); const se = $('#app-user-email'); const sa = $('#app-avatar');
@@ -505,6 +762,8 @@
       if ($('#block-list')) await loadTodayBlocks(user);
       if ($('#st-ring-fg')) { initStudyTimer(); await loadStudyDashboard(user); }
       if ($('#today-study-total')) await loadTodayStudy(user);
+      if ($('#hb-cal')) { const loadH = initHabits(); if (loadH) await loadH(user); }
+      if ($('#at-list')) { const loadA = initAttendance(); if (loadA) await loadA(user); }
     });
 
     $$('.app-nav a[data-soon]').forEach((lnk) => lnk.addEventListener('click', (e) => {
