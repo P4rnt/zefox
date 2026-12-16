@@ -20,6 +20,7 @@ function authSplit({ left, rightSlides, tone = 'sage', floats = '' }) {
         ${rightSlides.map((s, i) => `<div class="auth2-slide ${i === 0 ? 'on' : ''}">${s.art}<p>${s.text}</p></div>`).join('')}
         <div class="auth2-dots">${rightSlides.map((_, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" aria-label="Slide ${i + 1}"></button>`).join('')}</div>
       </aside>
+      <span class="auth2-toast" id="auth-toast" role="status" aria-live="polite"></span>
     </div>
   </main>`;
 }

@@ -469,11 +469,11 @@
       if (isNaN(age) || age < 0 || age > 120) { out.className = 'age-result minor'; out.textContent = 'Please enter a valid date of birth.'; return; }
       if (age >= 18) {
         out.className = 'age-result adult';
-        out.textContent = '✓ You are 18 or older — you can create your account directly.';
+        out.textContent = 'You are 18 or older — you can create your account directly.';
         if (consentBox) consentBox.hidden = true;
       } else {
         out.className = 'age-result minor';
-        out.textContent = '⚠ Under 18 detected (age ' + age + '). Under DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10), verifiable consent from a parent or lawful guardian is required before we can process your data.';
+        out.textContent = 'Under 18 detected (age ' + age + '). Under DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10), verifiable consent from a parent or lawful guardian is required before we can process your data.';
         if (consentBox) consentBox.hidden = false;
       }
     };
@@ -491,8 +491,20 @@
     });
   }
 
-  /* ---------- E. Auth preview helpers: password eye + illustration slides ---------- */
+  /* ---------- E. Auth preview helpers: password eye + illustration slides + toast ---------- */
   function initAuthUI() {
+    // shared little toast inside the auth card
+    const toastEl = $('#auth-toast');
+    let toastTimer = null;
+    const toast = (msg) => {
+      if (!toastEl) return;
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    };
+    $$('.auth2-social button').forEach((b) => b.addEventListener('click', () => {
+      toast(b.dataset.social + ' sign-in is coming with the live backend — email works today');
+    }));
+
     $$('.auth2-eye').forEach((btn) => btn.addEventListener('click', () => {
       const input = btn.closest('.auth2-inputwrap') && btn.closest('.auth2-inputwrap').querySelector('input');
       if (!input) return;
@@ -504,21 +516,31 @@
         : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
     }));
 
-    // Right-side mini slides (auto-rotating)
+    // Right-side mini slides (auto-rotating + swipeable)
     const slidesHost = $('.auth2-right');
     if (slidesHost) {
       const slides = $$('.auth2-slide', slidesHost);
       const dots = $$('.auth2-dots button', slidesHost);
       if (slides.length > 1) {
         let cur = 0, timer = null;
+        const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
         const go = (i) => {
           cur = (i + slides.length) % slides.length;
           slides.forEach((s, k) => s.classList.toggle('on', k === cur));
           dots.forEach((d, k) => d.classList.toggle('on', k === cur));
         };
-        dots.forEach((d, i) => d.addEventListener('click', () => { go(i); if (timer) { clearInterval(timer); timer = null; } }));
+        dots.forEach((d, i) => d.addEventListener('click', () => { go(i); stop(); }));
+        // swipe left/right on the illustration panel (touch + mouse)
+        let sx = 0, active = false;
+        slidesHost.addEventListener('pointerdown', (e) => { active = true; sx = e.clientX; });
+        slidesHost.addEventListener('pointerup', (e) => {
+          if (!active) return; active = false;
+          const dx = e.clientX - sx;
+          if (Math.abs(dx) > 42) { go(cur + (dx < 0 ? 1 : -1)); stop(); }
+        });
+        slidesHost.addEventListener('pointercancel', () => { active = false; });
         go(0);
-        if (!reduced) timer = setInterval(() => { if (!document.hidden) go(cur + 1); }, 4800);
+        if (!reduced) timer = setInterval(() => { if (!document.hidden) go(cur + 1); }, 5200);
       }
     }
   }
