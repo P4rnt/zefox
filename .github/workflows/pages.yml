@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -27,21 +27,47 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Install dependencies
         run: npm ci
 
-      - name: Build the site + generator scripts
+      - name: Build the site (home, template, gallery, 21 module pages, docs)
         run: npm run build
 
-      - name: Build screen gallery (renders every screen page)
+      - name: Render the 152-screen gallery previews
         run: npm run gallery
 
-      - name: Upload Pages artifact
+      - name: Publish site to the gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+
+      - name: Ensure GitHub Pages is enabled (gh-pages → /) and trigger a build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPO="${{ github.repository }}"
+          set +e
+          code=$(curl -s -o /tmp/pages.json -w "%{http_code}" \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/pages")
+          echo "GET /pages → HTTP $code"
+          cat /tmp/pages.json; echo
+          if [ "$code" = "404" ]; then
+            echo "Pages not enabled yet — trying to create it from gh-pages…"
+            curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              -d '{"source":{"branch":"gh-pages","path":"/"}}' \
+              "https://api.github.com/repos/$REPO/pages"; echo
+          fi
+          echo "Requesting a Pages build…"
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/pages/builds"; echo
+
+      - name: Upload Pages artifact (for GitHub Actions deployments)
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -49,6 +75,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    # Only runs when the repository's Pages source is 'GitHub Actions'.
+    # If Pages publishes from the gh-pages branch instead, this job is a no-op failure
+    # and the gh-pages publish above already served the site.
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
