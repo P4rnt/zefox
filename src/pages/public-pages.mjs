@@ -24,17 +24,18 @@ export function buildLanding(modules) {
       <div class="phero-in">
         <div>
           <span class="phero-badge reveal"><i></i> Free beta · Built for Indian students · DPDP-ready</span>
-          <h1 class="phero-title reveal" style="--d:60ms">Your whole life.<br>One <em>calm</em> <span class="hl">planner.</span></h1>
-          <p class="phero-sub reveal" style="--d:120ms">Academics, habits, study sessions, attendance, travel, wellness, goals, notes and money — organised in one offline-first app that works without internet and syncs safely when you're back online.</p>
+          <h1 class="phero-title reveal" style="--d:60ms">Apni classes, attendance aur study time — <em>ek jagah.</em></h1>
+          <p class="phero-sub reveal" style="--d:120ms">Pehle apna timetable ya 25-minute study timer set karo — baaki (habits, budget, insights) baad me, jab zaroorat ho. Account banane se pehle sample space try karo.</p>
           <div class="phero-cta reveal" style="--d:180ms">
-            <a class="btn primary pill-lg" href="signup.html">Start free — create account ${arrow}</a>
-            <a class="btn butter pill-lg" href="#modules">See what’s inside</a>
+            <a class="btn primary pill-lg" href="demo.html">Try demo — no account ${arrow}</a>
+            <a class="btn butter pill-lg" href="signup.html">Create free account</a>
           </div>
           <div class="phero-trust reveal" style="--d:240ms">
-            <span>${check} Works offline</span>
+            <span>${check} Demo me sample data — kuch save nahi hota</span>
+            <span>${check} 2 minute me pehla result</span>
             <span>${check} No ads · no data selling</span>
-            <span>${check} Under-18? Parent consent, DPDP-safe</span>
           </div>
+          <p class="phero-note reveal" style="--d:280ms;font-size:.82rem;margin-top:10px">Already have an account? <a href="login.html" style="text-decoration:underline;font-weight:700">Log in</a> · Under 18? Parent consent, DPDP-safe.</p>
         </div>
         <div class="phero-stage reveal-scale" style="--d:120ms">
           <div class="phero-ring"></div>
@@ -49,9 +50,9 @@ export function buildLanding(modules) {
             </div>
           </div>
           <span class="ptouch-hint" aria-hidden="true">${ico('<path d="M9 11V6a2 2 0 014 0v4"/><path d="M13 10V8a2 2 0 014 0v3"/><path d="M17 11v-1a2 2 0 014 0v6a6 6 0 01-6 6h-2a6 6 0 01-6-6v-3a2 2 0 014 0"/>', 14)} Tap the screen</span>
-          <div class="pfloat f-streak"><span class="pf-k">Habit streak</span>21 days 🔥<small>Wake up 6:00</small></div>
+          <div class="pfloat f-streak"><span class="pf-k">Habit</span>14-day streak<small>Read 20 pages</small></div>
           <div class="pfloat f-timer"><span class="pf-k">Focus timer</span>24:18<small>Thermodynamics · Unit 3</small></div>
-          <div class="pfloat f-sync"><span class="pf-k">Sync</span>Saved offline ✓<small>2 writes queued</small></div>
+          <div class="pfloat f-sync"><span class="pf-k">Offline shell</span>Opens offline<small>App pages cached on your phone</small></div>
           <div class="pfloat f-badge"><span class="pf-k">Attendance</span>92%<small>Thermodynamics</small></div>
         </div>
       </div>
@@ -97,7 +98,7 @@ export function buildLanding(modules) {
               <li>${cross} Notes app, diary, timers, budget sheet…</li>
               <li>${cross} Data lost when you switch phones</li>
               <li>${cross} No link between a subject, its topics and your study time</li>
-              <li>${cross} Nothing works without internet</li>
+              <li>${cross} Nothing fits in one place</li>
             </ul>
           </div>
           <div class="pbefore-arrow reveal-scale" aria-hidden="true">→</div>
@@ -106,7 +107,7 @@ export function buildLanding(modules) {
             <ul>
               <li>${check} One Today dashboard: schedule, priorities, habits</li>
               <li>${check} Study sessions linked to semester → subject → topic</li>
-              <li>${check} Offline-first: save locally, sync when online</li>
+              <li>${check} Installs as an app (PWA) — app shell opens offline, data syncs with Supabase</li>
               <li>${check} Insights that actually explain your week</li>
             </ul>
           </div>
@@ -143,32 +144,32 @@ export function buildLanding(modules) {
           </div>
           <div class="pbento-card half t-sky reveal">
             <div class="pbento-ico">${ico('<path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7L12 2z"/>')}</div>
-            <h3>AI assistant that answers from <em>your</em> records</h3>
-            <p>“How much Thermodynamics did I study this week?” — it sums your real sessions, shows the date range and sources. It never changes a record without asking you first.</p>
-            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--sky)"></span>4h 20m of Thermodynamics · 5 sessions · Mon–Sun</div></div>
+            <h3>Planned — AI assistant from <em>your</em> records</h3>
+            <p>Planned, not live yet: ask “How much Thermodynamics did I study this week?” and get a sum of your real sessions with the date range shown. It will never change a record without asking.</p>
+            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--sky)"></span>Planned for a later phase</div></div>
           </div>
           <div class="pbento-card half t-peach reveal" style="--d:70ms">
             <div class="pbento-ico">${ico('<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>')}</div>
             <h3>Finance without spreadsheets</h3>
-            <p>Expenses with currency codes, monthly budgets, savings goals and reports. No bank linking, no auto-debits — you stay in control.</p>
+            <p>Manual expenses, monthly budget and a simple summary. No bank linking, no auto-debits — you stay in control.</p>
             <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--peach)"></span>Spent ₹6,240 · Budget left ₹3,760</div></div>
           </div>
           <div class="pbento-card third t-lav reveal">
             <div class="pbento-ico">${ico('<path d="M20 11a8 8 0 00-14.9-3M4 4v4h4M4 13a8 8 0 0014.9 3M20 20v-4h-4"/>')}</div>
-            <h3>Offline-first sync</h3>
-            <p>Every write goes to your device first, then a durable outbox syncs it. Conflicts are shown, never silently lost.</p>
-            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--lavender)"></span>Synced 2 min ago · 0 pending</div></div>
+            <h3>Installable app, cloud-synced</h3>
+            <p>Install it on your phone (PWA). The app pages are cached so they open offline; your records are stored in Supabase under your account and load when you are online.</p>
+            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--lavender)"></span>App shell cached · data in your account</div></div>
           </div>
           <div class="pbento-card half t-butter reveal" style="--d:70ms">
             <div class="pbento-ico">${ico('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>')}</div>
-            <h3>Insights, not vanity charts</h3>
-            <p>Daily, weekly, monthly and yearly views across habits, academics, time and money. Every metric has a named formula, timezone and date range.</p>
-            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--butter)"></span>Study hours 18.5 · +12% vs last week</div><div class="pbento-mini"><span class="dot" style="background:var(--sage)"></span>Habit consistency 82% · 4-week high</div></div>
+            <h3>Insights that explain your week</h3>
+            <p>Study minutes per day, habit calendar and a simple weekly view you can actually read. Numbers come straight from what you logged.</p>
+            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--butter)"></span>Study minutes this week</div><div class="pbento-mini"><span class="dot" style="background:var(--sage)"></span>Habit days logged</div></div>
           </div>
           <div class="pbento-card third t-blush reveal" style="--d:140ms">
             <div class="pbento-ico">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')}</div>
             <h3>Your data stays yours</h3>
-            <p>RLS on every table, encryption in transit and at rest, export or delete anytime. Built DPDP-ready from day one.</p>
+            <p>Row-level security on every table, HTTPS in transit, export as JSON or delete your account any time from the app. No ads, no selling.</p>
           </div>
         </div>
       </div>
@@ -177,10 +178,10 @@ export function buildLanding(modules) {
     <!-- ============ NUMBERS BAND ============ -->
     <div class="pnumbers reveal">
       <div class="pnumbers-in">
-        <div class="pnum"><b data-count="6">6</b><span>life areas in one place</span></div>
-        <div class="pnum"><b data-count="152">152</b><span>designed screens</span></div>
-        <div class="pnum"><b data-count="100" data-suffix="%">100%</b><span>offline-first core</span></div>
+        <div class="pnum"><b data-count="5">5</b><span>things live today: timetable, tasks, timer, habits, budget</span></div>
+        <div class="pnum"><b data-count="2">2</b><span>minutes to your first result</span></div>
         <div class="pnum"><b data-count="0">0</b><span>ads or data selling</span></div>
+        <div class="pnum"><b data-count="1">1</b><span>account — phone and laptop</span></div>
       </div>
     </div>
 
@@ -215,8 +216,8 @@ export function buildLanding(modules) {
           </div>
         </div>
         <div class="row center" style="margin-top:26px">
-          <a class="btn butter" href="gallery.html">${inlineIcon('grid', 16)} Open the 152-screen gallery</a>
-          <a class="btn" href="template.html">See the design template ${arrow}</a>
+          <a class="btn primary" href="demo.html">Try the live demo ${arrow}</a>
+          <a class="btn butter" href="gallery.html">${inlineIcon('grid', 16)} Design gallery (for reviewers)</a>
         </div>
       </div>
     </section>
@@ -230,9 +231,9 @@ export function buildLanding(modules) {
           <p>No long setup. Start with Today and turn on only what your semester needs.</p>
         </div>
         <div class="psteps">
-          <div class="pstep reveal"><h3>Create your account</h3><p>Email + date of birth. Under 18? A parent or guardian gives verifiable consent (DPDP Rule 10) — then you’re in.</p></div>
-          <div class="pstep reveal" style="--d:80ms"><h3>Pick your life areas</h3><p>Academics, habits, finance, wellness and more — switch on only what you need. Everything else stays out of your way.</p></div>
-          <div class="pstep reveal" style="--d:160ms"><h3>Live your day in Today</h3><p>Check your timeline, tick habits, start a focus timer, log an expense. Review the week in Insights.</p></div>
+          <div class="pstep reveal"><h3>Try demo or create an account</h3><p>Demo me sample space hai — kuch save nahi hota. Account ke liye email, password aur date of birth (age check ke liye). Under 18? Parent/guardian consent (DPDP Rule 10).</p></div>
+          <div class="pstep reveal" style="--d:80ms"><h3>Pick ONE thing to start</h3><p>Timetable + attendance, study timer, habits or tasks. Sirf usi ka 30-second setup — baaki modules optional, baad me.</p></div>
+          <div class="pstep reveal" style="--d:160ms"><h3>See your first result in Today</h3><p>Ek class, timer ya habit — turant Today page par. Baaki sab jab chaho.</p></div>
         </div>
       </div>
     </section>
@@ -277,8 +278,8 @@ export function buildLanding(modules) {
             <h3>Simple, warm and easy on the eyes.</h3>
             <p class="muted" style="font-size:0.92rem;margin:0 0 14px">Soft paper tones, clear headings and generous spacing. Nothing shouts at you, nothing hides — so you can open it between lectures and know exactly where you are.</p>
             <div class="row">
-              <a class="btn primary sm" href="gallery.html">See the 152 screens ${arrow}</a>
-              <a class="btn sm" href="template.html">How it’s designed</a>
+              <a class="btn primary sm" href="demo.html">Try the demo ${arrow}</a>
+              <a class="btn sm" href="signup.html">Create free account</a>
             </div>
           </div>
           <div class="punit-mock" aria-hidden="true">
@@ -291,22 +292,31 @@ export function buildLanding(modules) {
       </div>
     </section>
 
-    <!-- ============ COMMUNITY FEEDBACK (slider + real users) ============ -->
+    <!-- ============ BETA FEEDBACK (honest: no invented testimonials) ============ -->
     <section class="psec" id="reviews">
       <div class="psec-in">
         <div class="psec-head reveal">
-          <div class="psec-kicker">From our first users</div>
-          <h2 class="psec-title">Real people, <em>real feedback</em>.</h2>
-          <p>We’re in free beta. Every review here — including yours — is shown as it was written. Swipe or drag to see more.</p>
+          <div class="psec-kicker">Beta feedback</div>
+          <h2 class="psec-title">Beta testers <em>wanted</em>.</h2>
+          <p>We are a small free beta and we will not invent testimonials. Real reviews will appear here as soon as users send them — written by them, shown as written, nothing edited. Used the app? Tell us what worked and what broke.</p>
+        </div>
+        <div class="psec-head reveal" style="margin-top:6px">
+          <div class="psec-kicker">Real reviews so far</div>
         </div>
         <div class="previews-wrap reveal">
-          <button class="previews-nav prev" id="reviews-prev" type="button" aria-label="Previous reviews">${ico('<path d="M15 5l-7 7 7 7"/>', 20)}</button>
+          <button class="previews-nav prev" id="reviews-prev" type="button" aria-label="Previous reviews"></button>
           <div class="previews-track" id="reviews-track" tabindex="0" aria-label="User reviews, scrollable"></div>
-          <button class="previews-nav next" id="reviews-next" type="button" aria-label="Next reviews">${ico('<path d="M9 5l7 7-7 7"/>', 20)}</button>
+          <button class="previews-nav next" id="reviews-next" type="button" aria-label="Next reviews"></button>
+        </div>
+        <div class="beta-empty" id="reviews-empty" hidden>
+          <span class="sticker-burst">be the first</span>
+          <h3>Abhi koi review nahi aaya.</h3>
+          <p>Pehla review tumhara ho sakta hai — 30 second ka form. Sirf approved reviews yahan dikhte hain.</p>
         </div>
         <div class="preview-add reveal" id="review-add">
-          <button class="btn butter" id="review-open" type="button">${ico('<path d="M12 5v14M5 12h14"/>', 16)} Write a review</button>
-          <span class="muted" style="font-size:0.82rem">Used the app? Tell us how it’s going — your review appears right here.</span>
+          <button class="btn butter" id="review-open" type="button">Share feedback</button>
+          <span class="muted" style="font-size:0.82rem">2–3 minute ka chhota form — review, idea ya problem. Hum padhte hain, har ek ko.</span>
+          <a class="btn sm ghost" href="contact.html">Report a problem</a>
         </div>
         <form class="preview-form" id="review-form" hidden novalidate>
           <div class="preview-form-row">
@@ -315,10 +325,11 @@ export function buildLanding(modules) {
           </div>
           <div class="field"><label for="rv-text">Your feedback</label><textarea class="control" id="rv-text" rows="3" placeholder="What do you like? What should we improve?" required></textarea></div>
           <div class="row">
-            <button class="btn primary sm" type="submit">Post review</button>
+            <button class="btn primary sm" type="submit">Send feedback</button>
             <button class="btn sm" type="button" id="review-cancel">Cancel</button>
             <span class="auth-note" id="review-note" hidden></span>
           </div>
+          <p class="muted" style="font-size:0.76rem;margin:6px 0 0">We store your name, role and message in Supabase. Nothing else. Reviews appear only after a moderator approves them.</p>
         </form>
       </div>
     </section>
@@ -332,11 +343,11 @@ export function buildLanding(modules) {
         </div>
         <div class="pfaq reveal">
           <details open><summary>Is it really free? <span class="plus">+</span></summary><div class="pfaq-a">Yes — Personal Life OS is in free beta. Core tracking, offline use and sync are free. If a paid plan ever comes, the free plan stays free and nothing is hidden behind a surprise paywall.</div></details>
-          <details><summary>Does it work without internet? <span class="plus">+</span></summary><div class="pfaq-a">Yes. Every write goes to your device first (IndexedDB on web, SQLite on Android) and syncs when you’re back online. The AI assistant and maps need internet, everything else works offline.</div></details>
+          <details><summary>Does it work without internet? <span class="plus">+</span></summary><div class="pfaq-a">Partly, and we are honest about it: once installed (PWA), the app pages open offline from your phone's cache. Your records live in Supabase under your account, so saving and loading data needs a connection. Full offline writes and sync are on the roadmap.</div></details>
           <details><summary>I’m under 18 — can I use it? <span class="plus">+</span></summary><div class="pfaq-a">You can, with a parent or guardian’s verifiable consent as required by the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10). We ask for your date of birth at signup and route under-18 accounts through a guardian consent flow. We never track children or show them targeted ads.</div></details>
           <details><summary>Who can see my data? <span class="plus">+</span></summary><div class="pfaq-a">Only you. Every record is tied to your account and protected with row-level security. We don’t sell data and there are no ads. You can export or delete everything anytime.</div></details>
           <details><summary>Which devices are supported? <span class="plus">+</span></summary><div class="pfaq-a">Any modern phone or computer through the web app / PWA, and an Android APK is on the way. One account, synced across devices.</div></details>
-          <details><summary>Where is it hosted? <span class="plus">+</span></summary><div class="pfaq-a">The public website is hosted on GitHub Pages. App accounts and sync run on Supabase (PostgreSQL) with encryption in transit and at rest.</div></details>
+          <details><summary>Where is it hosted? <span class="plus">+</span></summary><div class="pfaq-a">The public website is on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and your records are stored in Supabase (PostgreSQL) with row-level security. Traffic is HTTPS; Supabase encrypts data at rest.</div></details>
         </div>
       </div>
     </section>
@@ -346,10 +357,11 @@ export function buildLanding(modules) {
       <div class="psec-in">
         <div class="pcta reveal-scale">
           <span class="sticker-burst" style="margin-bottom:14px">well done! you scrolled all the way ↓</span>
-          <h2>Start your <em>calm</em> life OS today.</h2>
-          <p>Free beta · works offline · DPDP-ready consent for under-18 users. No credit card, no ads.</p>
+          <h2>Pehle <em>try</em> karo, phir account banao.</h2>
+          <p>Free beta · sample demo bina account · DPDP-ready consent for under-18 users. No credit card, no ads.</p>
           <div class="row">
-            <a class="btn primary pill-lg" href="signup.html">Create free account ${arrow}</a>
+            <a class="btn primary pill-lg" href="demo.html">Try demo ${arrow}</a>
+            <a class="btn butter pill-lg" href="signup.html">Create free account</a>
             <a class="btn pill-lg" href="login.html">I already have one</a>
           </div>
         </div>
@@ -359,7 +371,7 @@ export function buildLanding(modules) {
 
   return publicShell({
     title: 'Your whole life, one calm planner',
-    description: `Personal Life OS — one connected planner for academics, habits, study, attendance, travel, wellness, goals, notes and money. Offline-first, cloud-synced, DPDP-ready. ${total} designed screens.`,
+    description: 'Personal Life OS — apni classes, attendance aur study time ek jagah. Timetable, tasks, study timer, habits aur budget. Free beta, no account needed to try the demo.',
     page: 'landing',
     active: 'features',
     main,
@@ -389,7 +401,7 @@ function socialRow() {
       <button type="button" data-social="Apple" aria-label="Continue with Apple (coming soon)" title="Continue with Apple — coming soon">${APPLE}</button>
       <button type="button" data-social="Facebook" aria-label="Continue with Facebook (coming soon)" title="Continue with Facebook — coming soon">${FACEBOOK}</button>
     </div>
-    <p class="auth2-social-note">Google · Apple · Facebook sign-in is coming soon — email works today.</p>`;
+    <p class="auth2-social-note">Email + password only during beta — no social login yet.</p>`;
 }
 
 export function buildLogin() {
@@ -409,19 +421,18 @@ export function buildLogin() {
           <button class="auth2-submit" id="login-submit" type="submit">Log in</button>
           <p class="auth2-note" id="login-msg" role="status" aria-live="polite" hidden></p>
         </form>
-        ${socialRow()}
-        <p class="auth2-bottom">Not a member? <a href="signup.html">Register now</a></p>
+        <p class="auth2-bottom">Not a member? <a href="signup.html">Register now</a> · <a href="demo.html" style="font-weight:700">Try demo</a></p>
         <p class="auth2-fine">Under 18? A parent or guardian must complete <a href="signup.html#under18">verifiable consent</a> (DPDP Act §9). · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
       </div>
       <span class="auth2-toast" id="auth-toast" role="status" aria-live="polite"></span>
       ${authRight({
         tone: 'sage',
         floats: `<span class="auth2-avatar a1">${artAvatar('a')}</span><span class="auth2-avatar a2">${artAvatar('b')}</span>
-          <span class="auth2-float f1">Today · 3 things<small>Thermo · Maths · Gym</small></span>
-          <span class="auth2-float f2">Study streak<small>18 days in a row</small></span>`,
+          <span class="auth2-float f1">Today<small>classes + tasks, ek jagah</small></span>
+          <span class="auth2-float f2">Focus timer<small>25-minute sessions</small></span>`,
         slides: [
           { art: artStudy(), text: 'Make your day easier and more organised with <b>Personal Life OS</b>' },
-          { art: artOffline(), text: 'Works <b>offline</b> anywhere — syncs safely when you’re back online' },
+          { art: artOffline(), text: 'Install as an app (PWA) — <b>app pages open offline</b>, records sync with your account' },
           { art: artShield(), text: 'Your data stays <b>yours</b> — no ads, no tracking, DPDP-ready' },
         ],
       })}
@@ -437,12 +448,18 @@ export function buildSignup() {
       <div class="auth2-left">
         <h1>Hello there!</h1>
         <p class="auth2-sub">One free account for your timetable, study timer, habits and budget.</p>
+        <div class="signup-trust" role="note">
+          <b>Signup me sirf 4 cheezein:</b> naam, email, password aur date of birth. Course, goal ya baaki modules baad me — signup ke baad sab optional.
+        </div>
+        <p class="signup-intent" id="signup-intent" hidden role="status" style="font-size:.8rem;margin:0 0 8px"></p>
+        <script>(function(){var q=new URLSearchParams(location.search),el=document.getElementById('signup-intent');if(!el)return;var t='';if(q.get('plus')==='1')t='Plus waitlist: account bante hi hum aapka naam waitlist me add kar denge — koi payment nahi.';else if(q.get('from')==='demo')t='Demo se aa rahe ho? Demo me add ki hui habits account banne ke baad onboarding me migrate ho jayengi.';if(t){el.hidden=false;el.textContent=t;}})();</script>
         <form class="auth2-form" id="signup-form" novalidate>
           <div class="auth2-inputwrap"><input class="auth2-input" id="su-name" type="text" placeholder="Full name" autocomplete="name" aria-label="Full name"></div>
           <div class="auth2-inputwrap"><input class="auth2-input" id="su-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
           <div class="auth2-agebox" id="age-gate">
-            <p><b>Date of birth</b> — we check this to know if you are 18 or older, or to arrange parent consent if you’re under 18 (DPDP Act 2023).</p>
-            <div style="margin-top:8px"><input class="auth2-input" id="dob" type="date" max="2026-12-16" autocomplete="bday" aria-label="Date of birth"></div>
+            <label class="auth2-agelabel" for="dob"><b>Date of birth</b></label>
+            <div style="margin-top:6px"><input class="auth2-input" id="dob" type="date" max="2026-12-16" autocomplete="bday" aria-label="Date of birth"></div>
+            <p class="auth2-agewhy">Kyun chahiye: sirf umar check karne ke liye (18+ ya under-18), aur under-18 hone par parent/guardian consent process dikhane ke liye. Iske alawa kisi aur kaam me use nahi hota — <a href="privacy.html">Privacy Policy</a>.</p>
             <div class="age-result" id="age-result" hidden role="status" aria-live="polite"></div>
           </div>
           <div class="auth2-inputwrap">
@@ -465,8 +482,11 @@ export function buildSignup() {
           <button class="auth2-submit" id="signup-submit" type="submit">Create free account</button>
           <p class="auth2-note" id="signup-msg" role="status" aria-live="polite" hidden></p>
         </form>
-        ${socialRow()}
-        <p class="auth2-bottom">Already have an account? <a href="login.html">Log in</a></p>
+        <div class="social-soon" aria-label="Social sign-in coming soon">
+          <span class="social-soon-label">Google / Apple / Facebook</span>
+          <button type="button" class="social-soon-btn" disabled title="Social sign-in is not available during beta">Coming soon</button>
+        </div>
+        <p class="auth2-bottom">Already have an account? <a href="login.html">Log in</a> · <a href="demo.html" style="font-weight:700">Pehle demo try karo</a></p>
         <p class="auth2-fine">Data Fiduciary: <b>Zefox</b> · Personal Life OS · <a href="grievance.html">Grievance Redressal</a></p>
       </div>
       <span class="auth2-toast" id="auth-toast" role="status" aria-live="polite"></span>
@@ -474,9 +494,9 @@ export function buildSignup() {
         tone: 'blush',
         floats: `<span class="auth2-avatar a1">${artAvatar('b')}</span><span class="auth2-avatar a2">${artAvatar('a')}</span>
           <span class="auth2-float f1">Free beta<small>no card needed</small></span>
-          <span class="auth2-float f2">Offline first<small>works without internet</small></span>`,
+          <span class="auth2-float f2">Installable app<small>app pages open offline</small></span>`,
         slides: [
-          { art: artOffline(), text: 'Start on your phone, continue on your laptop — <b>one account</b>, always in sync' },
+          { art: artOffline(), text: 'Use it on your phone or laptop with <b>one account</b> — installable as an app' },
           { art: artStudy(), text: 'Your timetable, study sessions and habits — <b>together at last</b>' },
           { art: artShield(), text: 'No ads, no data selling — <b>built for students, not advertisers</b>' },
         ],

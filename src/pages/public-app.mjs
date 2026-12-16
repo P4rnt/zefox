@@ -4,7 +4,7 @@ import { publicShell, esc } from '../../scripts/lib/html.mjs';
 const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js'];
 
 /* ---------- ONBOARDING (post-login, one-time) ---------- */
-export function buildOnboarding() {
+export function buildOnboardingClassic() {
   const main = `
   <main class="auth-page" id="main">
     <div class="auth2-card onb-card reveal-scale">
@@ -112,7 +112,9 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <a href="insights.html" data-nav="insights" class="${active === 'insights' ? 'on' : ''}">Insights</a>
       </div>
       <div class="app-side-foot">
-        <a href="onboarding.html?edit=1">Edit setup</a>
+        <a href="onboarding.html?redo=1">Quick start</a>
+        <a href="onboarding-classic.html?edit=1">Edit setup</a>
+        <button type="button" id="side-feedback">Beta feedback</button>
         <a href="account.html" data-nav="account">Account &amp; data</a>
         <a href="admin.html" data-nav="admin" id="side-admin" hidden>Moderation</a>
         <a href="index.html">Public site</a>
@@ -130,8 +132,8 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
       </header>
       ${body}
       <div class="lite-card setup-bar" id="today-setup" hidden style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <span>Your space setup is not finished yet — add your course, goal and focus areas.</span>
-        <a class="btn butter" href="onboarding.html?edit=1">Finish setup</a>
+        <span>Your profile is not finished yet — add your course and goal (optional).</span>
+        <a class="btn butter" href="onboarding-classic.html?edit=1">Finish setup</a>
       </div>
     </main>
   </div>
@@ -171,7 +173,7 @@ export function buildToday() {
         <section class="lite-card app-card" id="card-blocks">
           <div class="app-card-head"><h3>Today's timetable</h3><span class="app-count" id="blocks-count"></span></div>
           <ul class="block-list" id="block-list"></ul>
-          <p class="app-empty" id="block-empty">No classes or study blocks for today yet — the weekly timetable builder arrives in Step 3.</p>
+          <p class="app-empty" id="block-empty">No classes for today yet — add them in your <a href=\"timetable.html\">weekly timetable</a>.</p>
         </section>
 
         <section class="lite-card app-card" id="card-profile">

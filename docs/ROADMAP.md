@@ -99,6 +99,19 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - Audit: 6 new PWA checks in `scripts/hardening-audit.mjs` → 22/22 (100/100). Full notes: `docs/PWA-INSTALL.md`.
 - **Not done:** native APK / Play Store listing (needs Bubblewrap/TWA + Play Console), push notifications.
 
+### Step 15. Try-first demo, honest pricing & one-goal onboarding — DONE ✅ (draft for review)
+- **Sample app before signup:** `demo.html` — sample timetable (weekday-aware), visual-only focus timer, tickable habits and sample tasks. Persistent yellow banner: **“Sample data — ye aapka personal account nahi hai.”** Sample ticks/habits saved in `localStorage` (`zefox_demo_v1`) on your device only; CTA to `signup.html?from=demo`, habits migrate at onboarding (up to 5).
+- **Homepage one promise:** “Apni classes, attendance aur study time — ek jagah.” Two CTAs — **Try demo — no account** + **Create free account**. No “152 screens” headline; honest floats (no fake reviews/streaks/numbers), Before/After + bento marked *Planned* for AI, “Beta testers wanted” empty state (`zefox_feedback` has 0 rows — we show no invented testimonials), FAQ offline/hosting wording rewritten.
+- **Signup minimal:** name, email, password, DOB (used only for the age check — explained next to the field), terms/privacy checkboxes. No college, semester, contacts, location, notifications, payment. Social row is a disabled **Coming soon** chip.
+- **Under-18:** existing guardian-consent route (`parental-consent.html`, Edge Function `guardian-consent`, email link + OTP, `docs/GUARDIAN-VERIFICATION.md`); onboarding success CTA points minors at parent consent first. Still flagged for a lawyer's review (`minors.html`, `children-privacy.html`).
+- **After signup — one goal:** `onboarding.html` (rewritten): “Aap Zefox kis kaam ke liye use karna chahte ho?” → Timetable & attendance / Study timer / Habits / Tasks / Explore. Only that mini-setup is shown (first subject + day/time, or subject + 25/45/custom, or habit suggestion/custom, or task name + due). Every step has **Skip for now**. Success: “Ho gaya — tumhara pehla … save ho gaya.” + exactly **one** next action. Writes via Firebase ID token to `zefox_subjects`, `zefox_timetable_blocks`, `zefox_settings`, `zefox_habits`/`zefox_habit_logs`, `zefox_tasks`, `zefox_profiles.onboarding_completed_at`.
+- **Old onboarding kept** as `onboarding-classic.html` (sidebar “Quick start” / “Edit setup”).
+- **Skipped setup → helpful Today:** `.today-empty` card with one-tap buttons (class / timer / habit / task), no “100% setup” pressure.
+- **Feedback & metrics:** sidebar “Beta feedback” sheet → `zefox_beta_feedback` (kind: problem / idea / review / waitlist; RLS: insert only as `new`, admin read). Funnel events in `zefox_funnel`: `demo_view`, `onboarding_view`, `signup_created` (anonymous, no PII; admin read). Plus waitlist intent from `pricing.html` → `signup.html?plus=1` → waitlist row at signup.
+- **Pricing page:** Free tier detailed (Today, 1 active semester timetable, attendance %, unlimited basic sessions, 5 active habits, unlimited basic tasks, basic notes, planner, manual money, offline install, export/delete, AI ~10 read-only queries/month, ~2 devices — marked *planned/limits subject to change* where not yet enforced in code); **Plus — TBA, waitlist open** (₹79–129/mo, ₹599–899/yr as a testing range only); College — custom, no default access to personal notes/habits/finance/wellness. Trust rules listed. Phase plan: free beta → paid demand test → limited Plus.
+- **Not done / open:** enforcement of Free limits in code is not built yet (the pricing page states this plainly); metrics dashboard is SQL/CSV in Supabase, no admin chart yet; AI assistant remains not implemented and is labelled *Planned*.
+
+
 ---
 
 ## Rules that stay true throughout

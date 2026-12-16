@@ -332,13 +332,6 @@
 
   /* ---------- C. Reviews slider + real user feedback (stored in Supabase: public.zefox_feedback) ---------- */
   const SB = window.LIFEOS_SUPABASE || {};
-  const SEED_REVIEWS = [
-    { name: 'Ankit K.', role: 'B.Tech 2nd year', text: 'Finally I can see which subject actually gets my study time. Thermo was my weak spot and I only realised it after two weeks of Insights.', tint: 'butter', initials: 'AK' },
-    { name: 'Priya S.', role: 'B.Sc final year', text: 'Attendance 2% short tha, pata hi nahi chala. Ab har lecture log karta hoon and the percentage is right in front of me.', tint: '', initials: 'PS' },
-    { name: 'Rahul M.', role: 'Diploma student', text: 'Hostel me internet nahi hota. App offline bhi chalta hai aur baad me sync ho jaata hai — that’s the whole reason I use it.', tint: 'sky', initials: 'RM' },
-    { name: 'Sneha T.', role: 'B.Com 1st year', text: 'I used to keep expenses in my head. Now I just tap “+ Add” and the month’s total is already there. No spreadsheet, no stress.', tint: 'paper', initials: 'ST' },
-    { name: 'Imran A.', role: 'B.E. 3rd year', text: 'The exam countdown + revision list keeps me honest. I stopped guessing how prepared I am.', tint: 'peach', initials: 'IA' },
-  ];
   function initialsOf(name) {
     const p = String(name || 'You').trim().split(/\s+/).filter(Boolean);
     return ((p[0] || 'Y')[0] + ((p[1] || '')[0] || '')).toUpperCase();
@@ -377,10 +370,10 @@
     const cardHTML = (r, i) => {
       const tint = r.tint === 'paper' ? 'paper-deep' : (r.tint || TINTS_SAFE[i % TINTS_SAFE.length]);
       const bg = `var(--${tint})`;
-      const rating = Number(r.rating) > 0 ? Number(r.rating) : 5;
+      const rating = Number(r.rating) > 0 ? Number(r.rating) : 0;
       return `
         <article class="ptesti" style="background:${bg}">
-          <div class="stars" aria-label="${rating} out of 5 stars">${'★'.repeat(Math.min(5, rating))}${'☆'.repeat(Math.max(0, 5 - rating))}</div>
+          ${rating ? `<div class="stars" aria-label="${rating} out of 5 stars">${'★'.repeat(Math.min(5, rating))}${'☆'.repeat(Math.max(0, 5 - rating))}</div>` : ''}
           <p>“${esc(r.text)}”</p>
           <div class="who">
             <span class="av" style="background:var(--${TINTS_SAFE[(i + 2) % TINTS_SAFE.length]})">${esc(r.initials || initialsOf(r.name))}</span>
@@ -390,9 +383,17 @@
     };
 
     let realReviews = [];
+    const emptyBox = $('#reviews-empty');
+    const wrap = track.closest('.previews-wrap');
     const render = () => {
       const list = realReviews.map((r) => ({ name: r.name || 'Personal Life OS user', role: r.role, text: r.text, rating: r.rating, initials: initialsOf(r.name) }));
-      track.innerHTML = list.map((r, i) => cardHTML(r, i)).join('') + SEED_REVIEWS.map((r, i) => cardHTML(r, i + list.length)).join('');
+      track.innerHTML = list.map((r, i) => cardHTML(r, i)).join('');
+      // Honest empty state: no invented testimonials — show "be the first" instead.
+      if (!list.length) {
+        track.hidden = true; if (wrap) wrap.hidden = true; if (emptyBox) emptyBox.hidden = false;
+      } else {
+        track.hidden = false; if (wrap) wrap.hidden = false; if (emptyBox) emptyBox.hidden = true;
+      }
     };
 
     fetchApprovedReviews().then((rows) => { realReviews = rows; render(); });
@@ -453,9 +454,9 @@
       if (text.length > 1200) { showNote('Please keep it under 1200 characters.'); textEl && textEl.focus(); return; }
       showNote('Sending…');
       try {
-        await submitReview({ name: name.slice(0, 80), role: role ? role.slice(0, 80) : null, text, rating: 5, approved: false });
+        await submitReview({ name: name.slice(0, 80), role: role ? role.slice(0, 80) : null, text, rating: null, approved: false });
         form.reset(); form.hidden = true; if (addWrap) addWrap.hidden = false;
-        showNote('Thanks! Your review is saved and will appear here once it’s approved.');
+        showNote('Thanks! Your feedback is saved. It appears on the site once a moderator approves it.');
         if (note) note.hidden = false;
       } catch (err) {
         showNote('Could not send your review right now — please check your internet and try again.');

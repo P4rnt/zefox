@@ -7,7 +7,9 @@ import { ROOT, DIST, readModules, write, copyPublic, shell, publicShell, esc, in
 import { writeFigmaFiles, checkSync } from './figma-sync.mjs';
 import { buildLanding, buildLogin, buildSignup } from '../src/pages/public-pages.mjs';
 import { buildFeatures, buildPricing, buildAbout, buildDownload, buildFaq } from '../src/pages/public-info.mjs';
-import { buildOnboarding, buildToday, buildTimetable, buildTasks, buildStudy, buildHabits, buildAttendance, buildBudget, buildInsights, buildAccount, buildAdmin } from '../src/pages/public-app.mjs';
+import { buildOnboardingClassic, buildToday, buildTimetable, buildTasks, buildStudy, buildHabits, buildAttendance, buildBudget, buildInsights, buildAccount, buildAdmin } from '../src/pages/public-app.mjs';
+import { buildOnboarding } from '../src/pages/public-onboarding.mjs';
+import { buildDemo } from '../src/pages/public-demo.mjs';
 import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildMinors, buildContact, buildGuardianConsent } from '../src/pages/public-auth.mjs';
 
 const modules = readModules();
@@ -46,6 +48,8 @@ write('forgot-password.html', buildForgot());
 write('reset-password.html', buildResetPassword());
 write('auth-done.html', buildAuthDone());
 write('onboarding.html', buildOnboarding());
+write('onboarding-classic.html', buildOnboardingClassic());
+write('demo.html', buildDemo());
 write('today.html', buildToday());
 write('timetable.html', buildTimetable());
 write('tasks.html', buildTasks());
@@ -583,7 +587,7 @@ write('404.html', publicShell({
 const SITE = 'https://p4rnt.github.io/zefox';
 const TODAY = '2026-12-16';
 const publicPages = ['', 'features.html', 'pricing.html', 'about.html', 'download.html', 'faq.html', 'contact.html',
-  'signup.html', 'login.html', 'verify.html', 'forgot-password.html', 'parental-consent.html', 'offline.html',
+  'signup.html', 'login.html', 'verify.html', 'forgot-password.html', 'parental-consent.html', 'offline.html', 'demo.html',
   'privacy.html', 'terms.html', 'cookies.html', 'children-privacy.html', 'data-requests.html', 'security.html', 'grievance.html', 'disclaimer.html',
   'template.html', 'gallery.html', 'database.html', 'docs.html', 'app.html',
   ...modules.map((m) => `module-${m.slug}.html`)];
