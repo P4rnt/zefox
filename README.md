@@ -4,6 +4,23 @@
 **🎨 Template approval page:** https://p4rnt.github.io/zefox/template.html  
 **🖼️ All 152 screen designs:** https://p4rnt.github.io/zefox/gallery.html
 
+> ⚡ **One click to go live:** the built site is already on the `gh-pages` branch. If the URL above
+> shows 404, open **Settings → Pages → Build and deployment → Source → Deploy from a branch →
+> Branch: `gh-pages` / (root) → Save** (30 seconds). Pages could not be enabled through the API
+> from this environment because that endpoint needs admin permission. Once you save, GitHub
+> publishes the `gh-pages` branch at the URL above automatically, and every push to `main`
+> re-publishes it via the workflow.
+
+## 📸 Screen previews
+
+| Home | Template approval (step 1) |
+|------|----------------------------|
+| ![Home](docs/preview/home.png) | ![Template modal](docs/preview/template-modal.png) |
+
+| Screen blueprint preview | Mobile |
+|--------------------------|--------|
+| ![Screen modal](docs/preview/screen-blueprint.png) | ![Mobile home](docs/preview/mobile-home.png) |
+
 > One calm place for your whole life — plan, track and review academics, habits, study, travel,
 > wellness, goals, projects, notes and money from a single offline-first daily command centre.
 
@@ -65,15 +82,18 @@ npm run dev          # serve dist/ at http://0.0.0.0:4173
 
 ### GitHub Pages (automatic)
 
-`.github/workflows/pages.yml` builds and deploys on every push to `main`:
+`.github/workflows/pages.yml` builds and publishes on every push to `main`:
 
-1. `actions/configure-pages` (with `enablement: true`)
-2. `npm ci && npm run build && npm run gallery`
-3. Upload `dist/` → **Deploy to GitHub Pages**
+1. `npm ci && npm run build && npm run gallery`
+2. `peaceiris/actions-gh-pages` publishes `dist/` → **`gh-pages` branch**
+3. Requests a Pages build via the API; `upload-pages-artifact` + `deploy-pages` also runs
+   (no-op-safe) so it works whichever Pages source you pick
 
-**One-time setting (if the first run fails at “Setup Pages”):**
-open **Settings → Pages → Build and deployment → Source → GitHub Actions**, then re-run the
-workflow from the Actions tab.  
+**One-time setting (needed once, because enabling Pages via API requires admin):**
+open **Settings → Pages → Build and deployment → Source**:
+- **Deploy from a branch** → Branch: **`gh-pages`** → folder **/ (root)** → **Save**  ← recommended
+- *or* **GitHub Actions** → then re-run the workflow from the Actions tab.
+
 Then set **About → Website** to `https://p4rnt.github.io/zefox/` so the URL shows at the top of
 the repository.
 
