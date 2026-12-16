@@ -66,7 +66,8 @@ export function buildOnboarding() {
             <button class="auth2-submit" type="submit" id="onb-next" style="flex:1">Continue</button>
           </div>
         </form>
-        <p class="auth2-fine">Step <span id="onb-stepnum">1</span> of 4 · takes about a minute · you can skip and change this later</p>
+        <p class="auth2-fine">Step <span id="onb-stepnum">1</span> of 4 · takes about a minute · you can change this later in <a href="onboarding.html?edit=1">setup</a></p>
+        <p class="auth2-bottom" id="onb-editback" hidden style="margin-top:4px"><a href="today.html">← Back to your Today page</a></p>
       </div>
       <aside class="auth2-right" style="background:var(--sage)">
         <div class="auth2-slide on" style="display:flex;flex-direction:column;align-items:center;gap:14px">
@@ -100,6 +101,7 @@ export function buildToday() {
         <p class="auth2-sub" id="today-sub" style="margin-left:0">Your space is loading.</p>
       </div>
       <div class="row" style="align-items:center">
+        <a class="btn" href="onboarding.html?edit=1">Edit setup</a>
         <a class="btn" href="index.html">Home</a>
         <button class="btn" id="today-logout" type="button" hidden>Log out</button>
       </div>
@@ -122,6 +124,10 @@ export function buildToday() {
           <dt>Goal</dt><dd id="today-goal">—</dd>
         </dl>
       </section>
+    </div>
+    <div class="lite-card setup-bar" id="today-setup" hidden style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <span>Your space setup is not finished yet — add your course, goal and focus areas.</span>
+      <a class="btn butter" href="onboarding.html?edit=1">Finish setup</a>
     </div>
     <p class="app-lite-note" id="today-guest" hidden>You are not logged in. <a href="login.html?next=today.html">Log in</a> to open your space.</p>
   </main>`;
