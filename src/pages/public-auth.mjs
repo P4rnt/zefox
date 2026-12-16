@@ -173,6 +173,7 @@ export function buildAuthDone() {
           <div class="row" style="justify-content:center;margin-top:16px">
             <a class="btn primary" id="done-login" href="login.html" hidden>Log in</a>
             <a class="btn primary" id="done-home" href="index.html">Back to home</a>
+            <a class="btn butter" id="done-today" href="today.html" hidden>Open your space</a>
             <button class="btn" id="done-logout" type="button" hidden>Log out</button>
           </div>
           <p class="auth2-fine" id="done-fine" style="margin-top:14px"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>

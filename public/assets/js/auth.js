@@ -150,6 +150,45 @@
   }
 
 
+
+  /* ---------- cloud profile + post-auth routing (onboarding gate) ---------- */
+  async function fetchCloudProfile(user) {
+    try {
+      if (!user || !(CFG.url && CFG.key)) return null;
+      await ensureClaim(user);
+      const token = await user.getIdToken();
+      const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(user.uid) +
+        '&select=full_name,dob,course,exam_goal,life_areas,onboarding_completed_at,consent_status,age_band', {
+        headers: { apikey: CFG.key, Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    } catch (e) { return null; }
+  }
+  function safeNext() {
+    try {
+      const raw = new URLSearchParams(window.location.search).get('next') || '';
+      if (!raw) return '';
+      const allowed = ['today.html', 'app.html', 'onboarding.html', 'auth-done.html'];
+      return allowed.indexOf(raw) >= 0 ? raw : '';
+    } catch (e) { return ''; }
+  }
+  async function routeAfterAuth(user, minor) {
+    const next = safeNext();
+    if (next && next !== 'onboarding.html' && next !== 'auth-done.html') {
+      const prof = await fetchCloudProfile(user);
+      if (prof && prof.onboarding_completed_at) { window.location.href = next; return; }
+    }
+    const prof = await fetchCloudProfile(user);
+    if (minor || (prof && prof.age_band === 'minor_self') || ((loadDraft(user.uid) || {}).age_band === 'minor_self')) {
+      // under-18 users complete onboarding then land on their space
+    }
+    if (prof && prof.onboarding_completed_at) { window.location.href = 'today.html'; return; }
+    if (!prof && (loadDraft(user.uid) || {}).onboarding_completed_at) { window.location.href = 'today.html'; return; }
+    window.location.href = 'onboarding.html';
+  }
+
   /* ---------- record an under-18 declaration in Supabase (zefox_consents) ---------- */
   async function recordConsent(user, statementVersion, statementHash) {
     try {
@@ -334,15 +373,19 @@
       setBusy(btn, true, 'Verifying');
       const landing = (u) => {
         const draft = (u && loadDraft(u.uid)) || {};
-        if (draft.age_band === 'minor_self') return 'auth-done.html?minor=1';
-        return draft.guardian_required ? 'parental-consent.html' : 'auth-done.html';
+        return draft.guardian_required ? 'parental-consent.html' : '';
+      };
+      const finish = async (u) => {
+        const l = landing(u);
+        if (l) window.location.href = l;
+        else await routeAfterAuth(u, false);
       };
       a.applyActionCode(oobCode).then(async () => {
         setBusy(btn, false);
         const u = a.currentUser;
         if (u) { try { await u.reload(); } catch (e) {} if (a.currentUser) { syncProfile(a.currentUser); } }
         showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
-        setTimeout(() => { window.location.href = landing(a.currentUser); }, 900);
+        setTimeout(() => { finish(a.currentUser); }, 900);
       }).catch(async (err) => {
         // The link may already have been applied by Firebase's own action page (same link, handled there)
         const u = a.currentUser;
@@ -352,7 +395,7 @@
             setBusy(btn, false);
             syncProfile(u);
             showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
-            setTimeout(() => { window.location.href = landing(u); }, 700);
+            setTimeout(() => { finish(u); }, 700);
             return;
           }
         }
@@ -380,7 +423,10 @@
           ensureClaim(u);
           const draft = loadDraft(u.uid) || {};
           showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
-          setTimeout(() => { window.location.href = draft.age_band === 'minor_self' ? 'auth-done.html?minor=1' : (draft.guardian_required ? 'parental-consent.html' : 'auth-done.html'); }, 500);
+          setTimeout(async () => {
+            if (draft.guardian_required) { window.location.href = 'parental-consent.html'; return; }
+            await routeAfterAuth(u, false);
+          }, 500);
         } else {
           showMsg(form, 'Not verified yet — open the link from the email first, then tap “I’ve clicked the link”.', 'err', 'verify-msg');
         }
@@ -439,8 +485,8 @@
           setTimeout(() => { window.location.href = 'parental-consent.html'; }, 700);
           return;
         }
-        showMsg(form, 'Logged in — taking you to your dashboard…', 'ok', 'login-msg');
-        setTimeout(() => { window.location.href = 'auth-done.html'; }, 500);
+        showMsg(form, 'Logged in — opening your space…', 'ok', 'login-msg');
+        setTimeout(() => { routeAfterAuth(u, false); }, 500);
       } catch (err) {
         setBusy(btn, false); showMsg(form, friendly(err), 'err', 'login-msg');
       }
@@ -521,6 +567,7 @@
         if (tag) { tag.textContent = 'Signed out'; tag.className = 'tag'; }
         if (sub) sub.textContent = 'Log in to pick up where you left off.';
         if (outBtn) outBtn.hidden = true;
+        const td0 = $('#done-today'); if (td0) td0.hidden = true;
         const lg = $('#done-login'); if (lg) lg.hidden = false;
         const hm = $('#done-home'); if (hm) hm.hidden = true;
         const box = $('#done-box'); if (box) box.classList.add('guest');
@@ -534,6 +581,7 @@
       nameEl.textContent = name ? ('Welcome, ' + name + '!') : 'Welcome!';
       if (emailEl) emailEl.textContent = user.email || '';
       if (outBtn) outBtn.hidden = false;
+      const td = $('#done-today'); if (td) td.hidden = false;
       const fine = $('#done-fine');
       if (fine) fine.innerHTML = (user.emailVerified ? '' : 'Please verify your email — <a href="verify.html">open the verify page</a>. · ')
         + '<a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a>';
@@ -549,7 +597,137 @@
     });
   }
 
+
+  /* ---------- ONBOARDING (after first login) ---------- */
+  function initOnboarding() {
+    const form = $('#onb-form'); if (!form) return;
+    const a = auth();
+    if (!a) { return; }
+    let step = 1;
+    const title = $('#onb-title'); const sub = $('#onb-sub');
+    const dots = $$('#onb-progress span'); const stepnum = $('#onb-stepnum');
+    const backBtn = $('#onb-back'); const nextBtn = $('#onb-next');
+    const ageOut = $('#onb-age-result'); const minorRow = $('#onb-minor-row'); const minorAck = $('#onb-minor-ack');
+    const TITLES = {
+      1: ['First, what should we call you?', 'Pick the name you want to see on your Today page. You can change it later.'],
+      2: ['When were you born?', 'Only used to check your age and apply child protections (DPDP Act 2023). Never shown publicly.'],
+      3: ['What are you studying?', 'This helps us suggest a sensible starting timetable.'],
+      4: ['Which areas should be on your Today page?', 'Tick only what you need now — you can add more later.'],
+    };
+    const calcAge = () => {
+      const dob = $('#onb-dob').value;
+      if (!ageOut) return;
+      if (!dob) { ageOut.hidden = true; if (minorRow) minorRow.hidden = true; return; }
+      const age = ageFrom(dob);
+      ageOut.hidden = false;
+      if (age === null) { ageOut.className = 'age-result minor'; ageOut.textContent = 'Please enter a valid date of birth.'; return; }
+      if (age < 13) { ageOut.className = 'age-result minor'; ageOut.textContent = 'Accounts are only for users aged 13 and above. If you are under 13, please do not continue.'; if (minorRow) minorRow.hidden = true; return; }
+      if (age < 18) { ageOut.className = 'age-result minor'; ageOut.textContent = 'Under 18 — the Under-18 Declaration applies (13–17). No tracking, no ads, no paid features.'; if (minorRow) minorRow.hidden = false; }
+      else { ageOut.className = 'age-result adult'; ageOut.textContent = 'You are 18 or older.'; if (minorRow) minorRow.hidden = true; }
+    };
+    $('#onb-dob').addEventListener('change', calcAge); $('#onb-dob').addEventListener('input', calcAge);
+    const show = (n) => {
+      step = n;
+      $$('.onb-step').forEach((el) => el.classList.toggle('on', Number(el.dataset.step) === n));
+      // The .onb-step blocks carry their own inputs; inputs must stay in the DOM for later steps
+      $$('.onb-step').forEach((el) => { el.style.display = Number(el.dataset.step) === n ? '' : 'none'; });
+      if (title) title.textContent = TITLES[n][0];
+      if (sub) sub.textContent = TITLES[n][1];
+      if (stepnum) stepnum.textContent = String(n);
+      dots.forEach((d, i) => d.classList.toggle('on', i < n));
+      if (backBtn) backBtn.hidden = n === 1;
+      if (nextBtn) nextBtn.textContent = n === 4 ? 'Finish setup' : 'Continue';
+    };
+    show(1);
+
+    if (backBtn) backBtn.addEventListener('click', () => { if (step > 1) show(step - 1); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg(form, 'onb-msg');
+      if (step === 1) {
+        const name = ($('#onb-name').value || '').trim();
+        if (name.length < 2) { showMsg(form, 'Please enter your name.', 'err', 'onb-msg'); return; }
+        show(2); return;
+      }
+      if (step === 2) {
+        const dob = $('#onb-dob').value; const age = ageFrom(dob);
+        if (age === null) { showMsg(form, 'Please enter your date of birth.', 'err', 'onb-msg'); return; }
+        if (age < 13) { showMsg(form, 'Accounts are only for users aged 13 and above.', 'err', 'onb-msg'); return; }
+        if (age < 18 && minorAck && !minorAck.checked) { showMsg(form, 'Please confirm the Under-18 Declaration to continue.', 'err', 'onb-msg'); return; }
+        show(3); return;
+      }
+      if (step === 3) {
+        const course = ($('#onb-course').value || '').trim();
+        if (course.length < 2) { showMsg(form, 'Please tell us what you are studying.', 'err', 'onb-msg'); return; }
+        show(4); return;
+      }
+      // step 4 → save
+      const user = a.currentUser;
+      if (!user) { showMsg(form, 'You are not logged in — please log in again.', 'err', 'onb-msg'); return; }
+      const areas = $$('#onb-areas input:checked').map((i) => i.value);
+      if (!areas.length) { showMsg(form, 'Pick at least one area for your Today page.', 'err', 'onb-msg'); return; }
+      const name = ($('#onb-name').value || '').trim();
+      const dob = $('#onb-dob').value;
+      const age = ageFrom(dob);
+      const course = ($('#onb-course').value || '').trim();
+      const goal = $('#onb-goal').value || '';
+      setBusy(nextBtn, true, 'Saving');
+      try {
+        try { await user.updateProfile({ displayName: name }); } catch (e2) {}
+        saveDraft(user.uid, { full_name: name, dob, age_band: age < 18 ? 'minor_self' : 'adult', guardian_required: false, course, exam_goal: goal, life_areas: areas, onboarding_completed_at: new Date().toISOString() });
+        await ensureClaim(user);
+        let saved = false;
+        try {
+          const token = await user.getIdToken();
+          const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?on_conflict=id', {
+            method: 'POST',
+            headers: { apikey: CFG.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({
+              id: user.uid, full_name: name, dob, age_band: age < 18 ? 'minor_self' : 'adult',
+              consent_status: age < 18 ? 'minor_self_declared' : 'self',
+              course, exam_goal: goal || null, life_areas: areas, onboarding_completed_at: new Date().toISOString(),
+            }),
+          });
+          saved = res.ok;
+        } catch (e3) { saved = false; }
+        setBusy(nextBtn, false);
+        if (saved) { showMsg(form, 'Saved — opening your Today page…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = 'today.html'; }, 500); }
+        else { showMsg(form, 'Saved on this device, but the cloud save did not go through. Opening your Today page anyway…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = 'today.html'; }, 900); }
+      } catch (err) { setBusy(nextBtn, false); showMsg(form, friendly(err), 'err', 'onb-msg'); }
+    });
+  }
+
+  /* ---------- TODAY (signed-in entry page) ---------- */
+  function initToday() {
+    const hello = $('#today-hello'); if (!hello) return;
+    const a = auth();
+    const guest = $('#today-guest'); const grid = $('#today-grid'); const logout = $('#today-logout');
+    if (!a) { if (guest) guest.hidden = false; hello.textContent = 'Space unavailable'; return; }
+    a.onAuthStateChanged(async (user) => {
+      if (!user) {
+        window.location.replace('login.html?next=today.html');
+        return;
+      }
+      const prof = await fetchCloudProfile(user);
+      const draft = loadDraft(user.uid) || {};
+      const name = (prof && prof.full_name) || user.displayName || draft.full_name || '';
+      hello.textContent = name ? ('Hi, ' + name.split(' ')[0] + '!') : 'Welcome back!';
+      const tag = $('#today-tag'); const sub = $('#today-sub');
+      if (tag) tag.textContent = 'Signed in';
+      if (sub) sub.textContent = prof ? 'Here is your Personal Life OS space.' : 'Here is your space. Some details could not be loaded from the cloud.';
+      if (logout) logout.hidden = false;
+      if (grid) grid.hidden = false;
+      const set = (id, v) => { const el = $('#' + id); if (el) el.textContent = v || '—'; };
+      set('today-name', (prof && prof.full_name) || name); set('today-email', user.email); set('today-course', (prof && prof.course) || draft.course); set('today-goal', (prof && prof.exam_goal) || draft.exam_goal);
+      const areas = (prof && prof.life_areas) || draft.life_areas || [];
+      const out = $('#today-areas');
+      if (out) out.innerHTML = areas.length ? areas.map((x) => `<span class="chip-check on"><span>${String(x).replace(/[<>&]/g, '')}</span></span>`).join('') : '<span class="auth2-fine">No areas picked yet — you can add them anytime.</span>';
+    });
+    if (logout) logout.addEventListener('click', async () => { await a.signOut(); window.location.href = 'login.html'; });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initForgot(); initReset(); initDone();
+    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initForgot(); initReset(); initDone(); initOnboarding(); initToday();
   });
 })();
