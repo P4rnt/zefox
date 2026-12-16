@@ -91,6 +91,14 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - **Lighthouse / mobile pass:** zero horizontal overflow at 390×844 on template (was 82px) and app (was 119px) plus database/docs/gallery; `font-display: swap` + preload already in place; no third-party scripts; no first-party bundle > 120KB. Full details + "how to run Lighthouse yourself" in `docs/HARDENING.md`.
 - **Open:** real screen-reader pass (NVDA/VoiceOver) and a live PageSpeed run from a browser — both need a device/network this environment does not have; the repo-side checks are green.
 
+### Step 14. PWA install ("download the app") — DONE ✅
+- `manifest.json` (standalone, icons 192/512 + maskable, shortcuts, `start_url: ./today.html?source=pwa`), `sw.js` (precache app shell, network-first HTML, stale-while-revalidate assets, never caches auth/API), `offline.html`.
+- `assets/js/pwa.js` on every page: registers the SW, captures `beforeinstallprompt`, `[data-pwa-install]` buttons, iOS "Share → Add to Home Screen" sheet, offline pill, hides buttons when standalone.
+- Icons: `assets/img/pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, `apple-touch-icon.png`; head meta (manifest link, apple-touch-icon, iOS meta, theme-color) in both shells.
+- `download.html` rebuilt as the install page: **Install app** CTA, Android / iOS / desktop steps, offline note, app link + **Copy link**, PWA file self-check links. Top bar gets a **Download app** button (desktop).
+- Audit: 6 new PWA checks in `scripts/hardening-audit.mjs` → 22/22 (100/100). Full notes: `docs/PWA-INSTALL.md`.
+- **Not done:** native APK / Play Store listing (needs Bubblewrap/TWA + Play Console), push notifications.
+
 ---
 
 ## Rules that stay true throughout

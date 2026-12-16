@@ -35,6 +35,19 @@ export function inlineIcon(name, size = 16) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
+/* PWA/head block shared by both shells: manifest, icons, iOS meta, theme color.
+   Paths are relative so the same build works on /zefox/ (GitHub Pages) and on a root domain (Vercel). */
+const PWA_HEAD = `<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/pwa-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/pwa-512.png">`;
+
 /** Shared <head>, topbar, shell skeleton for generated pages. */
 export function shell({ title, description, page = '', crumbs = '', main, scripts = [], extraHead = '' }) {
   return `<!doctype html>
@@ -45,7 +58,7 @@ export function shell({ title, description, page = '', crumbs = '', main, script
 <title>${esc(title)} · Personal Life OS</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#fdf9f0">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+${PWA_HEAD}
 <link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/main.css">
@@ -77,7 +90,7 @@ ${extraHead}
 <script src="assets/js/screen-render.js"></script>
 <script src="assets/js/site.js"></script>
 ${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
-${scripts.includes('assets/js/site-config.js') ? '' : '<script src="assets/js/site-config.js"></script>\n'}<script src="assets/js/monitor.js"></script>
+${scripts.includes('assets/js/site-config.js') ? '' : '<script src="assets/js/site-config.js"></script>\n'}<script src="assets/js/pwa.js"></script>\n<script src="assets/js/monitor.js"></script>
 </body>
 </html>`;
 }
@@ -97,7 +110,7 @@ export function publicShell({ title, description, page = '', bodyClass = '', mai
 <meta property="og:title" content="${esc(title)} · Personal Life OS">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+${PWA_HEAD}
 <link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/main.css">
@@ -124,6 +137,7 @@ ${extraHead}
     </nav>
     <div class="pnav-actions">
       <span class="pnav-auth" id="pnav-auth">
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Download app</button>
         <a class="btn sm ghost" href="login.html">Log in</a>
         <a class="btn sm primary" href="signup.html">Start free</a>
       </span>
@@ -132,6 +146,7 @@ ${extraHead}
           <span class="pnav-user-av" id="pnav-user-av" aria-hidden="true">OS</span>
           <span class="pnav-user-name" id="pnav-user-name">Today</span>
         </a>
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Download app</button>
         <button class="btn sm ghost pnav-logout" id="pnav-logout" type="button">Log out</button>
       </span>
       <button class="pnav-burger" id="pnav-burger" aria-label="Open menu" aria-expanded="false">
@@ -167,7 +182,7 @@ ${main}
       <a href="signup.html">Create account</a>
       <a href="signup.html#under18">Parental consent (under 18)</a>
       <a href="gallery.html">Screen previews</a>
-      <a href="download.html">Download</a>
+      <a href="download.html">Download / install app</a>
       <a href="app.html">App design space</a>
     </div>
     <div><h4>Legal &amp; Trust</h4>
@@ -201,7 +216,7 @@ ${main}
 <script src="assets/js/screen-render.js"></script>
 <script src="assets/js/public.js"></script>
 ${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
-${scripts.includes('assets/js/site-config.js') ? '' : '<script src="assets/js/site-config.js"></script>\n'}<script src="assets/js/monitor.js"></script>
+${scripts.includes('assets/js/site-config.js') ? '' : '<script src="assets/js/site-config.js"></script>\n'}<script src="assets/js/pwa.js"></script>\n<script src="assets/js/monitor.js"></script>
 </body>
 </html>`;
 }

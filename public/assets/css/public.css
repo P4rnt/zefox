@@ -1139,3 +1139,45 @@ h1[id], h2[id], h3[id], section[id] { scroll-margin-top: 84px; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 
+
+/* ---------- Step 14: PWA install UI ---------- */
+.pwa-device-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+@media (max-width: 860px) { .pwa-device-grid { grid-template-columns: 1fr; } }
+.pwa-steps { margin: 8px 0 0; padding-left: 20px; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; }
+.pwa-steps li { margin-bottom: 6px; }
+.pwa-steps b { color: var(--ink); }
+.pwa-ico { display: inline-flex; vertical-align: -3px; }
+.pwa-direct b { color: var(--ink); }
+
+/* top-bar install button: hidden once the app is installed/standalone (pwa.js sets [hidden]) */
+.pnav-install { white-space: nowrap; }
+.pnav-auth .pnav-install, .pnav-user .pnav-install { display: inline-flex; }
+.pnav-auth .pnav-install[hidden], .pnav-user .pnav-install[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .pnav-auth .pnav-install, .pnav-user .pnav-install { display: none; } /* phone: the download page + iOS sheet carry install */
+  .pnav-links .pnav-install-m { display: inline-flex; }
+}
+
+/* iOS "Add to Home Screen" sheet */
+.pwa-sheet { position: fixed; inset: 0; z-index: 400; background: rgba(20, 20, 20, 0.42); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
+.pwa-sheet-in { position: relative; width: 100%; max-width: 420px; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sticker); padding: 22px 20px 20px; animation: pwaUp 0.22s ease; }
+@keyframes pwaUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.pwa-sheet-in h3 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 4px; }
+.pwa-sheet-x { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pwa-sheet-in { animation: none; } }
+
+/* toast */
+.pwa-toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 16px); z-index: 420; max-width: min(92vw, 420px); background: var(--ink); color: var(--paper); font-size: 0.86rem; font-weight: 600; line-height: 1.4; padding: 11px 16px; border-radius: 999px; box-shadow: 0 6px 0 rgba(20, 20, 20, 0.18); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; text-align: center; }
+.pwa-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .pwa-toast { transition: none; } }
+
+/* offline pill */
+.pwa-net { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 410; background: var(--butter); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 0.82rem; font-weight: 600; text-align: center; box-shadow: var(--shadow-sticker); }
+.pwa-net[hidden] { display: none; }
+
+/* Step 14: tidy the mobile copy-link row on the download page */
+.pwa-direct { margin-top: 14px; }
+.pwa-direct .btn.sm { padding: 7px 13px; min-height: 0; font-size: 0.78rem; }
+.pwa-direct .row { align-items: center; }
+#pwa-app-link { color: var(--ink); text-decoration: none; border: 0; background: none; }
+#pwa-app-link b { border-bottom: 1.5px dotted var(--line); }

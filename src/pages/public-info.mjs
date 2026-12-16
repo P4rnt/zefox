@@ -157,48 +157,92 @@ export function buildDownload() {
   const main = `
   <main id="main">
     <section class="pinfo-hero">
-      <div class="kicker reveal">Download</div>
-      <h1 class="reveal" style="--d:60ms">Take Personal Life OS <em>with you</em>.</h1>
-      <p class="reveal" style="--d:120ms">Use it in your browser right now, or install it as an app on your phone. An Android APK is on the way.</p>
+      <div class="kicker reveal">Download app</div>
+      <h1 class="reveal" style="--d:60ms">Install Personal Life OS <em>on your phone</em>.</h1>
+      <p class="reveal" style="--d:120ms">It is a PWA (Progressive Web App) — no Play Store, no APK file, no storage bloat. Tap the install button, and the OS icon lands on your home screen like any app. Works on Android, iPhone, iPad and desktop.</p>
+      <div class="row reveal" style="--d:180ms;margin-top:18px">
+        <button class="btn primary pill-lg" type="button" data-pwa-install>Install app <span aria-hidden="true">↓</span></button>
+        <a class="btn pill-lg" href="signup.html">Create free account</a>
+        <a class="btn pill-lg" href="today.html">Open the app</a>
+      </div>
+      <div class="reveal pwa-direct" style="--d:240ms;margin-top:14px">
+        <p style="margin:0 0 8px;font-size:0.84rem">App link: <a href="./" id="pwa-app-link"><b id="pwa-app-url">this site</b></a></p>
+        <div class="row" style="gap:8px;margin-bottom:6px">
+          <button type="button" class="btn sm ghost" id="pwa-copy-link">Copy link</button>
+          <span class="muted" style="font-size:0.78rem">Open the link on your phone, then tap <b>Install app</b>.</span>
+        </div>
+      </div>
+      <script>(function(){var u=location.origin+location.pathname.replace(/download[.]html$/, '');var t=document.getElementById('pwa-app-url');if(t)t.textContent=u.split('://').pop();var c=document.getElementById('pwa-copy-link');if(c)c.addEventListener('click',function(){var done=function(){c.textContent='Copied';setTimeout(function(){c.textContent='Copy link';},1800);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done).catch(function(){window.prompt('Copy this link:',u);});}else{window.prompt('Copy this link:',u);}});})();</script>
     </section>
     <section class="pinfo-body">
-      <div class="pdownload-grid">
+      <div class="pwa-device-grid">
         <div class="pdownload-card reveal">
-          <span class="tag sage">Available now</span>
-          <h3>Web app / PWA</h3>
-          <p>Works on any modern phone or computer. Open in your browser and choose “Add to Home screen” to install it like an app.</p>
-          <div class="row">
-            <a class="btn primary sm" href="signup.html">Create free account ${arrow}</a>
-            <a class="btn sm" href="gallery.html">Preview screens</a>
-          </div>
+          <span class="tag sage">Android</span>
+          <h3>Chrome on Android</h3>
+          <ol class="pwa-steps">
+            <li>Open this page on your phone and tap <b>Install app</b> (or the <b>Download app</b> button in the top bar).</li>
+            <li>Chrome shows a small “Install Personal Life OS” prompt — tap <b>Install</b>.</li>
+            <li>The <b>OS</b> icon appears on your home screen and in your app drawer.</li>
+          </ol>
+          <p class="muted" style="font-size:0.8rem;margin-top:9px">No install button? Chrome menu (⋮) → <b>Install app</b> / <b>Add to Home screen</b>. Works the same in Edge, Brave, Samsung Internet and Firefox.</p>
         </div>
-        <div class="pdownload-card reveal" style="--d:80ms">
-          <span class="tag butter">Coming soon</span>
-          <h3>Android APK</h3>
-          <p>The Android build will be published on GitHub Releases as a signed APK — free to download, with in-app updates. Join the beta and we’ll let you know when it’s ready.</p>
-          <div class="row">
-            <a class="btn sm" href="signup.html">Join the beta waitlist</a>
-          </div>
+        <div class="pdownload-card reveal" style="--d:70ms">
+          <span class="tag blush">iPhone / iPad</span>
+          <h3>Safari on iOS</h3>
+          <ol class="pwa-steps">
+            <li>Open this page in <b>Safari</b> (not Chrome — Chrome on iOS cannot install PWAs).</li>
+            <li>Tap the <b>Share</b> button in the toolbar.</li>
+            <li>Scroll down → <b>Add to Home Screen</b> → <b>Add</b>.</li>
+          </ol>
+          <p class="muted" style="font-size:0.8rem;margin-top:9px">The <b>Install app</b> button on this page also shows these steps on iPhone.</p>
         </div>
-        <div class="pdownload-card reveal" style="--d:160ms">
-          <span class="tag plain">Design preview</span>
-          <h3>For reviewers &amp; designers</h3>
-          <p>Explore the 152 designed screens, the template and tokens, and the database blueprint — all from the design workspace.</p>
-          <div class="row">
-            <a class="btn sm" href="gallery.html">Open gallery</a>
-            <a class="btn sm" href="template.html">Template</a>
-            <a class="btn sm" href="app.html">App design space</a>
-          </div>
+        <div class="pdownload-card reveal" style="--d:140ms">
+          <span class="tag butter">Desktop</span>
+          <h3>Chrome / Edge on laptop</h3>
+          <ol class="pwa-steps">
+            <li>Click the <b>Install</b> icon at the right end of the address bar.</li>
+            <li>Or use the <b>Download app</b> button in the top bar.</li>
+            <li>It opens in its own window with a desktop shortcut.</li>
+          </ol>
         </div>
-        <div class="pdownload-card reveal" style="--d:240ms">
-          <span class="tag plain">System needs</span>
-          <h3>What you need</h3>
-          <p>Any modern browser (Chrome, Edge, Safari, Firefox) with a few MB of free storage. Offline features work without internet; sync and the AI assistant need a connection.</p>
+        <div class="pdownload-card reveal" style="--d:210ms">
+          <span class="tag plain">Offline</span>
+          <h3>What works without internet</h3>
+          <p>The app shell (Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights) is cached on your device, so it opens offline. Changes sync to Supabase when you reconnect. Sign-in, guardian consent and the AI assistant need a connection.</p>
+        </div>
+      </div>
+
+      <div class="pcta reveal" style="margin-top:26px">
+        <h2 style="font-size:1.35rem">Already installed?</h2>
+        <p>Open the OS icon from your home screen — or use the direct link on your phone.</p>
+        <div class="row">
+          <button class="btn primary sm" type="button" data-pwa-install>Install app</button>
+          <a class="btn sm" href="today.html">Open Today</a>
+        </div>
+      </div>
+
+      <div class="card sticker reveal" style="margin-top:22px;padding:18px">
+        <div class="kicker">For reviewers &amp; designers</div>
+        <p class="muted" style="font-size:0.86rem;margin:6px 0 12px">Explore the 152 designed screens, the template and tokens, and the database blueprint — all from the design workspace.</p>
+        <div class="row">
+          <a class="btn sm" href="gallery.html">Open gallery</a>
+          <a class="btn sm" href="template.html">Template</a>
+          <a class="btn sm" href="app.html">App design space</a>
+        </div>
+      </div>
+
+      <div class="card sticker reveal" style="margin-top:18px;padding:18px">
+        <div class="kicker">PWA files</div>
+        <p class="muted" style="font-size:0.86rem;margin:6px 0 12px">Everything the install uses is served from this site — you can self-check it from the browser.</p>
+        <div class="row">
+          <a class="btn sm" href="manifest.json">manifest.json</a>
+          <a class="btn sm" href="sw.js">sw.js (service worker)</a>
+          <a class="btn sm" href="assets/img/pwa-512.png">512px icon</a>
         </div>
       </div>
     </section>
   </main>`;
-  return publicShell({ title: 'Download', description: 'Download or use Personal Life OS — web app now, Android APK soon.', page: 'download', main });
+  return publicShell({ title: 'Download app', description: 'Install Personal Life OS on your phone — PWA install for Android, iPhone and desktop. Free, offline-first, no APK needed.', page: 'download', main });
 }
 
 /* ---------- FAQ ---------- */

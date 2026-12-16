@@ -89,6 +89,20 @@ check('perf.font_display', '@font-face uses font-display: swap', /font-display:\
 const hasPreload = pages.filter((p) => readFileSync(join(DIST, p), 'utf8').includes('rel="preload"')).length;
 check('perf.font_preload', 'Primary font is preloaded', hasPreload > 0, `${hasPreload} pages`);
 
+/* ---------- 3b. PWA installability (Step 14) ---------- */
+let manifest = null;
+try { manifest = JSON.parse(readFileSync(join(DIST, 'manifest.json'), 'utf8')); } catch { /* missing */ }
+const iconOk = manifest && Array.isArray(manifest.icons) && manifest.icons.some((i) => String(i.sizes).includes('192')) && manifest.icons.some((i) => String(i.sizes).includes('512'));
+const iconsExist = manifest && Array.isArray(manifest.icons) && manifest.icons.every((i) => existsSync(join(DIST, i.src)));
+check('pwa.manifest', 'manifest.json: name, short_name, start_url, scope, display standalone, theme colour', !!(manifest && manifest.name && manifest.short_name && manifest.start_url && manifest.scope && manifest.display === 'standalone' && manifest.theme_color), manifest ? manifest.display : 'missing');
+check('pwa.icons', 'Manifest ships 192px + 512px icons that exist in dist', iconOk && iconsExist, manifest ? manifest.icons.map((i) => i.sizes).join(',') : '');
+check('pwa.sw', 'Service worker sw.js present and precaches the app shell', existsSync(join(DIST, 'sw.js')) && readFileSync(join(DIST, 'sw.js'), 'utf8').includes('PRECACHE_PAGES'), '');
+check('pwa.offline', 'offline.html fallback page exists', existsSync(join(DIST, 'offline.html')), '');
+const pwaJs = pages.filter((p) => readFileSync(join(DIST, p), 'utf8').includes('assets/js/pwa.js')).length;
+check('pwa.loader', 'pwa.js loader on every page', pwaJs === n, `${pwaJs}/${n}`);
+const manifestLinked = pages.filter((p) => /<link rel="manifest" href="manifest.json">/.test(readFileSync(join(DIST, p), 'utf8'))).length;
+check('pwa.head', 'rel="manifest" + apple-touch-icon in every page head', manifestLinked === n, `${manifestLinked}/${n}`);
+
 /* ---------- 4. docs / process ---------- */
 const hardeningDoc = join(ROOT, 'docs/HARDENING.md');
 check('docs.hardening', 'docs/HARDENING.md documents limits, backups & monitoring', existsSync(hardeningDoc), existsSync(hardeningDoc) ? 'present' : 'missing');
