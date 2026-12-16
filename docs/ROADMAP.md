@@ -18,7 +18,7 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 
 ## Phase A — After login: the real app begins
 
-### Step 1. Onboarding + app gate  ← *next* — DONE
+### Step 1. Onboarding + app gate — DONE — DONE
 - `onboarding.html`: 4 short steps after first login — name, date of birth (age check again), course/class + exam goal, which life areas to start with.
 - Saved to `zefox_profiles` (`course`, `exam_goal`, `life_areas`, `onboarding_completed_at`).
 - After verification/login: if onboarding is not complete → `onboarding.html`, else → `app.html`.
