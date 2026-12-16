@@ -1,5 +1,6 @@
 /* Personal Life OS — remaining auth previews + legal/info pages. */
 import { publicShell, esc } from '../../scripts/lib/html.mjs';
+import { artStudy, artOffline, artShield, artAvatar } from './public-art.mjs';
 
 const check = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>`;
 const arrow = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
@@ -7,19 +8,18 @@ const ico = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 
 const DEMO = `<span class="auth-demo-tag">Design preview · no backend yet</span>`;
 
-/* Small shared auth card for verify / forgot / reset / parental consent */
-function authCard({ tint, kicker, title, sub, points, sticker, body }) {
+const EYE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+function authSplit({ left, rightSlides, tone = 'sage', floats = '' }) {
   return `
   <main class="auth-page" id="main">
-    <div class="auth-wrap reveal-scale">
-      <div class="auth-side" style="background:var(--${tint})">
-        <div class="kicker">${kicker}</div>
-        <h1>${title}</h1>
-        <p>${sub}</p>
-        <ul class="auth-points">${points.map((p) => `<li>${check} ${p}</li>`).join('')}</ul>
-        ${sticker ? `<span class="sticker-burst auth-sticker">${sticker}</span>` : ''}
-      </div>
-      <div class="auth-main">${DEMO}${body}</div>
+    <div class="auth2-card reveal-scale">
+      <div class="auth2-left">${left}</div>
+      <aside class="auth2-right" style="background:var(--${tone})">
+        ${floats}
+        ${rightSlides.map((s, i) => `<div class="auth2-slide ${i === 0 ? 'on' : ''}">${s.art}<p>${s.text}</p></div>`).join('')}
+        <div class="auth2-dots">${rightSlides.map((_, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" aria-label="Slide ${i + 1}"></button>`).join('')}</div>
+      </aside>
     </div>
   </main>`;
 }
@@ -29,21 +29,25 @@ export function buildVerify() {
   return publicShell({
     title: 'Verify your email',
     description: 'Verify your email address to finish creating your Personal Life OS account — design preview.',
-    page: 'verify',
-    main: authCard({
-      tint: 'sage', kicker: 'One last step', title: 'Check your <em>inbox</em>.', sub: 'We sent a 6-digit code to your email. Enter it below to activate your account.',
-      points: ['Code expires in 15 minutes', 'Wrong email? Change it and resend', 'No account is created until verified'],
-      sticker: 'almost there!',
-      body: `
-        <h2>Verify your email</h2>
-        <p class="auth-sub">Enter the 6-digit code we emailed you.</p>
-        <form class="auth-form" data-auth-mock="Design preview only — in the real app this would verify the code via Supabase Auth and open Onboarding. No data was sent." novalidate>
-          <div class="field"><label for="v-code">Verification code</label><input class="control" id="v-code" inputmode="numeric" maxlength="6" placeholder="••••••" style="letter-spacing:0.4em;font-weight:700"></div>
-          <div class="auth-row"><span class="muted" style="font-size:0.8rem">Didn’t get it?</span><a class="btn-link" href="verify.html">Resend code</a></div>
-          <button class="btn primary pill-lg" type="submit" style="width:100%">Verify &amp; continue</button>
-          <p class="auth-note" data-auth-msg hidden></p>
+    page: 'verify', bodyClass: 'auth-body',
+    main: authSplit({
+      tone: 'sage',
+      left: `
+        <span class="auth-demo-tag">Design preview · no backend yet</span>
+        <h1>Almost there!</h1>
+        <p class="auth2-sub">We sent a 6-digit code to your email. Enter it below to switch your account on.</p>
+        <form class="auth2-form" data-auth-mock="Design preview only — in the real app this would verify the code and open Onboarding. No data was sent." novalidate>
+          <div class="auth2-inputwrap"><input class="auth2-input" id="v-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" style="letter-spacing:0.3em;font-weight:700" aria-label="Verification code"></div>
+          <a class="auth2-forgot" href="verify.html">Didn’t get it? Resend code</a>
+          <button class="auth2-submit" type="submit">Verify &amp; continue</button>
+          <p class="auth2-note" data-auth-msg hidden></p>
         </form>
-        <div class="auth-swap">Wrong email? <a href="signup.html">Start again</a></div>`,
+        <p class="auth2-bottom">Wrong email? <a href="signup.html">Start again</a></p>
+        <p class="auth2-fine">Code expires in 15 minutes · No account is active until verified.</p>`,
+      rightSlides: [
+        { art: artOffline(), text: 'One last step — then everything is <b>saved and synced</b>' },
+        { art: artStudy(), text: 'Next you’ll pick your life areas — <b>only what you need</b>' },
+      ],
     }),
   });
 }
@@ -53,55 +57,63 @@ export function buildForgot() {
   return publicShell({
     title: 'Forgot password',
     description: 'Reset your Personal Life OS password — design preview.',
-    page: 'forgot',
-    main: authCard({
-      tint: 'peach', kicker: 'Account recovery', title: 'Forgot your <em>password</em>?', sub: 'No stress. We’ll email you a secure link to set a new one — valid for 30 minutes.',
-      points: ['One-time link, expires in 30 minutes', 'We never email your password', 'Still stuck? Contact the Grievance Officer'],
-      sticker: 'happens to everyone',
-      body: `
-        <h2>Reset your password</h2>
-        <p class="auth-sub">Enter the email linked to your account.</p>
-        <form class="auth-form" data-auth-mock="Design preview only — in the real app a secure reset link would be emailed. No data was sent." novalidate>
-          <div class="field"><label for="fp-email">Email address</label><input class="control" id="fp-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
-          <button class="btn primary pill-lg" type="submit" style="width:100%">Send reset link</button>
-          <p class="auth-note" data-auth-msg hidden></p>
+    page: 'forgot', bodyClass: 'auth-body',
+    main: authSplit({
+      tone: 'peach',
+      left: `
+        <span class="auth-demo-tag">Design preview · no backend yet</span>
+        <h1>Forgot password?</h1>
+        <p class="auth2-sub">No stress — happens to everyone. We’ll email you a secure link to set a new one.</p>
+        <form class="auth2-form" data-auth-mock="Design preview only — in the real app a secure reset link would be emailed. No data was sent." novalidate>
+          <div class="auth2-inputwrap"><input class="auth2-input" id="fp-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
+          <button class="auth2-submit" type="submit">Send reset link</button>
+          <p class="auth2-note" data-auth-msg hidden></p>
         </form>
-        <div class="auth-swap">Remembered it? <a href="login.html">Back to log in</a></div>`,
+        <p class="auth2-bottom">Remembered it? <a href="login.html">Back to log in</a></p>
+        <p class="auth2-fine">Link expires in 30 minutes · We never email your password · <a href="grievance.html">Need help?</a></p>`,
+      rightSlides: [
+        { art: artShield(), text: 'A one-time link keeps your account <b>safe</b>' },
+        { art: artOffline(), text: 'Your data stays right where it was — <b>nothing is lost</b>' },
+      ],
     }),
   });
 }
 
 /* ---------- PARENTAL CONSENT (under-18 guard) ---------- */
 export function buildParentalConsent() {
-  const main = `
-  <main class="auth-page wide" id="main">
-    <div class="auth-wrap reveal-scale" style="grid-template-columns:1fr;max-width:880px">
-      <div class="auth-main" style="padding:34px">
-        ${DEMO}
-        <span class="tag butter" style="margin-bottom:10px">DPDP Act 2023 · Section 9 · Rule 10</span>
-        <h2 style="max-width:22ch">Parent / guardian consent <em>for under-18</em></h2>
-        <p class="auth-sub">This is the consent flow the signup form routes to when the date of birth entered is under 18. It is shown here as a design preview — the real flow will be wired with DigiLocker / a virtual token once auth is installed.</p>
-        <div class="psteps" style="margin:22px 0 6px">
-          <div class="pstep"><h3>1 · Date of birth check</h3><p>We store the child’s DOB only to verify age and apply child protections. It is never shown publicly or used for profiling.</p></div>
-          <div class="pstep"><h3>2 · Guardian identity</h3><p>The parent or lawful guardian verifies identity through a reliable, government-backed route (DigiLocker or an authorised virtual token) — not a simple self-declared declaration.</p></div>
-          <div class="pstep"><h3>3 · Consent recorded</h3><p>We record what was consented to, by whom, and when. The guardian can withdraw or change consent at any time from the account.</p></div>
-        </div>
-        <div class="auth-alt" style="margin-top:18px">
-          <h4>${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 16)} What child accounts get — and never get</h4>
-          <p><b>Never:</b> behavioural tracking, targeted advertising, or any processing that could harm the child (Section 9(2)–(3)). <b>Always:</b> easy access to privacy info, ability for the guardian to withdraw consent, and a named Grievance Officer (Rule 9).</p>
-        </div>
-        <form class="auth-form" data-auth-mock="Design preview only — in the real app this would open DigiLocker / virtual-token guardian verification. No data was sent." novalidate>
-          <div class="field"><label for="pc-guardian">Parent / guardian full name</label><input class="control" id="pc-guardian" type="text" placeholder="Guardian’s name" autocomplete="name"></div>
-          <div class="field"><label for="pc-child">Child’s date of birth (as entered)</label><input class="control" id="pc-child" type="date" max="2026-12-16"></div>
-          <label class="auth-check"><input type="checkbox"> I am the parent or lawful guardian, and I give verifiable consent for my child to use Personal Life OS under the terms of the <a href="children-privacy.html">Children’s Privacy Policy</a>.</label>
-          <button class="btn primary pill-lg" type="submit" style="width:100%">Continue to guardian verification ${arrow}</button>
-          <p class="auth-note" data-auth-msg hidden></p>
-        </form>
-        <p class="auth-note" style="margin-top:14px">Read the full <a href="children-privacy.html" style="text-decoration:underline">Children’s Privacy Policy</a> · <a href="grievance.html" style="text-decoration:underline">Grievance Officer</a></p>
-      </div>
+  const left = `
+    <span class="auth-demo-tag">Design preview · no backend yet</span>
+    <span class="tag butter" style="margin-bottom:10px;align-self:flex-start">DPDP Act 2023 · Section 9 · Rule 10</span>
+    <h1>Parent consent</h1>
+    <p class="auth2-sub">This is what appears when the date of birth entered is under 18 — a parent or guardian confirms it’s okay before the account is created.</p>
+    <div class="auth2-steps">
+      <div class="auth2-step"><span class="n">1</span><span class="tx"><b>Date of birth check</b>Used only to confirm age and apply child protections — never shown publicly, never used for profiling.</span></div>
+      <div class="auth2-step"><span class="n">2</span><span class="tx"><b>Guardian identity</b>Verified through a reliable route (DigiLocker or an authorised virtual token) — not a simple self-declaration.</span></div>
+      <div class="auth2-step"><span class="n">3</span><span class="tx"><b>Consent recorded</b>What was agreed, by whom and when. The guardian can withdraw or change it anytime.</span></div>
     </div>
-  </main>`;
-  return publicShell({ title: 'Parental consent', description: 'Verifiable parental consent for under-18 users — DPDP Act 2023 / Rules 2025 design preview.', page: 'parental-consent', main });
+    <div class="auth2-consent-note" style="margin-bottom:12px"><b>Never for child accounts:</b> behavioural tracking, targeted ads, or anything that could harm the child (Section 9(2)–(3)).</div>
+    <form class="auth2-form" data-auth-mock="Design preview only — in the real app this would open DigiLocker / virtual-token guardian verification. No data was sent." novalidate>
+      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-guardian" type="text" placeholder="Parent / guardian full name" autocomplete="name" aria-label="Parent or guardian full name"></div>
+      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-child" type="date" max="2026-12-16" aria-label="Child’s date of birth"></div>
+      <label class="auth2-checkrow"><input type="checkbox"> I am the parent or lawful guardian and I give verifiable consent for my child to use Personal Life OS under the <a href="children-privacy.html">Children’s Privacy Policy</a>.</label>
+      <button class="auth2-submit" type="submit">Continue to guardian verification</button>
+      <p class="auth2-note" data-auth-msg hidden></p>
+    </form>
+    <p class="auth2-fine"><a href="children-privacy.html">Children’s Privacy Policy</a> · <a href="grievance.html">Grievance Officer</a></p>`;
+  return publicShell({
+    title: 'Parental consent',
+    description: 'Verifiable parental consent for under-18 users — DPDP Act 2023 / Rules 2025 design preview.',
+    page: 'parental-consent', bodyClass: 'auth-body',
+    main: authSplit({
+      tone: 'blush',
+      floats: `<span class="auth2-avatar a1">${artAvatar('a')}</span>`,
+      left,
+      rightSlides: [
+        { art: artShield(), text: 'Child accounts are <b>private and protected</b> — always' },
+        { art: artStudy(), text: 'Learning tools <b>without the tracking</b>' },
+      ],
+    }),
+  });
 }
 
 /* ---------- LEGAL SHELL ---------- */
