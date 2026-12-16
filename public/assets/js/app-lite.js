@@ -1083,6 +1083,106 @@
       });
     }
 
+
+    /* ---------- ADMIN: feedback moderation (Step 10) ---------- */
+    function initAdmin(user) {
+      if (!$('#ad-panel')) return;
+      let rows = []; let filter = 'pending';
+      let isAdmin = false;
+      const toastAd = (text, tone) => { const el = $('#ad-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || ''); clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 3800); };
+      const dt = (ts) => { try { return new Date(ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ts || ''; } };
+
+      const render = () => {
+        const pend = rows.filter((r) => !r.approved).length;
+        const appr = rows.length - pend;
+        $('#ad-n-pending') && ($('#ad-n-pending').textContent = String(pend));
+        $('#ad-n-approved') && ($('#ad-n-approved').textContent = String(appr));
+        $('#ad-n-all') && ($('#ad-n-all').textContent = String(rows.length));
+        $('#ad-counts') && ($('#ad-counts').textContent = rows.length ? rows.length + ' total' : '');
+        const show = rows.filter((r) => filter === 'all' ? true : (filter === 'approved' ? r.approved : !r.approved));
+        const list = $('#ad-list'); const empty = $('#ad-empty');
+        if (empty) empty.hidden = show.length > 0;
+        if (list) list.innerHTML = show.map((r) => `<li class="ad-item ${r.approved ? 'ok' : ''}" data-id="${r.id}">
+          <div class="ad-item-top">
+            <b class="ad-nm">${esc(r.name || 'Anonymous')}</b>
+            <span class="ad-role">${esc(r.role || '—')}</span>
+            <span class="tag ${r.approved ? 'sage' : 'butter'}">${r.approved ? 'Approved' : 'Pending'}</span>
+          </div>
+          <p class="ad-text">${esc(r.text || '')}</p>
+          <div class="ad-item-foot">
+            <span class="ad-meta">${esc(dt(r.created_at))} · ${Number(r.rating) || 0}/5</span>
+            <span class="ad-acts">
+              ${r.approved
+                ? `<button type="button" class="btn sm ghost" data-ad-hide="${r.id}">Unpublish</button>`
+                : `<button type="button" class="btn sm primary" data-ad-approve="${r.id}">Approve</button>`}
+              <button type="button" class="btn sm ghost ad-del" data-ad-delete="${r.id}">Delete</button>
+            </span>
+          </div>
+        </li>`).join('');
+      };
+
+      async function load() {
+        try {
+          const h = await headers(user);
+          const res = await fetch(CFG.url + '/rest/v1/zefox_feedback?select=id,name,role,text,rating,approved,created_at&order=created_at.desc&limit=300', { headers: h });
+          if (!res.ok) throw new Error('http-' + res.status);
+          rows = await res.json();
+          render();
+        } catch (e) { toastAd('Could not load feedback — try again.', 'err'); }
+      }
+
+      async function setApproved(id, val) {
+        try {
+          const h = await headers(user, { Prefer: 'return=minimal' });
+          await rest('zefox_feedback?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: h, body: JSON.stringify({ approved: val }) });
+          await load(); toastAd(val ? 'Approved — now visible on the public site.' : 'Unpublished — hidden from the public site.', 'ok');
+        } catch (e) { toastAd('Could not update — try again.', 'err'); }
+      }
+
+      (async () => {
+        // 1) is this account an admin?  (RLS: zefox_admins read own row)
+        let admin = false;
+        try {
+          const h = await headers(user);
+          const res = await fetch(CFG.url + '/rest/v1/zefox_admins?select=user_id&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', { headers: h });
+          const j = res.ok ? await res.json() : [];
+          admin = Array.isArray(j) && j.length > 0;
+        } catch (e) { admin = false; }
+        isAdmin = admin;
+        const side = $('#side-admin'); if (side) side.hidden = !admin;
+        $('#ad-deny') && ($('#ad-deny').hidden = admin);
+        $('#ad-panel') && ($('#ad-panel').hidden = !admin);
+        if (!admin) return;
+        await load();
+      })();
+
+      const tabs = $('#ad-filter');
+      if (tabs) tabs.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-filter]'); if (!b) return;
+        filter = b.getAttribute('data-filter');
+        $$('#ad-filter button').forEach((x) => x.classList.toggle('on', x === b));
+        render();
+      });
+
+      const list = $('#ad-list');
+      if (list) list.addEventListener('click', async (e) => {
+        const ap = e.target.closest('[data-ad-approve]');
+        if (ap) { await setApproved(ap.getAttribute('data-ad-approve'), true); return; }
+        const hd = e.target.closest('[data-ad-hide]');
+        if (hd) { await setApproved(hd.getAttribute('data-ad-hide'), false); return; }
+        const dl = e.target.closest('[data-ad-delete]');
+        if (dl) {
+          const id = dl.getAttribute('data-ad-delete');
+          if (!window.confirm('Delete this feedback permanently?')) return;
+          try {
+            const h = await headers(user, { Prefer: 'return=minimal' });
+            await rest('zefox_feedback?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: h });
+            await load(); toastAd('Feedback deleted.', 'ok');
+          } catch (err) { toastAd('Could not delete — try again.', 'err'); }
+        }
+      });
+    }
+
     /* ---------- shared sidebar + header, then per-page loads ---------- */
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
@@ -1131,6 +1231,7 @@
       if ($('#bg-form')) { const loadB = initBudget(); if (loadB) await loadB(user); }
       if ($('#in-sums')) { const loadI = initInsights(); if (loadI) await loadI(user); }
       if ($('#ac-export')) initAccount();
+      if ($('#ad-panel')) initAdmin(user);
     });
 
     $$('.app-nav a[data-soon]').forEach((lnk) => lnk.addEventListener('click', (e) => {
