@@ -1,0 +1,993 @@
+[
+ {
+  "num": "01",
+  "name": "Onboarding",
+  "count": 6,
+  "screens": [
+   {
+    "id": "ONB-01",
+    "name": "Splash Screen",
+    "slug": "splash-screen"
+   },
+   {
+    "id": "ONB-02",
+    "name": "Welcome & Introduction",
+    "slug": "welcome-introduction"
+   },
+   {
+    "id": "ONB-03",
+    "name": "Select Language",
+    "slug": "select-language"
+   },
+   {
+    "id": "ONB-04",
+    "name": "Personal Setup",
+    "slug": "personal-setup"
+   },
+   {
+    "id": "ONB-05",
+    "name": "Choose Life Management Areas",
+    "slug": "choose-life-management-areas"
+   },
+   {
+    "id": "ONB-06",
+    "name": "Initial Setup Complete",
+    "slug": "initial-setup-complete"
+   }
+  ],
+  "slug": "onboarding",
+  "tint": "butter",
+  "icon": "sparkles",
+  "desc": "First-run setup: language, profile and life areas \u2014 quick, skippable, offline-safe."
+ },
+ {
+  "num": "02",
+  "name": "Authentication",
+  "count": 8,
+  "screens": [
+   {
+    "id": "AUTH-01",
+    "name": "Login",
+    "slug": "login"
+   },
+   {
+    "id": "AUTH-02",
+    "name": "Create Account",
+    "slug": "create-account"
+   },
+   {
+    "id": "AUTH-03",
+    "name": "Email Verification",
+    "slug": "email-verification"
+   },
+   {
+    "id": "AUTH-04",
+    "name": "Forgot Password",
+    "slug": "forgot-password"
+   },
+   {
+    "id": "AUTH-05",
+    "name": "Reset Password",
+    "slug": "reset-password"
+   },
+   {
+    "id": "AUTH-06",
+    "name": "Google Authentication",
+    "slug": "google-authentication"
+   },
+   {
+    "id": "AUTH-07",
+    "name": "Session & Device Management",
+    "slug": "session-device-management"
+   },
+   {
+    "id": "AUTH-08",
+    "name": "Account Recovery",
+    "slug": "account-recovery"
+   }
+  ],
+  "slug": "authentication",
+  "tint": "blush",
+  "icon": "lock",
+  "desc": "Split editorial login, signup, recovery and device sessions on one identity."
+ },
+ {
+  "num": "03",
+  "name": "Dashboard / Today",
+  "count": 7,
+  "screens": [
+   {
+    "id": "DASH-01",
+    "name": "Personal Dashboard",
+    "slug": "personal-dashboard"
+   },
+   {
+    "id": "DASH-02",
+    "name": "Daily Overview",
+    "slug": "daily-overview"
+   },
+   {
+    "id": "DASH-03",
+    "name": "Today's Timeline",
+    "slug": "today-s-timeline"
+   },
+   {
+    "id": "DASH-04",
+    "name": "Quick Add",
+    "slug": "quick-add"
+   },
+   {
+    "id": "DASH-05",
+    "name": "Daily Priorities",
+    "slug": "daily-priorities"
+   },
+   {
+    "id": "DASH-06",
+    "name": "Daily Review",
+    "slug": "daily-review"
+   },
+   {
+    "id": "DASH-07",
+    "name": "Daily Summary",
+    "slug": "daily-summary"
+   }
+  ],
+  "slug": "dashboard-today",
+  "tint": "butter",
+  "icon": "sun",
+  "desc": "The daily command centre: overview, timeline, priorities and quick add."
+ },
+ {
+  "num": "04",
+  "name": "Habit Management",
+  "count": 10,
+  "screens": [
+   {
+    "id": "HAB-01",
+    "name": "Habit Dashboard",
+    "slug": "habit-dashboard"
+   },
+   {
+    "id": "HAB-02",
+    "name": "All Habits",
+    "slug": "all-habits"
+   },
+   {
+    "id": "HAB-03",
+    "name": "Create Habit",
+    "slug": "create-habit"
+   },
+   {
+    "id": "HAB-04",
+    "name": "Edit Habit",
+    "slug": "edit-habit"
+   },
+   {
+    "id": "HAB-05",
+    "name": "Habit Details",
+    "slug": "habit-details"
+   },
+   {
+    "id": "HAB-06",
+    "name": "Daily Habit Checklist",
+    "slug": "daily-habit-checklist"
+   },
+   {
+    "id": "HAB-07",
+    "name": "Habit Calendar",
+    "slug": "habit-calendar"
+   },
+   {
+    "id": "HAB-08",
+    "name": "Streak & Milestones",
+    "slug": "streak-milestones"
+   },
+   {
+    "id": "HAB-09",
+    "name": "Habit Categories",
+    "slug": "habit-categories"
+   },
+   {
+    "id": "HAB-10",
+    "name": "Habit Performance",
+    "slug": "habit-performance"
+   }
+  ],
+  "slug": "habit-management",
+  "tint": "blush",
+  "icon": "repeat",
+  "desc": "Create, schedule and track habits with streaks, calendars and performance."
+ },
+ {
+  "num": "05",
+  "name": "Academic Management",
+  "count": 13,
+  "screens": [
+   {
+    "id": "ACA-01",
+    "name": "Academic Dashboard",
+    "slug": "academic-dashboard"
+   },
+   {
+    "id": "ACA-02",
+    "name": "Academic Profile",
+    "slug": "academic-profile"
+   },
+   {
+    "id": "ACA-03",
+    "name": "Institution & Course",
+    "slug": "institution-course"
+   },
+   {
+    "id": "ACA-04",
+    "name": "Semester Management",
+    "slug": "semester-management"
+   },
+   {
+    "id": "ACA-05",
+    "name": "Subject Library",
+    "slug": "subject-library"
+   },
+   {
+    "id": "ACA-06",
+    "name": "Subject Details",
+    "slug": "subject-details"
+   },
+   {
+    "id": "ACA-07",
+    "name": "Unit & Chapter Explorer",
+    "slug": "unit-chapter-explorer"
+   },
+   {
+    "id": "ACA-08",
+    "name": "Topic Details",
+    "slug": "topic-details"
+   },
+   {
+    "id": "ACA-09",
+    "name": "Syllabus Checklist",
+    "slug": "syllabus-checklist"
+   },
+   {
+    "id": "ACA-10",
+    "name": "Study Resources",
+    "slug": "study-resources"
+   },
+   {
+    "id": "ACA-11",
+    "name": "Notes & Attachments",
+    "slug": "notes-attachments"
+   },
+   {
+    "id": "ACA-12",
+    "name": "Weak Topics",
+    "slug": "weak-topics"
+   },
+   {
+    "id": "ACA-13",
+    "name": "Academic Progress",
+    "slug": "academic-progress"
+   }
+  ],
+  "slug": "academic-management",
+  "tint": "sage",
+  "icon": "book",
+  "desc": "Institutions, semesters, subjects, units, topics and syllabus progress."
+ },
+ {
+  "num": "06",
+  "name": "Study Management",
+  "count": 8,
+  "screens": [
+   {
+    "id": "STD-01",
+    "name": "Study Dashboard",
+    "slug": "study-dashboard"
+   },
+   {
+    "id": "STD-02",
+    "name": "Study Session Setup",
+    "slug": "study-session-setup"
+   },
+   {
+    "id": "STD-03",
+    "name": "Focus Timer",
+    "slug": "focus-timer"
+   },
+   {
+    "id": "STD-04",
+    "name": "Active Study Session",
+    "slug": "active-study-session"
+   },
+   {
+    "id": "STD-05",
+    "name": "Session Completion",
+    "slug": "session-completion"
+   },
+   {
+    "id": "STD-06",
+    "name": "Study History",
+    "slug": "study-history"
+   },
+   {
+    "id": "STD-07",
+    "name": "Subject-wise Study Analytics",
+    "slug": "subject-wise-study-analytics"
+   },
+   {
+    "id": "STD-08",
+    "name": "Focus & Distraction Log",
+    "slug": "focus-distraction-log"
+   }
+  ],
+  "slug": "study-management",
+  "tint": "sky",
+  "icon": "timer",
+  "desc": "Focus timer, active sessions, history and subject-wise study analytics."
+ },
+ {
+  "num": "07",
+  "name": "College Management",
+  "count": 8,
+  "screens": [
+   {
+    "id": "COL-01",
+    "name": "College Dashboard",
+    "slug": "college-dashboard"
+   },
+   {
+    "id": "COL-02",
+    "name": "College Timetable",
+    "slug": "college-timetable"
+   },
+   {
+    "id": "COL-03",
+    "name": "Lecture Details",
+    "slug": "lecture-details"
+   },
+   {
+    "id": "COL-04",
+    "name": "Attendance Overview",
+    "slug": "attendance-overview"
+   },
+   {
+    "id": "COL-05",
+    "name": "Attendance Details",
+    "slug": "attendance-details"
+   },
+   {
+    "id": "COL-06",
+    "name": "Assignment Manager",
+    "slug": "assignment-manager"
+   },
+   {
+    "id": "COL-07",
+    "name": "Practical & Lab Records",
+    "slug": "practical-lab-records"
+   },
+   {
+    "id": "COL-08",
+    "name": "Faculty & College Information",
+    "slug": "faculty-college-information"
+   }
+  ],
+  "slug": "college-management",
+  "tint": "peach",
+  "icon": "cap",
+  "desc": "Timetable, lecture details, attendance, assignments and lab records."
+ },
+ {
+  "num": "08",
+  "name": "Examination & Revision",
+  "count": 8,
+  "screens": [
+   {
+    "id": "EXM-01",
+    "name": "Examination Dashboard",
+    "slug": "examination-dashboard"
+   },
+   {
+    "id": "EXM-02",
+    "name": "Exam Calendar",
+    "slug": "exam-calendar"
+   },
+   {
+    "id": "EXM-03",
+    "name": "Exam Details",
+    "slug": "exam-details"
+   },
+   {
+    "id": "EXM-04",
+    "name": "Preparation Tracker",
+    "slug": "preparation-tracker"
+   },
+   {
+    "id": "EXM-05",
+    "name": "Revision Scheduler",
+    "slug": "revision-scheduler"
+   },
+   {
+    "id": "EXM-06",
+    "name": "Question Bank",
+    "slug": "question-bank"
+   },
+   {
+    "id": "EXM-07",
+    "name": "Mock Test & Results",
+    "slug": "mock-test-results"
+   },
+   {
+    "id": "EXM-08",
+    "name": "Exam Countdown",
+    "slug": "exam-countdown"
+   }
+  ],
+  "slug": "examination-revision",
+  "tint": "coral",
+  "icon": "clipboard",
+  "desc": "Exam calendar, preparation tracker, question bank and mock tests."
+ },
+ {
+  "num": "09",
+  "name": "Task Management",
+  "count": 7,
+  "screens": [
+   {
+    "id": "TSK-01",
+    "name": "My Tasks",
+    "slug": "my-tasks"
+   },
+   {
+    "id": "TSK-02",
+    "name": "Create Task",
+    "slug": "create-task"
+   },
+   {
+    "id": "TSK-03",
+    "name": "Task Details",
+    "slug": "task-details"
+   },
+   {
+    "id": "TSK-04",
+    "name": "Task Board",
+    "slug": "task-board"
+   },
+   {
+    "id": "TSK-05",
+    "name": "Recurring Tasks",
+    "slug": "recurring-tasks"
+   },
+   {
+    "id": "TSK-06",
+    "name": "Priorities & Deadlines",
+    "slug": "priorities-deadlines"
+   },
+   {
+    "id": "TSK-07",
+    "name": "Completed & Archived Tasks",
+    "slug": "completed-archived-tasks"
+   }
+  ],
+  "slug": "task-management",
+  "tint": "butter",
+  "icon": "check",
+  "desc": "Priorities, deadlines, recurring tasks, boards and archived work."
+ },
+ {
+  "num": "10",
+  "name": "Calendar & Time Management",
+  "count": 7,
+  "screens": [
+   {
+    "id": "CAL-01",
+    "name": "Calendar Dashboard",
+    "slug": "calendar-dashboard"
+   },
+   {
+    "id": "CAL-02",
+    "name": "Daily Calendar",
+    "slug": "daily-calendar"
+   },
+   {
+    "id": "CAL-03",
+    "name": "Weekly Calendar",
+    "slug": "weekly-calendar"
+   },
+   {
+    "id": "CAL-04",
+    "name": "Monthly Calendar",
+    "slug": "monthly-calendar"
+   },
+   {
+    "id": "CAL-05",
+    "name": "Time Blocking",
+    "slug": "time-blocking"
+   },
+   {
+    "id": "CAL-06",
+    "name": "Routine Scheduler",
+    "slug": "routine-scheduler"
+   },
+   {
+    "id": "CAL-07",
+    "name": "Schedule Conflict Manager",
+    "slug": "schedule-conflict-manager"
+   }
+  ],
+  "slug": "calendar-time-management",
+  "tint": "sky",
+  "icon": "calendar",
+  "desc": "Day, week and month calendars, time blocks, routines and conflicts."
+ },
+ {
+  "num": "11",
+  "name": "Travel Management",
+  "count": 8,
+  "screens": [
+   {
+    "id": "TRV-01",
+    "name": "Travel Dashboard",
+    "slug": "travel-dashboard"
+   },
+   {
+    "id": "TRV-02",
+    "name": "Daily Commute",
+    "slug": "daily-commute"
+   },
+   {
+    "id": "TRV-03",
+    "name": "Create Journey",
+    "slug": "create-journey"
+   },
+   {
+    "id": "TRV-04",
+    "name": "Journey Details",
+    "slug": "journey-details"
+   },
+   {
+    "id": "TRV-05",
+    "name": "Travel History",
+    "slug": "travel-history"
+   },
+   {
+    "id": "TRV-06",
+    "name": "Trip Planner",
+    "slug": "trip-planner"
+   },
+   {
+    "id": "TRV-07",
+    "name": "Travel Expense",
+    "slug": "travel-expense"
+   },
+   {
+    "id": "TRV-08",
+    "name": "Travel Checklist",
+    "slug": "travel-checklist"
+   }
+  ],
+  "slug": "travel-management",
+  "tint": "peach",
+  "icon": "pin",
+  "desc": "Commutes, journeys, trips, expenses and checklists in one place."
+ },
+ {
+  "num": "12",
+  "name": "Health & Wellness",
+  "count": 7,
+  "screens": [
+   {
+    "id": "HLH-01",
+    "name": "Wellness Dashboard",
+    "slug": "wellness-dashboard"
+   },
+   {
+    "id": "HLH-02",
+    "name": "Sleep Tracker",
+    "slug": "sleep-tracker"
+   },
+   {
+    "id": "HLH-03",
+    "name": "Water Tracker",
+    "slug": "water-tracker"
+   },
+   {
+    "id": "HLH-04",
+    "name": "Exercise Tracker",
+    "slug": "exercise-tracker"
+   },
+   {
+    "id": "HLH-05",
+    "name": "Meal Log",
+    "slug": "meal-log"
+   },
+   {
+    "id": "HLH-06",
+    "name": "Mood & Energy Journal",
+    "slug": "mood-energy-journal"
+   },
+   {
+    "id": "HLH-07",
+    "name": "Wellness History",
+    "slug": "wellness-history"
+   }
+  ],
+  "slug": "health-wellness",
+  "tint": "sage",
+  "icon": "heart",
+  "desc": "Sleep, water, exercise, meals, mood and energy \u2014 logged daily."
+ },
+ {
+  "num": "13",
+  "name": "Goals Management",
+  "count": 7,
+  "screens": [
+   {
+    "id": "GLS-01",
+    "name": "Goals Dashboard",
+    "slug": "goals-dashboard"
+   },
+   {
+    "id": "GLS-02",
+    "name": "Create Goal",
+    "slug": "create-goal"
+   },
+   {
+    "id": "GLS-03",
+    "name": "Goal Details",
+    "slug": "goal-details"
+   },
+   {
+    "id": "GLS-04",
+    "name": "Milestone Manager",
+    "slug": "milestone-manager"
+   },
+   {
+    "id": "GLS-05",
+    "name": "Goal Timeline",
+    "slug": "goal-timeline"
+   },
+   {
+    "id": "GLS-06",
+    "name": "Goal Progress",
+    "slug": "goal-progress"
+   },
+   {
+    "id": "GLS-07",
+    "name": "Achievements",
+    "slug": "achievements"
+   }
+  ],
+  "slug": "goals-management",
+  "tint": "lav",
+  "icon": "target",
+  "desc": "Long-term goals, milestones, timelines, progress and achievements."
+ },
+ {
+  "num": "14",
+  "name": "Project Management",
+  "count": 6,
+  "screens": [
+   {
+    "id": "PRJ-01",
+    "name": "Project Dashboard",
+    "slug": "project-dashboard"
+   },
+   {
+    "id": "PRJ-02",
+    "name": "All Projects",
+    "slug": "all-projects"
+   },
+   {
+    "id": "PRJ-03",
+    "name": "Create Project",
+    "slug": "create-project"
+   },
+   {
+    "id": "PRJ-04",
+    "name": "Project Details",
+    "slug": "project-details"
+   },
+   {
+    "id": "PRJ-05",
+    "name": "Project Task Board",
+    "slug": "project-task-board"
+   },
+   {
+    "id": "PRJ-06",
+    "name": "Project Timeline & Resources",
+    "slug": "project-timeline-resources"
+   }
+  ],
+  "slug": "project-management",
+  "tint": "blush",
+  "icon": "folder",
+  "desc": "Project records, task boards, timelines and linked resources."
+ },
+ {
+  "num": "15",
+  "name": "Notes & Knowledge",
+  "count": 7,
+  "screens": [
+   {
+    "id": "NTS-01",
+    "name": "Notes Dashboard",
+    "slug": "notes-dashboard"
+   },
+   {
+    "id": "NTS-02",
+    "name": "All Notes",
+    "slug": "all-notes"
+   },
+   {
+    "id": "NTS-03",
+    "name": "Create Note",
+    "slug": "create-note"
+   },
+   {
+    "id": "NTS-04",
+    "name": "Note Editor",
+    "slug": "note-editor"
+   },
+   {
+    "id": "NTS-05",
+    "name": "Formula & Knowledge Library",
+    "slug": "formula-knowledge-library"
+   },
+   {
+    "id": "NTS-06",
+    "name": "Attachments & Documents",
+    "slug": "attachments-documents"
+   },
+   {
+    "id": "NTS-07",
+    "name": "Journal & Daily Reflections",
+    "slug": "journal-daily-reflections"
+   }
+  ],
+  "slug": "notes-knowledge",
+  "tint": "butter",
+  "icon": "note",
+  "desc": "Notes, formulas, attachments, journals and a searchable library."
+ },
+ {
+  "num": "16",
+  "name": "Finance",
+  "count": 7,
+  "screens": [
+   {
+    "id": "FIN-01",
+    "name": "Finance Dashboard",
+    "slug": "finance-dashboard"
+   },
+   {
+    "id": "FIN-02",
+    "name": "Expense List",
+    "slug": "expense-list"
+   },
+   {
+    "id": "FIN-03",
+    "name": "Add Expense",
+    "slug": "add-expense"
+   },
+   {
+    "id": "FIN-04",
+    "name": "Expense Details",
+    "slug": "expense-details"
+   },
+   {
+    "id": "FIN-05",
+    "name": "Monthly Budget",
+    "slug": "monthly-budget"
+   },
+   {
+    "id": "FIN-06",
+    "name": "Savings Goals",
+    "slug": "savings-goals"
+   },
+   {
+    "id": "FIN-07",
+    "name": "Financial Reports",
+    "slug": "financial-reports"
+   }
+  ],
+  "slug": "finance",
+  "tint": "peach",
+  "icon": "wallet",
+  "desc": "Expenses, budgets, savings goals and clear monthly financial reports."
+ },
+ {
+  "num": "17",
+  "name": "Analytics & Insights",
+  "count": 7,
+  "screens": [
+   {
+    "id": "ANL-01",
+    "name": "Insights Dashboard",
+    "slug": "insights-dashboard"
+   },
+   {
+    "id": "ANL-02",
+    "name": "Habit Analytics",
+    "slug": "habit-analytics"
+   },
+   {
+    "id": "ANL-03",
+    "name": "Academic Analytics",
+    "slug": "academic-analytics"
+   },
+   {
+    "id": "ANL-04",
+    "name": "Time Distribution",
+    "slug": "time-distribution"
+   },
+   {
+    "id": "ANL-05",
+    "name": "Productivity Trends",
+    "slug": "productivity-trends"
+   },
+   {
+    "id": "ANL-06",
+    "name": "Finance Analytics",
+    "slug": "finance-analytics"
+   },
+   {
+    "id": "ANL-07",
+    "name": "Custom Reports & Export",
+    "slug": "custom-reports-export"
+   }
+  ],
+  "slug": "analytics-insights",
+  "tint": "sky",
+  "icon": "chart",
+  "desc": "Daily to yearly metrics across habits, academics, time and money."
+ },
+ {
+  "num": "18",
+  "name": "AI Assistant",
+  "count": 6,
+  "screens": [
+   {
+    "id": "AI-01",
+    "name": "AI Assistant Home",
+    "slug": "ai-assistant-home"
+   },
+   {
+    "id": "AI-02",
+    "name": "AI Chat",
+    "slug": "ai-chat"
+   },
+   {
+    "id": "AI-03",
+    "name": "AI Daily Planner",
+    "slug": "ai-daily-planner"
+   },
+   {
+    "id": "AI-04",
+    "name": "AI Recommendations",
+    "slug": "ai-recommendations"
+   },
+   {
+    "id": "AI-05",
+    "name": "AI Report Generator",
+    "slug": "ai-report-generator"
+   },
+   {
+    "id": "AI-06",
+    "name": "AI Conversation History",
+    "slug": "ai-conversation-history"
+   }
+  ],
+  "slug": "ai-assistant",
+  "tint": "lav",
+  "icon": "spark",
+  "desc": "Grounded answers from your own records \u2014 with confirmation before writes."
+ },
+ {
+  "num": "19",
+  "name": "Notifications",
+  "count": 4,
+  "screens": [
+   {
+    "id": "NOT-01",
+    "name": "Notification Centre",
+    "slug": "notification-centre"
+   },
+   {
+    "id": "NOT-02",
+    "name": "Reminder Management",
+    "slug": "reminder-management"
+   },
+   {
+    "id": "NOT-03",
+    "name": "Notification Preferences",
+    "slug": "notification-preferences"
+   },
+   {
+    "id": "NOT-04",
+    "name": "Notification History",
+    "slug": "notification-history"
+   }
+  ],
+  "slug": "notifications",
+  "tint": "coral",
+  "icon": "bell",
+  "desc": "Notification centre, reminders, preferences and delivery history."
+ },
+ {
+  "num": "20",
+  "name": "Settings & Personalization",
+  "count": 7,
+  "screens": [
+   {
+    "id": "SET-01",
+    "name": "Profile & Account",
+    "slug": "profile-account"
+   },
+   {
+    "id": "SET-02",
+    "name": "Personal Preferences",
+    "slug": "personal-preferences"
+   },
+   {
+    "id": "SET-03",
+    "name": "Appearance & Theme",
+    "slug": "appearance-theme"
+   },
+   {
+    "id": "SET-04",
+    "name": "Language & Region",
+    "slug": "language-region"
+   },
+   {
+    "id": "SET-05",
+    "name": "Privacy & Permissions",
+    "slug": "privacy-permissions"
+   },
+   {
+    "id": "SET-06",
+    "name": "Security Settings",
+    "slug": "security-settings"
+   },
+   {
+    "id": "SET-07",
+    "name": "Integration Management",
+    "slug": "integration-management"
+   }
+  ],
+  "slug": "settings-personalization",
+  "tint": "sage",
+  "icon": "gear",
+  "desc": "Profile, preferences, theme, language, privacy and security."
+ },
+ {
+  "num": "21",
+  "name": "Backup & Synchronization",
+  "count": 4,
+  "screens": [
+   {
+    "id": "SYN-01",
+    "name": "Sync Dashboard",
+    "slug": "sync-dashboard"
+   },
+   {
+    "id": "SYN-02",
+    "name": "Offline Data Queue",
+    "slug": "offline-data-queue"
+   },
+   {
+    "id": "SYN-03",
+    "name": "Backup & Restore",
+    "slug": "backup-restore"
+   },
+   {
+    "id": "SYN-04",
+    "name": "Data Export & Account Deletion",
+    "slug": "data-export-account-deletion"
+   }
+  ],
+  "slug": "backup-synchronization",
+  "tint": "sky",
+  "icon": "sync",
+  "desc": "Sync dashboard, offline queue, backup, restore and export."
+ }
+]
