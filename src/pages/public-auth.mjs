@@ -1,0 +1,353 @@
+/* Personal Life OS — remaining auth previews + legal/info pages. */
+import { publicShell, esc } from '../../scripts/lib/html.mjs';
+
+const check = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>`;
+const arrow = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+const ico = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+const DEMO = `<span class="auth-demo-tag">Design preview · no backend yet</span>`;
+
+/* Small shared auth card for verify / forgot / reset / parental consent */
+function authCard({ tint, kicker, title, sub, points, sticker, body }) {
+  return `
+  <main class="auth-page" id="main">
+    <div class="auth-wrap reveal-scale">
+      <div class="auth-side" style="background:var(--${tint})">
+        <div class="kicker">${kicker}</div>
+        <h1>${title}</h1>
+        <p>${sub}</p>
+        <ul class="auth-points">${points.map((p) => `<li>${check} ${p}</li>`).join('')}</ul>
+        ${sticker ? `<span class="sticker-burst auth-sticker">${sticker}</span>` : ''}
+      </div>
+      <div class="auth-main">${DEMO}${body}</div>
+    </div>
+  </main>`;
+}
+
+/* ---------- VERIFY EMAIL ---------- */
+export function buildVerify() {
+  return publicShell({
+    title: 'Verify your email',
+    description: 'Verify your email address to finish creating your Personal Life OS account — design preview.',
+    page: 'verify',
+    main: authCard({
+      tint: 'sage', kicker: 'One last step', title: 'Check your <em>inbox</em>.', sub: 'We sent a 6-digit code to your email. Enter it below to activate your account.',
+      points: ['Code expires in 15 minutes', 'Wrong email? Change it and resend', 'No account is created until verified'],
+      sticker: 'almost there!',
+      body: `
+        <h2>Verify your email</h2>
+        <p class="auth-sub">Enter the 6-digit code we emailed you.</p>
+        <form class="auth-form" data-auth-mock="Design preview only — in the real app this would verify the code via Supabase Auth and open Onboarding. No data was sent." novalidate>
+          <div class="field"><label for="v-code">Verification code</label><input class="control" id="v-code" inputmode="numeric" maxlength="6" placeholder="••••••" style="letter-spacing:0.4em;font-weight:700"></div>
+          <div class="auth-row"><span class="muted" style="font-size:0.8rem">Didn’t get it?</span><a class="btn-link" href="verify.html">Resend code</a></div>
+          <button class="btn primary pill-lg" type="submit" style="width:100%">Verify &amp; continue</button>
+          <p class="auth-note" data-auth-msg hidden></p>
+        </form>
+        <div class="auth-swap">Wrong email? <a href="signup.html">Start again</a></div>`,
+    }),
+  });
+}
+
+/* ---------- FORGOT PASSWORD ---------- */
+export function buildForgot() {
+  return publicShell({
+    title: 'Forgot password',
+    description: 'Reset your Personal Life OS password — design preview.',
+    page: 'forgot',
+    main: authCard({
+      tint: 'peach', kicker: 'Account recovery', title: 'Forgot your <em>password</em>?', sub: 'No stress. We’ll email you a secure link to set a new one — valid for 30 minutes.',
+      points: ['One-time link, expires in 30 minutes', 'We never email your password', 'Still stuck? Contact the Grievance Officer'],
+      sticker: 'happens to everyone',
+      body: `
+        <h2>Reset your password</h2>
+        <p class="auth-sub">Enter the email linked to your account.</p>
+        <form class="auth-form" data-auth-mock="Design preview only — in the real app a secure reset link would be emailed. No data was sent." novalidate>
+          <div class="field"><label for="fp-email">Email address</label><input class="control" id="fp-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+          <button class="btn primary pill-lg" type="submit" style="width:100%">Send reset link</button>
+          <p class="auth-note" data-auth-msg hidden></p>
+        </form>
+        <div class="auth-swap">Remembered it? <a href="login.html">Back to log in</a></div>`,
+    }),
+  });
+}
+
+/* ---------- PARENTAL CONSENT (under-18 guard) ---------- */
+export function buildParentalConsent() {
+  const main = `
+  <main class="auth-page wide" id="main">
+    <div class="auth-wrap reveal-scale" style="grid-template-columns:1fr;max-width:880px">
+      <div class="auth-main" style="padding:34px">
+        ${DEMO}
+        <span class="tag butter" style="margin-bottom:10px">DPDP Act 2023 · Section 9 · Rule 10</span>
+        <h2 style="max-width:22ch">Parent / guardian consent <em>for under-18</em></h2>
+        <p class="auth-sub">This is the consent flow the signup form routes to when the date of birth entered is under 18. It is shown here as a design preview — the real flow will be wired with DigiLocker / a virtual token once auth is installed.</p>
+        <div class="psteps" style="margin:22px 0 6px">
+          <div class="pstep"><h3>1 · Date of birth check</h3><p>We store the child’s DOB only to verify age and apply child protections. It is never shown publicly or used for profiling.</p></div>
+          <div class="pstep"><h3>2 · Guardian identity</h3><p>The parent or lawful guardian verifies identity through a reliable, government-backed route (DigiLocker or an authorised virtual token) — not a simple self-declared declaration.</p></div>
+          <div class="pstep"><h3>3 · Consent recorded</h3><p>We record what was consented to, by whom, and when. The guardian can withdraw or change consent at any time from the account.</p></div>
+        </div>
+        <div class="auth-alt" style="margin-top:18px">
+          <h4>${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 16)} What child accounts get — and never get</h4>
+          <p><b>Never:</b> behavioural tracking, targeted advertising, or any processing that could harm the child (Section 9(2)–(3)). <b>Always:</b> easy access to privacy info, ability for the guardian to withdraw consent, and a named Grievance Officer (Rule 9).</p>
+        </div>
+        <form class="auth-form" data-auth-mock="Design preview only — in the real app this would open DigiLocker / virtual-token guardian verification. No data was sent." novalidate>
+          <div class="field"><label for="pc-guardian">Parent / guardian full name</label><input class="control" id="pc-guardian" type="text" placeholder="Guardian’s name" autocomplete="name"></div>
+          <div class="field"><label for="pc-child">Child’s date of birth (as entered)</label><input class="control" id="pc-child" type="date" max="2026-12-16"></div>
+          <label class="auth-check"><input type="checkbox"> I am the parent or lawful guardian, and I give verifiable consent for my child to use Personal Life OS under the terms of the <a href="children-privacy.html">Children’s Privacy Policy</a>.</label>
+          <button class="btn primary pill-lg" type="submit" style="width:100%">Continue to guardian verification ${arrow}</button>
+          <p class="auth-note" data-auth-msg hidden></p>
+        </form>
+        <p class="auth-note" style="margin-top:14px">Read the full <a href="children-privacy.html" style="text-decoration:underline">Children’s Privacy Policy</a> · <a href="grievance.html" style="text-decoration:underline">Grievance Officer</a></p>
+      </div>
+    </div>
+  </main>`;
+  return publicShell({ title: 'Parental consent', description: 'Verifiable parental consent for under-18 users — DPDP Act 2023 / Rules 2025 design preview.', page: 'parental-consent', main });
+}
+
+/* ---------- LEGAL SHELL ---------- */
+function legalPage({ title, desc, page, updated, effective, body, toc = [] }) {
+  const tocHTML = toc.length ? `<nav class="legal-toc" aria-label="On this page"><h4>On this page</h4>${toc.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav>` : '';
+  const main = `
+  <main class="legal-page" id="main">
+    <div class="legal-head reveal">
+      <span class="tag butter">Legal &amp; Trust</span>
+      <h1>${title}</h1>
+      <p class="legal-meta">Data Fiduciary: <b>Zefox</b> (“Zefox”, “we”, “us”) · Personal Life OS · Version 1.0 · Effective ${effective} · Last updated ${updated}</p>
+      <p class="legal-warn">${ico('<path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>', 16)} This is a plain-language draft prepared for the beta launch. It should be reviewed by a qualified Indian lawyer before commercial use — it is not legal advice.</p>
+    </div>
+    <div class="legal-wrap">
+      ${tocHTML}
+      <article class="legal-body reveal" style="--d:80ms">${body}</article>
+    </div>
+  </main>`;
+  return publicShell({ title, description: desc, page, main });
+}
+
+const UPD = '16 December 2026';
+const EFF = '16 December 2026';
+
+/* ---------- PRIVACY ---------- */
+export function buildPrivacy() {
+  return legalPage({
+    title: 'Privacy Policy', page: 'privacy', updated: UPD, effective: EFF,
+    desc: 'How Zefox (Personal Life OS) collects, uses, stores and protects your personal data under the Digital Personal Data Protection Act 2023.',
+    toc: [['who', 'Who we are'], ['what', 'What we collect'], ['why', 'Why we use it'], ['children', 'Children & under-18'], ['share', 'Sharing & processors'], ['rights', 'Your rights'], ['retention', 'Retention & security'], ['grievance', 'Grievance Officer']],
+    body: `
+      <section id="who"><h2>1. Who we are</h2>
+        <p><b>Personal Life OS</b> is operated by <b>Zefox</b>, which acts as the <b>Data Fiduciary</b> for the personal data you share with us. We handle your data in line with the <b>Digital Personal Data Protection Act, 2023 (DPDP Act)</b> and the <b>DPDP Rules, 2025</b>, as notified from time to time.</p>
+        <p>This policy explains, in plain language, what we collect, why, for how long, who we share it with, and how you can exercise your rights.</p></section>
+      <section id="what"><h2>2. What personal data we collect</h2>
+        <ul>
+          <li><b>Account data:</b> name, email address, password (hashed — never stored in plain text), and <b>date of birth</b> (used for the age check and, where you are under 18, for child protections).</li>
+          <li><b>Content you create:</b> tasks, habit logs, study sessions, timetable, attendance, notes, expenses, goals and other records you enter in the app.</li>
+          <li><b>Device &amp; usage basics:</b> app version, device type and crash diagnostics, used only to keep the service working — never for advertising.</li>
+          <li><b>Optional AI assistant inputs:</b> questions you type and the records needed to answer them, processed only to give you a response.</li>
+        </ul>
+        <p>We do <b>not</b> sell your data. We do <b>not</b> show third-party ads. We do <b>not</b> use your data for behavioural monitoring or tracking.</p></section>
+      <section id="why"><h2>3. Why we use it</h2>
+        <ul>
+          <li>To create and secure your account and verify your age.</li>
+          <li>To run the features you use — including offline sync across your devices.</li>
+          <li>To keep the app safe, prevent abuse, and fix crashes.</li>
+          <li>To respond to support requests, data requests and grievances.</li>
+        </ul>
+        <p>We process your account data on the basis of the consent you give at signup (and, for minors, verifiable parental consent). You can withdraw consent at any time; some features may stop working if you do.</p></section>
+      <section id="children"><h2>4. Children &amp; users under 18</h2>
+        <p>A “child” under the DPDP Act is anyone <b>under 18</b>. We ask for your date of birth at signup. If the age entered is under 18, the account cannot be created until a parent or lawful guardian provides <b>verifiable consent</b> (see the <a href="children-privacy.html">Children’s Privacy Policy</a>). For child accounts we never track, behaviourally monitor, or show targeted advertising, and we do not process their data in any way that could cause a detrimental effect (Section 9).</p></section>
+      <section id="share"><h2>5. Sharing &amp; service providers</h2>
+        <p>We share data only with the processors needed to run the app: <b>Supabase</b> (hosted PostgreSQL, authentication and storage) and, where used, an email delivery provider and AI provider. These providers process data on our instructions and under contract. We may discl  personal data where Indian law requires it (for example, a lawful order).</p></section>
+      <section id="rights"><h2>6. Your rights (DPDP Act, 2023)</h2>
+        <p>You have the right to <b>access</b> a summary of your personal data, to <b>request correction or erasure</b>, to <b>withdraw consent</b>, to <b>nominate</b> someone to exercise rights on your behalf, and to a <b>grievance redressal</b> mechanism. Parents/guardians can exercise these rights for a child account. Use our <a href="data-requests.html">Data Requests</a> page — we respond within the timelines under the Act and Rules.</p></section>
+      <section id="retention"><h2>7. Retention &amp; security</h2>
+        <p>We keep your data only as long as your account is active or as needed for the purposes above, then delete or anonymise it. Security measures include encryption in transit (TLS), encryption at rest, row-level security on every table, and access limited to those who need it. See <a href="security.html">Security</a> for more detail.</p></section>
+      <section id="grievance"><h2>8. Grievance Officer &amp; contact</h2>
+        <p>Grievance Officer, Zefox — see the <a href="grievance.html">Grievance Redressal</a> page for the escalation process. If you are not satisfied with our response, you may complain to the Data Protection Board of India as provided under the DPDP Act.</p></section>`,
+  });
+}
+
+/* ---------- TERMS ---------- */
+export function buildTerms() {
+  return legalPage({
+    title: 'Terms of Service', page: 'terms', updated: UPD, effective: EFF,
+    desc: 'Terms of Service for Personal Life OS by Zefox — eligibility, accounts, acceptable use, free beta, and governing law.',
+    toc: [['accept', 'Acceptance'], ['eligibility', 'Eligibility & age'], ['accounts', 'Accounts'], ['use', 'Acceptable use'], ['ai', 'AI assistant'], ['beta', 'Free beta'], ['liability', 'Liability'], ['law', 'Governing law']],
+    body: `
+      <section id="accept"><h2>1. Acceptance</h2><p>By creating an account or using Personal Life OS (“the Service”), operated by <b>Zefox</b> (“we”, “us”), you agree to these Terms. If you do not agree, do not use the Service.</p></section>
+      <section id="eligibility"><h2>2. Eligibility &amp; age</h2><p>You must provide accurate details. If you are <b>under 18</b>, the Service is only available with a parent or lawful guardian’s <b>verifiable consent</b> as described in our <a href="children-privacy.html">Children’s Privacy Policy</a>. For child accounts, we never track, behaviourally monitor or show targeted advertising.</p></section>
+      <section id="accounts"><h2>3. Accounts</h2><p>You are responsible for keeping your password safe and for all activity under your account. Tell us promptly if you suspect unauthorised use. You can export or delete your data at any time from the app or via <a href="data-requests.html">Data Requests</a>.</p></section>
+      <section id="use"><h2>4. Acceptable use</h2><p>Do not use the Service to break the law, to harm others, to try to access another user’s data, to reverse-engineer or overload the Service, or to upload malicious content. We may suspend accounts that break these rules.</p></section>
+      <section id="ai"><h2>5. AI assistant</h2><p>The AI assistant is a helper, not a substitute for professional advice. It answers using your records and may make mistakes. It will not change a record without your confirmation. Do not rely on it for medical, legal or financial decisions.</p></section>
+      <section id="beta"><h2>6. Free beta</h2><p>The Service is currently offered in free beta. Features may change, and there may be interruptions. We aim for high availability but do not guarantee uninterrupted service. If a paid plan is introduced later, the core free features described at launch remain free.</p></section>
+      <section id="liability"><h2>7. Liability</h2><p>The Service is provided “as is” to the extent permitted by law. We are not liable for indirect or consequential loss, or for loss of data where you have not followed our advice to keep backups. Nothing in these Terms limits rights you hold under the DPDP Act or other Indian law.</p></section>
+      <section id="law"><h2>8. Governing law &amp; changes</h2><p>These Terms are governed by the laws of India, with courts in India having jurisdiction. If we make material changes, we will update this page and, where appropriate, notify you in the app. Continued use after changes means you accept the updated Terms.</p></section>`,
+  });
+}
+
+/* ---------- CHILDREN'S PRIVACY ---------- */
+export function buildChildrenPrivacy() {
+  return legalPage({
+    title: 'Children’s Privacy Policy', page: 'children-privacy', updated: UPD, effective: EFF,
+    desc: 'How Personal Life OS protects users under 18 under DPDP Act 2023 Section 9 and DPDP Rules 2025 Rule 10 — verifiable parental consent and no tracking.',
+    toc: [['age', 'Who counts as a child'], ['consent', 'Verifiable parental consent'], ['never', 'What we never do'], ['data', 'What we collect'], ['rights', 'Guardian rights'], ['withdraw', 'Withdrawing consent']],
+    body: `
+      <section id="age"><h2>1. Who counts as a child</h2><p>Under the DPDP Act, 2023, a <b>child is anyone under 18</b>. Because many of our users are students, we take child privacy very seriously.</p></section>
+      <section id="consent"><h2>2. Verifiable parental consent (Section 9 &amp; Rule 10)</h2><p>Before an account can be created for someone under 18, we obtain <b>verifiable consent from a parent or lawful guardian</b> using one of the routes the DPDP Rules 2025 (Rule 10) allow: reliable details already held by us; details voluntarily provided by the guardian and validated; or a virtual token issued by an authorised entity (such as via DigiLocker). Signature at signup: we ask for the child’s <b>date of birth</b>, then route to this consent flow. <a href="parental-consent.html">See the consent flow →</a></p></section>
+      <section id="never"><h2>3. What we never do for child accounts</h2><ul>
+        <li>Never track or behaviourally monitor children.</li>
+        <li>Never show targeted advertising.</li>
+        <li>Never process a child’s data in a way likely to cause a detrimental effect.</li>
+        <li>Never require more personal data than is necessary for the purpose.</li>
+      </ul></section>
+      <section id="data"><h2>4. What we collect from a child account</h2><p>The same core data as an adult account — name, email, date of birth and the records the child creates — used only to run the app and protect the child. Date of birth is used for the age check and stored securely. We do not use it for profiling.</p></section>
+      <section id="rights"><h2>5. Guardian rights</h2><p>Parents or guardians can access, correct or delete their child’s data, and can contact our Grievance Officer at any time. They can also complain to the Data Protection Board of India. Use <a href="data-requests.html">Data Requests</a> to begin.</p></section>
+      <section id="withdraw"><h2>6. Withdrawing consent</h2><p>A guardian may withdraw consent at any time. When consent is withdrawn, the child’s account is disabled and their data is deleted unless we must keep it by law. Withdrawal is as easy as giving consent.</p></section>`,
+  });
+}
+
+/* ---------- COOKIES ---------- */
+export function buildCookies() {
+  return legalPage({
+    title: 'Cookie & Storage Policy', page: 'cookies', updated: UPD, effective: EFF,
+    desc: 'How Personal Life OS uses cookies and local storage — minimal, essential only, no third-party ad cookies.',
+    toc: [['what', 'Cookies vs local storage'], ['use', 'What we store'], ['ads', 'No ad tracking'], ['control', 'Your control']],
+    body: `
+      <section id="what"><h2>1. Cookies vs local storage</h2><p>This public website uses <b>no third-party advertising cookies</b>. The app stores your work in <b>browser local storage / IndexedDB</b> on your device so it works offline.</p></section>
+      <section id="use"><h2>2. What we store</h2><ul>
+        <li><b>Essential:</b> a session cookie when you log in (to keep you signed in).</li>
+        <li><b>Offline data:</b> the records you create are stored on your device first, then synced.</li>
+        <li><b>Preference:</b> theme or language choice if you set one.</li>
+      </ul></section>
+      <section id="ads"><h2>3. No ad tracking</h2><p>We do not use advertising cookies, cross-site trackers, or behavioural profiling. This is true for everyone, and especially for child accounts (DPDP Act Section 9).</p></section>
+      <section id="control"><h2>4. Your control</h2><p>You can clear site data in your browser settings at any time; doing so may sign you out or remove unsynced local data. Essential cookies cannot be turned off while you are logged in, because they are needed to keep you signed in.</p></section>`,
+  });
+}
+
+/* ---------- DATA REQUESTS ---------- */
+export function buildDataRequests() {
+  return legalPage({
+    title: 'Data Requests', page: 'data-requests', updated: UPD, effective: EFF,
+    desc: 'How to access, correct, export or erase your Personal Life OS data under the DPDP Act 2023.',
+    toc: [['how', 'What you can request'], ['process', 'How to request'], ['time', 'Timelines'], ['grievance', 'If unanswered']],
+    body: `
+      <section id="how"><h2>1. What you can request</h2><ul>
+        <li><b>Access</b> — a summary of the personal data we hold about you.</li>
+        <li><b>Correction</b> — fix data that is wrong or incomplete.</li>
+        <li><b>Erasure</b> — delete your account and personal data.</li>
+        <li><b>Withdraw consent</b> — stop a processing purpose you previously agreed to.</li>
+        <li><b>Nomination</b> — name someone to exercise your rights on your behalf.</li>
+      </ul></section>
+      <section id="process"><h2>2. How to request</h2><p>Email our Grievance Officer from the address linked to your account, or use the <a href="contact.html">contact page</a>. Parents/guardians can request on behalf of a child account. We may ask for reasonable verification so we don’t hand your data to someone else.</p></section>
+      <section id="time"><h2>3. Timelines</h2><p>We aim to respond within <b>30 days</b> and will complete simple requests sooner. If a request needs more time, we will tell you why and when to expect it.</p></section>
+      <section id="grievance"><h2>4. If you are not satisfied</h2><p>Escalate to our Grievance Officer (see <a href="grievance.html">Grievance Redressal</a>). You may also approach the Data Protection Board of India as provided under the DPDP Act, 2023.</p></section>`,
+  });
+}
+
+/* ---------- SECURITY ---------- */
+export function buildSecurity() {
+  return legalPage({
+    title: 'Security', page: 'security', updated: UPD, effective: EFF,
+    desc: 'How Personal Life OS protects your data — encryption, row-level security, access control and responsible reporting.',
+    toc: [['measures', 'Our measures'], ['storage', 'Where your data lives'], ['report', 'Report a vulnerability'], ['incident', 'If something goes wrong']],
+    body: `
+      <section id="measures"><h2>1. Our security measures</h2><ul>
+        <li>Encryption in transit (TLS) and encryption at rest.</li>
+        <li><b>Row-level security (RLS) on every table</b> — each row is scoped to its owner.</li>
+        <li>Passwords are hashed with a modern, salted algorithm — never stored in plain text.</li>
+        <li>Least-privilege access: staff only access data to fix a problem you report.</li>
+        <li>Offline data is stored locally on your device; sync uses authenticated, encrypted channels.</li>
+      </ul></section>
+      <section id="storage"><h2>2. Where your data lives</h2><p>The public website is served from GitHub Pages. App accounts and sync run on <b>Supabase</b> (managed PostgreSQL). We choose providers that maintain industry-standard safeguards.</p></section>
+      <section id="report"><h2>3. Report a vulnerability</h2><p>If you think you have found a security issue, tell us <b>before</b> sharing it publicly. Use the contact details on the <a href="grievance.html">Grievance Redressal</a> page and we will acknowledge your report and work with you on a fix.</p></section>
+      <section id="incident"><h2>4. If something goes wrong</h2><p>If a personal data breach occurs, we will notify you and the Data Protection Board of India as required by the DPDP Act 2023 and its Rules, and tell you what happened and what we are doing about it.</p></section>`,
+  });
+}
+
+/* ---------- GRIEVANCE ---------- */
+export function buildGrievance() {
+  return legalPage({
+    title: 'Grievance Redressal', page: 'grievance', updated: UPD, effective: EFF,
+    desc: 'How to contact the Grievance Officer for Personal Life OS by Zefox and escalate under the DPDP Act 2023.',
+    toc: [['officer', 'Grievance Officer'], ['how', 'How to raise a grievance'], ['timeline', 'Response time'], ['escalate', 'Escalation']],
+    body: `
+      <section id="officer"><h2>1. Grievance Officer</h2><p><b>Name:</b> Grievance Officer, Zefox (Personal Life OS)<br><b>Role:</b> Data Protection / Grievance Officer for Zefox, the Data Fiduciary</p>
+      <p class="muted" style="font-size:0.86rem;border:1.5px dashed var(--line);padding:12px 14px;border-radius:12px">A dedicated grievance email address will be published here before accounts go live — this is a launch draft. For now use the <a href="contact.html">contact page</a> (opens your mail app).</p></section>
+      <section id="how"><h2>2. How to raise a grievance</h2><p>Email the Grievance Officer with your name, the email linked to your account, and a short description of the issue. Parents/guardians can raise grievances on behalf of a child account.</p></section>
+      <section id="timeline"><h2>3. Response time</h2><p>We acknowledge every grievance and aim to resolve it within <b>30 days</b> (and sooner where possible), consistent with the DPDP Act 2023 and DPDP Rules 2025.</p></section>
+      <section id="escalate"><h2>4. Escalation</h2><p>If you are not satisfied with our response, you may complain to the <b>Data Protection Board of India</b> as provided under the DPDP Act, 2023. Nothing here prevents you from approaching a court or consumer forum where the law allows.</p></section>`,
+  });
+}
+
+/* ---------- DISCLAIMER ---------- */
+export function buildDisclaimer() {
+  return legalPage({
+    title: 'Disclaimer', page: 'disclaimer', updated: UPD, effective: EFF,
+    desc: 'Disclaimer for Personal Life OS by Zefox — beta software, no professional advice, approximate illustrations.',
+    toc: [['beta', 'Beta software'], ['advice', 'No professional advice'], ['ai', 'AI outputs'], ['design', 'Design previews']],
+    body: `
+      <section id="beta"><h2>1. Beta software</h2><p>Personal Life OS is in free beta. Features may change or break, and downtime may occur. Please keep your own backups of anything important.</p></section>
+      <section id="advice"><h2>2. No professional advice</h2><p>Content in the app — including study plans, health habits, finance tracking and insights — is for personal organisation only and is <b>not</b> medical, legal, financial or academic advice.</p></section>
+      <section id="ai"><h2>3. AI outputs</h2><p>The AI assistant can make mistakes. Always check anything important before acting on it.</p></section>
+      <section id="design"><h2>4. Design previews on this site</h2><p>The login, signup and other auth pages on this site are <b>design previews</b>; no account is created and no data is sent. The 152 screens and sample data shown in the gallery and module pages are illustrative design content, not live user data.</p></section>`,
+  });
+}
+
+/* ---------- CONTACT (mailto) ---------- */
+export function buildContact() {
+  const main = `
+  <main class="legal-page" id="main">
+    <div class="legal-head reveal">
+      <span class="tag sage">Say hello</span>
+      <h1>Contact <em>us</em>.</h1>
+      <p class="legal-meta">Questions, feedback, bug reports or a data request — we read everything. This form opens your mail app (mailto) — nothing is stored on this site.</p>
+    </div>
+    <div class="legal-wrap" style="grid-template-columns:1.1fr 0.9fr">
+      <article class="legal-body reveal" style="--d:60ms">
+        <form class="auth-form" id="contact-form" novalidate>
+          <div class="field"><label for="c-name">Your name</label><input class="control" id="c-name" type="text" placeholder="Your name" required></div>
+          <div class="field"><label for="c-email">Your email</label><input class="control" id="c-email" type="email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="c-topic">What is it about?</label>
+            <select class="control" id="c-topic">
+              <option>General question</option><option>Bug report</option><option>Feature request</option>
+              <option>Data request (access / correct / delete)</option><option>Under-18 / parental consent</option>
+              <option>Grievance</option><option>Security report</option>
+            </select></div>
+          <div class="field"><label for="c-msg">Message</label><textarea class="control" id="c-msg" rows="5" placeholder="Tell us what’s on your mind…" required></textarea></div>
+          <button class="btn primary pill-lg" type="submit" style="width:100%">Open in my mail app ${arrow}</button>
+          <p class="auth-note" id="contact-note">This opens your default email app with the message pre-filled. Prefer to write directly? Email <b>hello@zefox.in</b> (placeholder — update before launch).</p>
+        </form>
+      </article>
+      <aside class="reveal" style="--d:140ms">
+        <div class="auth-alt" style="margin-top:0">
+          <h4>${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 16)} Data &amp; privacy requests</h4>
+          <p>Use the <a href="data-requests.html" style="font-weight:700;text-decoration:underline">Data Requests</a> guide or the <a href="grievance.html" style="font-weight:700;text-decoration:underline">Grievance Officer</a>.</p>
+        </div>
+        <div class="auth-alt">
+          <h4>${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 16)} Response time</h4>
+          <p>We’re a small beta team — expect a reply within 2–3 working days. Formal grievances are answered within 30 days.</p>
+        </div>
+        <div class="auth-alt">
+          <h4>${ico('<path d="M12 21s-7-5-7-11a7 7 0 1114 0c0 6-7 11-7 11z"/>', 16)} Operator</h4>
+          <p>Data Fiduciary: <b>Zefox</b> · Personal Life OS · India.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var f = document.getElementById('contact-form'); if (!f) return;
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var n = document.getElementById('c-name').value.trim() || 'Friend';
+        var em = document.getElementById('c-email').value.trim();
+        var t = document.getElementById('c-topic').value;
+        var m = document.getElementById('c-msg').value.trim();
+        var body = 'Name: ' + n + '\\nEmail: ' + em + '\\nTopic: ' + t + '\\n\\n' + m;
+        var href = 'mailto:hello@zefox.in?subject=' + encodeURIComponent('[Personal Life OS] ' + t) + '&body=' + encodeURIComponent(body);
+        window.location.href = href;
+        var note = document.getElementById('contact-note');
+        if (note) { note.hidden = false; note.textContent = 'Opening your mail app… If nothing happened, use the button again or email hello@zefox.in directly.'; }
+      });
+    });
+  </script>`;
+  return publicShell({ title: 'Contact', description: 'Contact Personal Life OS by Zefox — mailto form, data requests and grievance details.', page: 'contact', main });
+}

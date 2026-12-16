@@ -79,3 +79,116 @@ ${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
 </body>
 </html>`;
 }
+
+/** Public marketing shell: top navbar + footer, no sidebar. Used for landing,
+ *  auth previews and legal pages so visitors see the public website first. */
+export function publicShell({ title, description, page = '', bodyClass = '', main, scripts = [], extraHead = '', active = '' }) {
+  const link = (href, label, key) => `<a class="pnav-link ${active === key ? 'is-active' : ''}" href="${href}" ${active === key ? 'aria-current="page"' : ''}>${label}</a>`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · Personal Life OS</title>
+<meta name="description" content="${esc(description)}">
+<meta name="theme-color" content="#fdf9f0">
+<meta property="og:title" content="${esc(title)} · Personal Life OS">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+<link rel="stylesheet" href="assets/css/public.css">
+${extraHead}
+</head>
+<body class="public ${esc(bodyClass)}" data-page="${esc(page)}">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="pnav" id="pnav">
+  <div class="pnav-in">
+    <a class="brand" href="index.html" aria-label="Personal Life OS home">
+      <span class="brand-mark"><span>OS</span></span>
+      <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+    </a>
+    <nav class="pnav-links" id="pnav-links" aria-label="Public navigation">
+      ${link('index.html#features', 'Features', 'features')}
+      ${link('index.html#modules', 'Modules', 'modules')}
+      ${link('index.html#how', 'How it works', 'how')}
+      ${link('template.html', 'Design', 'design')}
+      ${link('gallery.html', 'Screens', 'screens')}
+      ${link('index.html#faq', 'FAQ', 'faq')}
+    </nav>
+    <div class="pnav-actions">
+      <a class="btn sm ghost" href="login.html">Log in</a>
+      <a class="btn sm primary" href="signup.html">Start free</a>
+      <button class="pnav-burger" id="pnav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+${main}
+<footer class="pfooter">
+  <div class="pfooter-in">
+    <div class="pfooter-brand">
+      <a class="brand" href="index.html" style="border:0;padding:0;margin:0 0 10px">
+        <span class="brand-mark"><span>OS</span></span>
+        <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+      </a>
+      <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One integrated system for academics, habits, study, travel, wellness, goals, projects, notes and finance — offline-first, cloud-synced. Built for Indian students.</p>
+      <div class="row" style="margin-top:12px">
+        <span class="tag butter">Made in India</span>
+        <span class="tag sage">DPDP-ready</span>
+        <span class="tag sky">Free beta</span>
+      </div>
+    </div>
+    <div><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#modules">21 modules</a>
+      <a href="template.html">Design system</a>
+      <a href="gallery.html">152 screens</a>
+      <a href="template.html#approval">Template approval</a>
+    </div>
+    <div><h4>Account</h4>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Create account</a>
+      <a href="signup.html#under18">Parental consent (under 18)</a>
+      <a href="gallery.html">Screen previews</a>
+      <a href="download.html">Download</a>
+      <a href="app.html">App design space</a>
+    </div>
+    <div><h4>Legal &amp; Trust</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="children-privacy.html">Children’s Privacy</a>
+      <a href="cookies.html">Cookie &amp; Storage</a>
+      <a href="grievance.html">Grievance Redressal</a>
+      <a href="security.html">Security</a>
+      <a href="disclaimer.html">Disclaimer</a>
+    </div>
+    <div><h4>Company</h4>
+      <a href="about.html">About Zefox</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact</a>
+      <a href="data-requests.html">Data requests</a>
+    </div>
+  </div>
+  <div class="pfooter-base">
+    <span>© 2026 Personal Life OS · Data Fiduciary: <b>Zefox</b> · Made in India</span>
+    <span class="pfooter-legal">
+      <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="children-privacy.html">Children</a> · <a href="grievance.html">Grievance</a>
+    </span>
+  </div>
+</footer>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/screen-render.js"></script>
+<script src="assets/js/public.js"></script>
+${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
+</body>
+</html>`;
+}
