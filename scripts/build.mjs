@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { ROOT, DIST, readModules, write, copyPublic, shell, publicShell, esc, inlineIcon } from './lib/html.mjs';
 import { buildLanding, buildLogin, buildSignup } from '../src/pages/public-pages.mjs';
 import { buildFeatures, buildPricing, buildAbout, buildDownload, buildFaq } from '../src/pages/public-info.mjs';
-import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildContact } from '../src/pages/public-auth.mjs';
+import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildMinors, buildContact } from '../src/pages/public-auth.mjs';
 
 const modules = readModules();
 const screensTotal = modules.reduce((n, m) => n + m.screens.length, 0);
@@ -52,6 +52,7 @@ write('data-requests.html', buildDataRequests());
 write('security.html', buildSecurity());
 write('grievance.html', buildGrievance());
 write('disclaimer.html', buildDisclaimer());
+write('minors.html', buildMinors());
 write('contact.html', buildContact());
 write('features.html', buildFeatures(modules));
 write('pricing.html', buildPricing());

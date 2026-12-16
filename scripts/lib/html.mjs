@@ -163,6 +163,7 @@ ${main}
       <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms of Service</a>
       <a href="children-privacy.html">Children’s Privacy</a>
+      <a href="minors.html">Under-18 Declaration</a>
       <a href="cookies.html">Cookie &amp; Storage</a>
       <a href="grievance.html">Grievance Redressal</a>
       <a href="security.html">Security</a>
@@ -179,7 +180,7 @@ ${main}
   <div class="pfooter-base">
     <span>© 2026 Personal Life OS · Data Fiduciary: <b>Zefox</b> · Made in India</span>
     <span class="pfooter-legal">
-      <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="children-privacy.html">Children</a> · <a href="grievance.html">Grievance</a>
+      <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="children-privacy.html">Children</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a>
     </span>
   </div>
 </footer>

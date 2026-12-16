@@ -451,8 +451,16 @@ export function buildSignup() {
           </div>
           <label class="auth2-checkrow"><input type="checkbox"> I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>, including how my date of birth is used for the age check.</label>
           <div class="auth2-consent-note" id="parental-note" hidden>
-            <b>Parent / guardian consent needed (under 18)</b><br>
-            Under the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10), a parent or lawful guardian must give <b>verifiable consent</b> before the account is created. Next step: guardian verification via DigiLocker / virtual token. <a href="parental-consent.html" style="font-weight:700;text-decoration:underline">See how it works</a> · <a href="children-privacy.html" style="font-weight:700;text-decoration:underline">Children’s Privacy</a>
+            <b>Under-18 accounts — please read and confirm</b><br>
+            Under the DPDP Act 2023 (Section 9), a child’s data may be processed only with verifiable parental consent. We do not contact your parent by default — you confirm the statements below yourself. If you are below 13, or your parent does not agree, please do not create an account. <a href="minors.html" style="font-weight:700;text-decoration:underline">Read the full statement</a> · <a href="children-privacy.html" style="font-weight:700;text-decoration:underline">Children’s Privacy</a>
+            <label class="auth2-checkrow" id="minor-consent-row" style="margin-top:8px">
+              <input type="checkbox" id="minor-ack">
+              <span>I am between 13 and 17 years old. I am creating this account with the knowledge of my parent or guardian, and I confirm the <a href="minors.html">Under-18 Declaration</a> (no tracking, no ads, no paid features, I can delete my account anytime).</span>
+            </label>
+            <label class="auth2-checkrow" id="minor-13-row" style="margin-top:6px">
+              <input type="checkbox" id="minor-under13-check">
+              <span>I am <b>not</b> under 13 years of age.</span>
+            </label>
           </div>
           <button class="auth2-submit" id="signup-submit" type="submit">Create free account</button>
           <p class="auth2-note" id="signup-msg" role="status" aria-live="polite" hidden></p>

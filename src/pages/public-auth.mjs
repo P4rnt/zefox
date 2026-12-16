@@ -87,10 +87,10 @@ export function buildForgot() {
 /* ---------- PARENTAL CONSENT (under-18 guard) ---------- */
 export function buildParentalConsent() {
   const left = `
-    <span class="auth-demo-tag">Design preview · no backend yet</span>
+    <span class="auth-demo-tag">Design preview · guardian verification coming soon</span>
     <span class="tag butter" style="margin-bottom:10px;align-self:flex-start">DPDP Act 2023 · Section 9 · Rule 10</span>
     <h1>Parent consent</h1>
-    <p class="auth2-sub">This is what appears after email verification when the date of birth entered is under 18 — a parent or guardian confirms it’s okay before the account opens.</p>
+    <p class="auth2-sub">For users aged 13–17, signup asks for the <a href="minors.html" style="text-decoration:underline">Under-18 Declaration</a> right on the form. This page is the optional deeper step where a parent or guardian confirms by email / DigiLocker / virtual token when it’s needed.</p>
     <div class="auth2-steps">
       <div class="auth2-step"><span class="n">1</span><span class="tx"><b>Date of birth check</b>Used only to confirm age and apply child protections — never shown publicly, never used for profiling.</span></div>
       <div class="auth2-step"><span class="n">2</span><span class="tx"><b>Guardian identity</b>Verified through a reliable route (DigiLocker or an authorised virtual token) — not a simple self-declaration.</span></div>
@@ -168,6 +168,7 @@ export function buildAuthDone() {
           <h1 id="done-name" style="margin-top:12px">Checking your session…</h1>
           <p class="auth2-sub" id="done-sub" style="margin-left:auto;margin-right:auto">One moment.</p>
           <p class="auth2-fine" id="done-email" style="font-weight:600;color:var(--ink-soft)"></p>
+          <p class="auth2-consent-note" id="done-minor-note" hidden style="margin-top:10px;text-align:left">You confirmed the <a href="minors.html" style="font-weight:700;text-decoration:underline">Under-18 Declaration</a> at signup. No tracking, no ads, no paid features on this account — and a parent or guardian can ask for its data or deletion anytime.</p>
           <p class="auth2-consent-note" id="done-age-note" hidden style="margin-top:10px;text-align:left">This account is under 18 — a parent or guardian still has to complete <a href="parental-consent.html" style="font-weight:700;text-decoration:underline">verifiable consent</a> (DPDP Act §9) before the app opens.</p>
           <div class="row" style="justify-content:center;margin-top:16px">
             <a class="btn primary" id="done-login" href="login.html" hidden>Log in</a>
@@ -269,7 +270,7 @@ export function buildChildrenPrivacy() {
     toc: [['age', 'Who counts as a child'], ['consent', 'Verifiable parental consent'], ['never', 'What we never do'], ['data', 'What we collect'], ['rights', 'Guardian rights'], ['withdraw', 'Withdrawing consent']],
     body: `
       <section id="age"><h2>1. Who counts as a child</h2><p>Under the DPDP Act, 2023, a <b>child is anyone under 18</b>. Because many of our users are students, we take child privacy very seriously.</p></section>
-      <section id="consent"><h2>2. Verifiable parental consent (Section 9 &amp; Rule 10)</h2><p>Before an account can be created for someone under 18, we obtain <b>verifiable consent from a parent or lawful guardian</b> using one of the routes the DPDP Rules 2025 (Rule 10) allow: reliable details already held by us; details voluntarily provided by the guardian and validated; or a virtual token issued by an authorised entity (such as via DigiLocker). Signature at signup: we ask for the child’s <b>date of birth</b>, then route to this consent flow. <a href="parental-consent.html">See the consent flow →</a></p></section>
+      <section id="consent"><h2>2. Under-18 accounts (Section 9 &amp; Rule 10)</h2><p>Children under <b>13</b> cannot create an account. For users aged <b>13–17</b>, signup shows a separate <b>Under-18 Declaration</b> checkbox that must be ticked before the account is created — the user confirms their age, that a parent or guardian knows about the account, and the protections that apply (no tracking, no ads, no paid features). The confirmation is recorded with a timestamp. Where the DPDP Rules require verifiable parental consent for a feature, we will ask a parent or guardian directly (for example through DIGIPIN / virtual token or a parent’s email confirmation) before that feature is used. <a href="minors.html">Read the Under-18 Declaration →</a> · <a href="parental-consent.html">Parental consent flow →</a></p></section>
       <section id="never"><h2>3. What we never do for child accounts</h2><ul>
         <li>Never track or behaviourally monitor children.</li>
         <li>Never show targeted advertising.</li>
@@ -365,7 +366,48 @@ export function buildDisclaimer() {
       <section id="beta"><h2>1. Beta software</h2><p>Personal Life OS is in free beta. Features may change or break, and downtime may occur. Please keep your own backups of anything important.</p></section>
       <section id="advice"><h2>2. No professional advice</h2><p>Content in the app — including study plans, health habits, finance tracking and insights — is for personal organisation only and is <b>not</b> medical, legal, financial or academic advice.</p></section>
       <section id="ai"><h2>3. AI outputs</h2><p>The AI assistant can make mistakes. Always check anything important before acting on it.</p></section>
-      <section id="design"><h2>4. Accounts and previews on this site</h2><p>Signing up on this site creates a real account (email, password, name and date of birth for the DPDP age check). The <b>parental-consent step for under-18 users</b>, the <b>social sign-in buttons</b> and the <b>app workspace</b> are still previews — nothing is sent when you use them. The 152 screens and sample data shown in the gallery and module pages are illustrative design content, not live user data.</p></section>`,
+      <section id="design"><h2>4. Accounts and previews on this site</h2><p>Signing up on this site creates a real account (email, password, name and date of birth for the age check), and users aged 13–17 must tick the <b>Under-18 Declaration</b> (<a href="minors.html">minors.html</a>), which is recorded with a timestamp. The <b>guardian verification step</b> (parental-consent.html), the <b>social sign-in buttons</b> and the <b>app workspace</b> are still previews — nothing is sent when you use them. The 152 screens and sample data shown in the gallery and module pages are illustrative design content, not live user data.</p></section>`,
+  });
+}
+
+/* ---------- UNDER-18 DECLARATION (legal statement shown at signup for minors) ---------- */
+export const MINOR_DECLARATION_VERSION = '1.0';
+export const MINOR_DECLARATION_HASH = 'u18-decl-v1-2026-12-16';
+export function buildMinors() {
+  return legalPage({
+    title: 'Under-18 Declaration', page: 'minors', updated: UPD, effective: EFF,
+    desc: 'Under-18 Declaration for Personal Life OS — the statements a minor confirms at signup, and the protections that apply to child accounts under the DPDP Act 2023.',
+    toc: [['what', 'Who this is for'], ['confirm', 'What you confirm at signup'], ['protect', 'Protections for child accounts'], ['parent', 'For parents and guardians'], ['delete', 'Deleting the account'], ['contact', 'Contact']],
+    body: `
+      <div class="legal-banner"><b>Plain-language draft · Version ${MINOR_DECLARATION_VERSION} · Effective 16 December 2026</b><br>This statement explains what a user under 18 confirms when creating a Personal Life OS account and what Zefox commits to. It is written in plain language and should be read together with our <a href="children-privacy.html">Children’s Privacy Policy</a>, <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>. This is a draft pending review by an Indian lawyer.</div>
+
+      <section id="what"><h2>1. Who this is for</h2><p>Personal Life OS is a free study and personal-organisation app for students. This declaration applies to anyone who is <b>13 to 17 years old</b> and wants to create an account. <b>Children under 13 are not allowed to create an account</b> — the signup form checks this and the account is not created.</p></section>
+
+      <section id="confirm"><h2>2. What you confirm at signup</h2><p>By ticking the under-18 box on the signup form, you confirm that:</p>
+        <ul>
+          <li>you are between <b>13 and 17 years old</b>, and the date of birth you entered is correct;</li>
+          <li>you are creating this account <b>with the knowledge of your parent or guardian</b>;</li>
+          <li>you have read and agree to this declaration, the <a href="children-privacy.html">Children’s Privacy Policy</a>, the <a href="privacy.html">Privacy Policy</a> and the <a href="terms.html">Terms of Service</a>;</li>
+          <li>you understand that the app is a self-organisation tool, not a substitute for advice from a parent, teacher or professional;</li>
+          <li>you understand that you can stop using the app and delete your account at any time.</li>
+        </ul>
+        <p>These confirmations are recorded with a timestamp in our secure database as evidence that this declaration was shown and acknowledged.</p></section>
+
+      <section id="protect"><h2>3. Protections that apply to every child account</h2>
+        <ul>
+          <li><b>No behavioural tracking</b> and <b>no targeted advertising</b> of any kind (DPDP Act 2023, Section 9(3)). No ad networks, no ad identifiers, no profiling for marketing.</li>
+          <li><b>No data selling</b> — ever.</li>
+          <li><b>Minimum data only:</b> name, email, date of birth for the age check, and the content you choose to add.</li>
+          <li><b>No public display</b> of your date of birth, age or profile.</li>
+          <li><b>Parental consent</b>: if you are under 18, Zefox does not process your data other than to provide the app to you on the basis of the declaration above. We may ask for verifiable parental consent for certain features, and we will tell you clearly before that happens.</li>
+          <li><b>No paid features</b> and no in-app purchases for child accounts.</li>
+        </ul></section>
+
+      <section id="parent"><h2>4. For parents and guardians</h2><p>If you are a parent or guardian and want to know what data your child has entered, how it is used, or want it corrected or deleted, email <a href="mailto:hello@zefox.in">hello@zefox.in</a> from the email address your child used to sign up (or contact us through the <a href="grievance.html">Grievance Redressal</a> page). We will respond within 7 days. You may also request that the account be deleted.</p></section>
+
+      <section id="delete"><h2>5. Deleting the account</h2><p>You can request deletion of your account and all your data at any time — see <a href="data-requests.html">Data Requests</a> or email <a href="mailto:hello@zefox.in">hello@zefox.in</a>. We delete the data within 30 days and confirm by email.</p></section>
+
+      <section id="contact"><h2>6. Contact</h2><p><b>Data Fiduciary:</b> Zefox · <b>Grievance Officer:</b> see <a href="grievance.html">Grievance Redressal</a> · <b>Email:</b> <a href="mailto:hello@zefox.in">hello@zefox.in</a></p></section>`,
   });
 }
 
