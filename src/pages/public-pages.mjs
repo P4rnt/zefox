@@ -383,12 +383,13 @@ function authRight({ slides, tone = 'sage', floats = '' }) {
 
 function socialRow() {
   return `
-    <div class="auth2-or">or continue with</div>
+    <div class="auth2-or"><span>or continue with</span></div>
     <div class="auth2-social">
-      <button type="button" aria-label="Continue with Google (coming soon)" title="Continue with Google — coming soon">${GOOGLE}</button>
-      <button type="button" aria-label="Continue with Apple (coming soon)" title="Continue with Apple — coming soon">${APPLE}</button>
-      <button type="button" aria-label="Continue with Facebook (coming soon)" title="Continue with Facebook — coming soon">${FACEBOOK}</button>
-    </div>`;
+      <button type="button" data-social="Google" aria-label="Continue with Google (coming soon)" title="Continue with Google — coming soon">${GOOGLE}</button>
+      <button type="button" data-social="Apple" aria-label="Continue with Apple (coming soon)" title="Continue with Apple — coming soon">${APPLE}</button>
+      <button type="button" data-social="Facebook" aria-label="Continue with Facebook (coming soon)" title="Continue with Facebook — coming soon">${FACEBOOK}</button>
+    </div>
+    <p class="auth2-social-note">Social sign-in arrives with the live backend — use email for now.</p>`;
 }
 
 export function buildLogin() {
@@ -398,7 +399,7 @@ export function buildLogin() {
       <div class="auth2-left">
         <span class="auth-demo-tag">Design preview · no backend yet</span>
         <h1>Welcome back!</h1>
-        <p class="auth2-sub">Simplify your day and keep your studies, habits and money in one calm place — pick up right where you left off.</p>
+        <p class="auth2-sub">Your timetable, study timer, habits and budget are right where you left them.</p>
         <form class="auth2-form" data-auth-mock="Design preview only — in the real app you would be logged in and taken to Today. No data was sent." novalidate>
           <div class="auth2-inputwrap"><input class="auth2-input" id="login-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
           <div class="auth2-inputwrap">
@@ -413,11 +414,12 @@ export function buildLogin() {
         <p class="auth2-bottom">Not a member? <a href="signup.html">Register now</a></p>
         <p class="auth2-fine">Under 18? A parent or guardian must complete <a href="signup.html#under18">verifiable consent</a> (DPDP Act §9). · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
       </div>
+      <span class="auth2-toast" id="auth-toast" role="status" aria-live="polite"></span>
       ${authRight({
         tone: 'sage',
         floats: `<span class="auth2-avatar a1">${artAvatar('a')}</span><span class="auth2-avatar a2">${artAvatar('b')}</span>
           <span class="auth2-float f1">Today · 3 things<small>Thermo · Maths · Gym</small></span>
-          <span class="auth2-float f2">Study streak<small>18 days 🔥</small></span>`,
+          <span class="auth2-float f2">Study streak<small>18 days in a row</small></span>`,
         slides: [
           { art: artStudy(), text: 'Make your day easier and more organised with <b>Personal Life OS</b>' },
           { art: artOffline(), text: 'Works <b>offline</b> anywhere — syncs safely when you’re back online' },
@@ -436,7 +438,7 @@ export function buildSignup() {
       <div class="auth2-left">
         <span class="auth-demo-tag">Design preview · no backend yet</span>
         <h1>Hello there!</h1>
-        <p class="auth2-sub">Create your free account and bring your timetable, study timer, habits and budget into one place.</p>
+        <p class="auth2-sub">One free account for your timetable, study timer, habits and budget.</p>
         <form class="auth2-form" id="signup-form" novalidate>
           <div class="auth2-inputwrap"><input class="auth2-input" id="su-name" type="text" placeholder="Full name" autocomplete="name" aria-label="Full name"></div>
           <div class="auth2-inputwrap"><input class="auth2-input" id="su-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
@@ -461,6 +463,7 @@ export function buildSignup() {
         <p class="auth2-bottom">Already have an account? <a href="login.html">Log in</a></p>
         <p class="auth2-fine">Data Fiduciary: <b>Zefox</b> · Personal Life OS · <a href="grievance.html">Grievance Redressal</a></p>
       </div>
+      <span class="auth2-toast" id="auth-toast" role="status" aria-live="polite"></span>
       ${authRight({
         tone: 'blush',
         floats: `<span class="auth2-avatar a1">${artAvatar('b')}</span><span class="auth2-avatar a2">${artAvatar('a')}</span>

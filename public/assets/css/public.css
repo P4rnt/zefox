@@ -601,3 +601,61 @@ html.js .reveal-scale.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .pe-swap, .auth2-slide.on, .ptouch-hint, .tap-ripple { animation: none !important; }
 }
+
+/* ============================================================
+   v4 — Auth polish: balanced split card, constrained inputs,
+        compact mobile banner, floating cards, toast feedback
+   ============================================================ */
+.auth2-card { max-width: 1080px; padding: 24px; gap: 4px; }
+.auth2-left { align-items: center; padding: 14px 22px 10px; justify-content: center; }
+.auth2-left > * { width: 100%; max-width: 420px; }
+.auth2-left h1 { font-size: clamp(2rem, 3.2vw, 2.6rem); letter-spacing: -0.035em; line-height: 1; margin: 0 0 10px; }
+.auth2-left h1 em { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: -0.01em; }
+.auth2-sub { font-size: 0.9rem; line-height: 1.5; margin: 0 0 18px; }
+.auth2-left .auth-demo-tag { align-self: flex-start; margin-left: 0; width: auto; max-width: none; }
+.auth2-form { gap: 12px; }
+.auth2-input { padding: 13px 18px; font-size: 0.88rem; }
+.auth2-input.has-eye { padding-right: 50px; }
+.auth2-submit { padding: 14px; font-size: 0.92rem; }
+.auth2-or { margin: 15px 0 12px; font-size: 0.66rem; }
+.auth2-social { gap: 12px; }
+.auth2-social button { width: 42px; height: 42px; box-shadow: 2.5px 2.5px 0 rgba(20, 20, 20, 0.18); transition: background 0.15s, transform 0.12s; }
+.auth2-social button:active { transform: translate(1px, 1px); box-shadow: none; }
+.auth2-social-note { text-align: center; font-size: 0.66rem; color: var(--ink-muted); margin: 8px 0 0; }
+.auth2-bottom { margin: 15px 0 0; font-size: 0.82rem; }
+.auth2-fine { font-size: 0.69rem; line-height: 1.5; margin: 8px 0 0; }
+.auth2-right { min-height: 500px; padding: 24px 20px 16px; justify-content: center; gap: 4px; }
+.auth2-slide { gap: 12px; padding: 0 4px; }
+.auth2-slide svg { max-width: 312px; filter: drop-shadow(0 6px 0 rgba(20, 20, 20, 0.06)); }
+.auth2-slide p { font-size: 0.9rem; line-height: 1.4; max-width: 30ch; }
+.auth2-dots { margin-top: 10px; }
+.auth2-float { animation: floaty 5.5s ease-in-out infinite; }
+.auth2-float.f2 { animation-delay: -2.4s; }
+.auth2-avatar { animation: floaty 6.5s ease-in-out infinite; }
+.auth2-avatar.a2 { animation-delay: -3s; }
+.auth2-toast { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 10px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 0.72rem; font-weight: 600; padding: 7px 14px; border-radius: 99px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; transition: opacity 0.2s, transform 0.2s; z-index: 6; }
+.auth2-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.auth2-card { position: relative; overflow: hidden; }
+.auth2-right { touch-action: pan-y; }
+@media (max-width: 1020px) {
+  .auth2-card { grid-template-columns: 1fr; padding: 16px; gap: 10px; }
+  .auth2-left { order: 2; padding: 6px 4px 10px; }
+  .auth2-right { order: 1; min-height: 0; padding: 16px 14px 12px; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .auth2-right .auth2-float, .auth2-right .auth2-avatar { display: none; }
+  .auth2-slide { flex-direction: row; align-items: center; text-align: left; gap: 12px; width: 100%; padding: 0; }
+  .auth2-slide svg { max-width: 128px; flex: 0 0 128px; }
+  .auth2-slide p { font-size: 0.82rem; max-width: none; margin: 0; }
+  .auth2-dots { margin-top: 0; width: 100%; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .auth2-slide svg { max-width: 104px; flex: 0 0 104px; }
+  .auth2-slide p { font-size: 0.78rem; }
+  .auth2-left h1 { font-size: 1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth2-float, .auth2-avatar { animation: none !important; }
+}
+
+/* keep inline tags/chips in the auth column compact */
+.auth2-left > .tag { width: auto; max-width: none; align-self: flex-start; }
+.auth2-left > .auth2-bottom, .auth2-left > .auth2-fine, .auth2-left > .auth2-social-note { width: 100%; max-width: 420px; }
