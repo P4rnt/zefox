@@ -4,6 +4,9 @@ Status as of 16 Dec 2026: public site + auth (Firebase) + DB layer (Supabase) ar
 This list is what remains. Work top to bottom; each step is shippable on its own.
 
 ## Done so far
+- **Phase A (Steps 1–7) — DONE:** onboarding + gate, signed-in shell + Today, timetable + tasks, study timer, habits + attendance, budget, insights.
+- **Phase B (Steps 8–13) — DONE:** DPDP export + deletion, Vercel-ready repo config (deploy click blocked on token scope), feedback moderation, Figma export + drift check (push blocked on PAT scope), guardian verification, hardening (Step 13, PR #26).
+- **Full roadmap status: all 13 steps complete**, apart from two outside-the-repo actions: Vercel import click and a live Figma push/lawyer review of legal text.
 - Public website (landing, info, legal, modules, gallery, 152 screens, docs)
 - Auth: Firebase email/password signup, verify link, login, reset password, session page
 - DB: `zefox_profiles`, `zefox_consents`, `zefox_feedback` in Supabase with Firebase-JWT RLS
@@ -15,34 +18,34 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 
 ## Phase A — After login: the real app begins
 
-### Step 1. Onboarding + app gate  ← *next*
+### Step 1. Onboarding + app gate — DONE — DONE
 - `onboarding.html`: 4 short steps after first login — name, date of birth (age check again), course/class + exam goal, which life areas to start with.
 - Saved to `zefox_profiles` (`course`, `exam_goal`, `life_areas`, `onboarding_completed_at`).
 - After verification/login: if onboarding is not complete → `onboarding.html`, else → `app.html`.
 - `app.html` becomes a **signed-in only** page: no session → redirect to `login.html?next=app.html`.
 - `login.html?next=…` returns the user to the page they wanted after login.
 
-### Step 2. App shell + Today page (real data)
+### Step 2. App shell + Today page (real data) — DONE
 - Real signed-in app shell (sidebar, top bar with user name, sign out) at `app.html`.
 - **Today** page: today's timetable blocks, habits, study target — read/write from Supabase tables.
 - Empty states with "add your first task / block" buttons.
 
-### Step 3. Timetable + Tasks (CRUD)
+### Step 3. Timetable + Tasks (CRUD) — DONE
 - Tables: `zefox_timetable_blocks`, `zefox_tasks` (each with `user_id text default auth.jwt()->>'sub'` + owner RLS).
 - Weekly timetable grid + today list; add / edit / complete / delete.
 
-### Step 4. Study timer + sessions log
+### Step 4. Study timer + sessions log — DONE
 - `zefox_study_sessions` (subject, minutes, started_at, ended_at).
 - Pomodoro-style timer on Today + weekly total on a small stats card.
 
-### Step 5. Habits + Attendance
+### Step 5. Habits + Attendance — DONE
 - `zefox_habits`, `zefox_habit_logs`; `zefox_subjects`, `zefox_attendance`.
 - Streaks, 7-day grid, attendance %.
 
-### Step 6. Budget (light)
+### Step 6. Budget (light) — DONE
 - `zefox_expenses` (amount, category, note, date) + monthly total. Keep it simple.
 
-### Step 7. Dashboard / Insights
+### Step 7. Dashboard / Insights — DONE
 - `zefox_settings` row per user (week start, theme, enabled modules).
 - Small charts from the tables above (study minutes per day, habit streak, attendance trend).
 
@@ -87,6 +90,14 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - **Accessibility pass:** skip link + `<main id="main">` landmark on every page (internal shell + app pages previously lacked them), explicit focus rings on nav/chips/preview dots, 40–44px coarse-pointer hit targets, 26px hit area for the 8px preview dots, global `prefers-reduced-motion`, `scroll-margin-top` for anchored headings, `.sr-only` helper, `.table-scroll` wrappers for spec tables.
 - **Lighthouse / mobile pass:** zero horizontal overflow at 390×844 on template (was 82px) and app (was 119px) plus database/docs/gallery; `font-display: swap` + preload already in place; no third-party scripts; no first-party bundle > 120KB. Full details + "how to run Lighthouse yourself" in `docs/HARDENING.md`.
 - **Open:** real screen-reader pass (NVDA/VoiceOver) and a live PageSpeed run from a browser — both need a device/network this environment does not have; the repo-side checks are green.
+
+### Step 14. PWA install ("download the app") — DONE ✅
+- `manifest.json` (standalone, icons 192/512 + maskable, shortcuts, `start_url: ./today.html?source=pwa`), `sw.js` (precache app shell, network-first HTML, stale-while-revalidate assets, never caches auth/API), `offline.html`.
+- `assets/js/pwa.js` on every page: registers the SW, captures `beforeinstallprompt`, `[data-pwa-install]` buttons, iOS "Share → Add to Home Screen" sheet, offline pill, hides buttons when standalone.
+- Icons: `assets/img/pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, `apple-touch-icon.png`; head meta (manifest link, apple-touch-icon, iOS meta, theme-color) in both shells.
+- `download.html` rebuilt as the install page: **Install app** CTA, Android / iOS / desktop steps, offline note, app link + **Copy link**, PWA file self-check links. Top bar gets a **Download app** button (desktop).
+- Audit: 6 new PWA checks in `scripts/hardening-audit.mjs` → 22/22 (100/100). Full notes: `docs/PWA-INSTALL.md`.
+- **Not done:** native APK / Play Store listing (needs Bubblewrap/TWA + Play Console), push notifications.
 
 ---
 
