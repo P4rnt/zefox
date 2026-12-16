@@ -84,31 +84,49 @@ export function buildForgot() {
   });
 }
 
-/* ---------- PARENTAL CONSENT (under-18 guard) ---------- */
+/* ---------- PARENTAL CONSENT (child side — start guardian verification) ---------- */
+export const GUARDIAN_STATEMENT_VERSION = '1.0';
+export const GUARDIAN_STATEMENT_HASH = 'guardian-consent-v1-2026-12-16';
+
 export function buildParentalConsent() {
   const left = `
-    <span class="auth-demo-tag">Design preview · guardian verification coming soon</span>
     <span class="tag butter" style="margin-bottom:10px;align-self:flex-start">DPDP Act 2023 · Section 9 · Rule 10</span>
     <h1>Parent consent</h1>
-    <p class="auth2-sub">For users aged 13–17, signup asks for the <a href="minors.html" style="text-decoration:underline">Under-18 Declaration</a> right on the form. This page is the optional deeper step where a parent or guardian confirms by email / DigiLocker / virtual token when it’s needed.</p>
+    <p class="auth2-sub">If you are 13–17, your account stays on hold until a parent or guardian confirms by email. Enter their details and we’ll send them a secure link and a one-time code.</p>
     <div class="auth2-steps">
-      <div class="auth2-step"><span class="n">1</span><span class="tx"><b>Date of birth check</b>Used only to confirm age and apply child protections — never shown publicly, never used for profiling.</span></div>
-      <div class="auth2-step"><span class="n">2</span><span class="tx"><b>Guardian identity</b>Verified through a reliable route (DigiLocker or an authorised virtual token) — not a simple self-declaration.</span></div>
-      <div class="auth2-step"><span class="n">3</span><span class="tx"><b>Consent recorded</b>What was agreed, by whom and when. The guardian can withdraw or change it anytime.</span></div>
+      <div class="auth2-step"><span class="n">1</span><span class="tx"><b>You send the request</b>Your guardian gets a link valid for 7 days + a 6-digit code valid for 15 minutes.</span></div>
+      <div class="auth2-step"><span class="n">2</span><span class="tx"><b>Guardian confirms</b>They open the link, read what they are agreeing to, enter the code and confirm.</span></div>
+      <div class="auth2-step"><span class="n">3</span><span class="tx"><b>Consent recorded</b>We store who agreed, when, and the exact statement — your account opens right after.</span></div>
     </div>
     <div class="auth2-consent-note" style="margin-bottom:12px"><b>Never for child accounts:</b> behavioural tracking, targeted ads, or anything that could harm the child (Section 9(2)–(3)).</div>
-    <form class="auth2-form" data-auth-mock="Guardian verification (DigiLocker / virtual token) arrives in the next step — for now your child’s email is verified and the account stays held until consent is recorded." novalidate>
-      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-guardian" type="text" placeholder="Parent / guardian full name" autocomplete="name" aria-label="Parent or guardian full name"></div>
-      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-child" type="date" max="2026-12-16" aria-label="Child’s date of birth"></div>
-      <label class="auth2-checkrow"><input type="checkbox"> I am the parent or lawful guardian and I give verifiable consent for my child to use Personal Life OS under the <a href="children-privacy.html">Children’s Privacy Policy</a>.</label>
-      <button class="auth2-submit" type="submit">Continue to guardian verification</button>
-      <p class="auth2-note" data-auth-msg hidden></p>
+    <form class="auth2-form" id="pc-form" novalidate>
+      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-name" type="text" maxlength="80" placeholder="Parent / guardian full name" autocomplete="name" aria-label="Parent or guardian full name"></div>
+      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-email" type="email" maxlength="160" placeholder="Parent / guardian email" autocomplete="email" aria-label="Parent or guardian email"></div>
+      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-phone" type="tel" maxlength="24" placeholder="Parent / guardian phone (optional)" autocomplete="tel" aria-label="Parent or guardian phone"></div>
+      <div class="auth2-inputwrap"><input class="auth2-input" id="pc-rel" type="text" maxlength="40" placeholder="Relationship (e.g. Mother, Father)" aria-label="Relationship"></div>
+      <button class="auth2-submit" id="pc-send" type="submit">Send consent request to guardian</button>
+      <p class="auth2-note" id="pc-msg" role="status" aria-live="polite" hidden></p>
     </form>
-    <p class="auth2-fine"><a href="children-privacy.html">Children’s Privacy Policy</a> · <a href="grievance.html">Grievance Officer</a></p>`;
+    <div class="pc-pending" id="pc-pending" hidden>
+      <p class="auth2-sub" style="margin:0 0 8px"><b>Waiting for your guardian.</b> We sent the request to <b id="pc-pending-email">their email</b>. Ask them to open the link (valid 7 days) and enter the 6-digit code.</p>
+      <p class="auth2-fine" style="text-align:left">No email? Choose “I’ll share the link myself” below — the link and code are shown once.</p>
+      <div class="pc-share" id="pc-share" hidden>
+        <b>Share with your guardian (shown once):</b>
+        <div class="pc-share-row"><code id="pc-share-link"></code><button type="button" class="btn sm ghost" id="pc-copy-link">Copy link</button></div>
+        <div class="pc-share-row"><code id="pc-share-code" class="pc-share-code"></code><button type="button" class="btn sm ghost" id="pc-copy-code">Copy code</button></div>
+        <span class="pc-share-note">The link works for 7 days; the code for 15 minutes.</span>
+      </div>
+      <div class="pc-pending-acts">
+        <button class="btn sm ghost" type="button" id="pc-reshow">Send request again</button>
+        <a class="btn sm ghost" href="today.html">Check status</a>
+      </div>
+    </div>
+    <p class="auth2-fine"><a href="children-privacy.html">Children’s Privacy Policy</a> · <a href="minors.html">Under-18 Declaration</a> · <a href="grievance.html">Grievance Officer</a></p>`;
   return publicShell({
-    title: 'Parental consent',
-    description: 'Verifiable parental consent for under-18 users — DPDP Act 2023 / Rules 2025 design preview.',
+    title: 'Parent consent',
+    description: 'Verifiable parental consent for under-18 users — guardian email link + one-time code (DPDP Act 2023 §9).',
     page: 'parental-consent', bodyClass: 'auth-body',
+    scripts: ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'],
     main: authSplit({
       tone: 'blush',
       floats: `<span class="auth2-avatar a1">${artAvatar('a')}</span>`,
@@ -116,6 +134,61 @@ export function buildParentalConsent() {
       rightSlides: [
         { art: artShield(), text: 'Child accounts are <b>private and protected</b> — always' },
         { art: artStudy(), text: 'Learning tools <b>without the tracking</b>' },
+      ],
+    }),
+  });
+}
+
+/* ---------- GUARDIAN CONSENT (guardian-facing page, opened from the emailed link: ?t=<token>) ---------- */
+export function buildGuardianConsent() {
+  const left = `
+    <span class="tag butter" style="margin-bottom:10px;align-self:flex-start">Guardian step · DPDP Act 2023 §9</span>
+    <h1 id="gc-title">Confirm parental consent</h1>
+    <p class="auth2-sub" id="gc-intro">A student has asked you to confirm that you are their parent or guardian so their Personal Life OS account can open. This takes about a minute.</p>
+
+    <div class="gc-state" id="gc-loading"><p class="auth2-sub">Checking this link…</p></div>
+
+    <div class="gc-state" id="gc-bad" hidden>
+      <p class="auth2-sub" id="gc-bad-text">This link is not valid any more.</p>
+      <a class="btn primary sm" href="index.html">Go to Personal Life OS</a>
+    </div>
+
+    <div class="gc-state" id="gc-ok" hidden>
+      <div class="auth2-consent-note" style="margin-bottom:10px"><b>Request:</b> <span id="gc-who"></span></div>
+      <p class="auth2-fine" style="text-align:left;margin-bottom:10px" id="gc-exp"></p>
+    </div>
+
+    <form class="auth2-form" id="gc-form" novalidate hidden>
+      <label class="auth2-checkrow" for="gc-confirm"><input type="checkbox" id="gc-confirm"> <span id="gc-confirm-text">I am the parent or lawful guardian of this student, and I give verifiable consent for them to use Personal Life OS under the <a href="children-privacy.html">Children’s Privacy Policy</a>. I understand there is no behavioural tracking, no targeted ads, and I can withdraw this consent at any time.</span></label>
+      <div class="auth2-inputwrap"><input class="auth2-input gc-otp" id="gc-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit one-time code" autocomplete="one-time-code" aria-label="6-digit one-time code"></div>
+      <button class="auth2-submit" id="gc-submit" type="submit">Confirm consent</button>
+      <button class="auth2-forgot gc-resend" id="gc-resend" type="button">Didn’t get the code? Send a new one</button>
+      <button class="auth2-forgot gc-decline" id="gc-decline" type="button">I am not this student’s guardian — decline this request</button>
+      <p class="auth2-note" id="gc-msg" role="status" aria-live="polite" hidden></p>
+    </form>
+
+    <div class="gc-state" id="gc-done" hidden>
+      <div class="auth2-consent-note" style="margin-bottom:12px"><b>Consent recorded.</b> Thank you — the student’s account can open now. We saved what you agreed to, the date and time, and the method (email link + one-time code). You can withdraw consent at any time from the student’s Account page or by contacting us.</div>
+      <a class="btn primary sm" href="index.html">Done</a>
+    </div>
+
+    <div class="gc-state" id="gc-declined" hidden>
+      <div class="auth2-consent-note" style="margin-bottom:12px"><b>Request declined.</b> We did not record any consent and the student’s account stays on hold. Nothing else is shared.</div>
+      <a class="btn primary sm" href="index.html">Close</a>
+    </div>
+
+    <p class="auth2-fine"><a href="children-privacy.html">Children’s Privacy Policy</a> · <a href="grievance.html">Grievance Officer</a></p>`;
+  return publicShell({
+    title: 'Guardian consent',
+    description: 'Confirm parental consent for a Personal Life OS under-18 account (DPDP Act 2023 §9).',
+    page: 'guardian-consent', bodyClass: 'auth-body',
+    scripts: ['assets/js/site-config.js', 'assets/js/auth.js'],
+    main: authSplit({
+      tone: 'sage',
+      left,
+      rightSlides: [
+        { art: artShield(), text: 'Your consent is recorded with a <b>timestamp and the exact statement</b>' },
+        { art: artOffline(), text: 'No ads, no tracking, <b>no behavioural profiling</b> for child accounts' },
       ],
     }),
   });

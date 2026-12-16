@@ -64,13 +64,20 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - DB: `zefox_admins` (user_id = Firebase uid, label) + admin-only RLS on `zefox_feedback` (read all, update, delete for admins; everyone still reads only `approved = true`, inserts forced `approved = false`). Owner uid seeded.
 - Docs: `docs/firebase/setup.md` updated (add/remove admin SQL + how the UI works).
 
-### Step 11. Figma sync
-- Export the design tokens + key screens into the Figma file; keep names in sync with `tokens.css`.
+### Step 11. Figma sync — export + check done; Figma push blocked by token scope
+- `scripts/figma-sync.mjs` (also runs inside `npm run build`, and `npm run figma:sync` / `npm run figma:check`):
+  reads `tokens.css` → writes **`dist/design/figma-tokens.json`** (Tokens Studio / Figma Variables format, 55 tokens in 8 groups: color, font, font-size, radius, border, shadow, spacing, layout), **`dist/design/screens-manifest.json`** (152 frames, `NN. Module / Screen` names) and **`dist/design/naming-map.json`** (CSS custom property → Figma variable path, e.g. `--paper-deep → color/paper/deep`).
+- `figma:check` fails the build if a token in `tokens.css` is missing from the export or the export has a stale token (names stay in sync).
+- **Blocked**: the connected Figma credential is a read-only PAT (`figd_…`) — team/library endpoints return permission errors and no file key exists in the repo, so the plugin/MCP cannot write into a Figma file. To finish: in Figma (Starter plan) open the design file → **Variables → Import** `dist/design/figma-tokens.json` (or run the free Tokens Studio plugin → Import → same file), then name frames from `screens-manifest.json`.
+- Doc: `docs/FIGMA-SYNC.md`.
 
-### Step 12. Guardian verification (DPDP hard requirement)
-- Real verifiable parental consent for 13–17: guardian email confirmation + DigiLocker / virtual token.
-- Replaces the self-declaration as the primary route; declaration stays as a fallback record.
-- Legal review with an Indian lawyer (all legal pages are plain-language drafts).
+### Step 12. Guardian verification (DPDP hard requirement) — DONE (email link + one-time code)
+- Tables: `zefox_guardians` (token_hash, otp_hash, status pending/approved/declined/revoked/expired, expires 7d, code 15m, attempts), `zefox_guardian_events` (audit trail); `zefox_profiles.consent_status = 'guardian_verified'`; `zefox_consents` evidence row.
+- Edge Function `guardian-consent` (ACTIVE): `request` / `inspect` / `confirm` / `decline` / `issue_otp` / `revoke`; source mirrored in `supabase/functions/guardian-consent/index.ts`.
+- Pages: `parental-consent.html` (child sends/reshows the request) and `guardian-consent.html?t=<token>` (guardian reads, ticks the statement, enters the 6-digit code, confirms or declines; clear expired/used/declined states).
+- App hold: under-18 accounts with `consent_status != 'guardian_verified'` see a "consent on hold" card instead of the app on every signed-in page; login/verify and onboarding route them to `parental-consent.html`.
+- Email: uses `RESEND_API_KEY` when configured; without it the flow still works — the link + code are shown once for the child to share (no plaintext stored).
+- Doc: `docs/GUARDIAN-VERIFICATION.md`. **Still open:** lawyer review of legal text; DigiLocker/virtual-token is not integrated (needs DigiLocker requester onboarding) — email link + OTP is the verifiable route.
 
 ### Step 13. Hardening
 - Rate limits / abuse checks on signup + feedback endpoint.

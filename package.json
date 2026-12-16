@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Personal Life OS — 152-screen design system, template preview and page gallery (Canva-inspired editorial planner aesthetic).",
+  "description": "Personal Life OS \u2014 152-screen design system, template preview and page gallery (Canva-inspired editorial planner aesthetic).",
   "scripts": {
     "build": "node scripts/build.mjs",
     "gallery": "node scripts/gallery.mjs",
     "screens:render": "node scripts/render-screens.mjs",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "figma:sync": "node scripts/figma-sync.mjs",
+    "figma:check": "node scripts/figma-sync.mjs --check"
   },
   "devDependencies": {
     "@sparticuz/chromium": "^131.0.0",

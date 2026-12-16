@@ -189,7 +189,10 @@
     if (minor || (prof && prof.age_band === 'minor_self') || ((loadDraft(user.uid) || {}).age_band === 'minor_self')) {
       // under-18 users complete onboarding then land on their space
     }
-    if (prof && prof.onboarding_completed_at) { window.location.href = 'today.html'; return; }
+    if (prof && prof.onboarding_completed_at) {
+      if (prof.age_band === 'minor_self' && prof.consent_status !== 'guardian_verified') { window.location.href = 'parental-consent.html'; return; }
+      window.location.href = 'today.html'; return;
+    }
     if (!prof && (loadDraft(user.uid) || {}).onboarding_completed_at) { window.location.href = 'today.html'; return; }
     window.location.href = 'onboarding.html';
   }
@@ -357,6 +360,173 @@
         setBusy(btn, false); showMsg(form, friendly(err), 'err', 'signup-msg');
       }
     });
+  }
+
+
+  /* ---------- GUARDIAN VERIFICATION (DPDP §9): Edge Function guardian-consent ---------- */
+  async function callGuardian(payload, user) {
+    if (!(CFG.url && CFG.key)) throw new Error('offline');
+    const headers = { apikey: CFG.key, 'Content-Type': 'application/json' };
+    if (user) {
+      try { await ensureClaim(user); } catch (e) {}
+      try { headers.Authorization = 'Bearer ' + (await user.getIdToken()); } catch (e) {}
+    } else {
+      headers.Authorization = 'Bearer ' + CFG.key;
+    }
+    const res = await fetch(CFG.url + '/functions/v1/guardian-consent', {
+      method: 'POST', headers, body: JSON.stringify({ ...payload, origin: (CFG.siteUrl || '').replace(/\/$/, '') }),
+    });
+    let body = {}; try { body = await res.json(); } catch (e) {}
+    return { ok: res.ok && !body.error, status: res.status, body };
+  }
+
+  /* ---------- PARENTAL CONSENT (child side): send the guardian request ---------- */
+  function initParentalConsent() {
+    const form = $('#pc-form'); if (!form) return;
+    const btn = $('#pc-send');
+    const a = auth();
+    const showPending = (res, email, link) => {
+      const box = $('#pc-pending'); if (box) box.hidden = false;
+      const pe = $('#pc-pending-email'); if (pe) pe.textContent = res.masked_email || email || 'their email';
+      // no email provider configured → show the link + code once so the child can share them directly
+      if (link) {
+        const box = $('#pc-share'); const linkEl = $('#pc-share-link'); const codeEl = $('#pc-share-code');
+        if (box && linkEl && codeEl) {
+          box.hidden = false; linkEl.textContent = link; codeEl.textContent = res.otp || '—';
+          showMsg(form, 'Email is not set up yet — copy this link + code and send them to your guardian on WhatsApp/SMS.', 'ok', 'pc-msg');
+        } else {
+          showMsg(form, 'Share this link and code with your guardian yourself: ' + link + ' · Code: ' + res.otp, 'ok', 'pc-msg');
+        }
+      } else {
+        showMsg(form, 'Request sent to ' + (res.masked_email || email) + '. Your guardian needs to open the link and enter the code.', 'ok', 'pc-msg');
+      }
+    };
+    let lastUser = null;
+    if (a) a.onAuthStateChanged((u) => { lastUser = u; });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg(form, 'pc-msg');
+      const name = ($('#pc-name').value || '').trim();
+      const email = ($('#pc-email').value || '').trim().toLowerCase();
+      const phone = ($('#pc-phone').value || '').trim();
+      const rel = ($('#pc-rel').value || '').trim();
+      if (name.length < 2) { showMsg(form, 'Please enter your parent or guardian’s full name.', 'err', 'pc-msg'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { showMsg(form, 'Please enter a valid email for your guardian.', 'err', 'pc-msg'); return; }
+      const user = lastUser || (a && a.currentUser);
+      if (!user) { showMsg(form, 'You are not logged in — please log in again, then send the request.', 'err', 'pc-msg'); return; }
+      setBusy(btn, true, 'Sending');
+      try {
+        const out = await callGuardian({ action: 'request', guardian_name: name, guardian_email: email, guardian_phone: phone || null, relationship: rel || null, child_dob: (loadDraft(user.uid) || {}).dob || null }, user);
+        setBusy(btn, false);
+        if (!out.ok) {
+          const code = String(out.body.error || '');
+          const friendlyCode = code === 'guardian-email-is-child' ? 'That is your own email — use your parent or guardian’s email.' : (code === 'guardian-email' ? 'That email does not look right.' : code === 'guardian-name' ? 'Please enter your guardian’s name.' : 'Could not send the request (' + code.slice(0, 40) + '). Please try again.');
+          showMsg(form, friendlyCode, 'err', 'pc-msg'); return;
+        }
+        saveDraft(user.uid, { guardian_required: true, guardian_email: email, guardian_name: name });
+        showPending(out.body, email, out.body.link || '');
+      } catch (err) { setBusy(btn, false); showMsg(form, 'Could not send the request — check your internet and try again.', 'err', 'pc-msg'); }
+    });
+    const copyBtn = (btn, sel) => { if (!btn) return; btn.addEventListener('click', async () => { const t = ($(sel) || {}).textContent || ''; try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; } catch (e) { btn.textContent = 'Select & copy'; } setTimeout(() => { btn.textContent = btn.dataset.label || 'Copy'; }, 1800); }); };
+    const c1 = $('#pc-copy-link'); if (c1) c1.dataset.label = 'Copy link'; copyBtn(c1, '#pc-share-link');
+    const c2 = $('#pc-copy-code'); if (c2) c2.dataset.label = 'Copy code'; copyBtn(c2, '#pc-share-code');
+    const reshow = $('#pc-reshow');
+    if (reshow) reshow.addEventListener('click', () => { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); });
+  }
+
+  /* ---------- GUARDIAN CONSENT (guardian-facing page: ?t=<token>) ---------- */
+  function initGuardianConsent() {
+    const title = $('#gc-title'); if (!title) return;
+    const params = new URLSearchParams(location.search);
+    const token = params.get('t') || (location.hash || '').replace(/^#t=/, '');
+    const show = (id) => { ['gc-loading', 'gc-bad', 'gc-ok', 'gc-done', 'gc-declined'].forEach((x) => { const el = $('#' + x); if (el) el.hidden = x !== id; }); };
+    const form = $('#gc-form'); const msg = (text, tone) => { const el = $('#gc-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || ''); };
+
+    const check = async () => {
+      if (!token || token.length < 20) { title.textContent = 'Link missing'; $('#gc-bad-text').textContent = 'This page needs the link from the consent email (it ends in ?t=…). Ask the student to send the request again.'; show('gc-bad'); return; }
+      try {
+        const out = await callGuardian({ action: 'inspect', token }, null);
+        if (!out.ok) {
+          const c = String(out.body.error || '');
+          title.textContent = c === 'not-found' ? 'Link not recognised' : 'Link problem';
+          $('#gc-bad-text').textContent = c === 'not-found' ? 'This consent link is not valid. Ask the student to send a new request from their Parent consent page.' : 'Could not check this link (' + c.slice(0, 40) + '). Please try again in a moment.';
+          show('gc-bad'); return;
+        }
+        const b = out.body;
+        if (b.status === 'approved') { title.textContent = 'Already confirmed'; show('gc-done'); return; }
+        if (b.status === 'declined') { show('gc-declined'); return; }
+        if (b.status === 'revoked') { title.textContent = 'Consent withdrawn'; $('#gc-bad-text').textContent = 'Consent was withdrawn by the student. Nothing is active right now.'; show('gc-bad'); return; }
+        if (b.status === 'expired') { title.textContent = 'Link expired'; $('#gc-bad-text').textContent = 'This link has expired (it is valid for 7 days). Ask the student to send a new request.'; show('gc-bad'); return; }
+        // pending
+        $('#gc-who').textContent = 'You are confirming this request as ' + (b.guardian_name || 'guardian') + ' (' + (b.guardian_email || '') + ')' + (b.relationship ? ' · ' + b.relationship : '') + (b.child_dob ? ' · child DOB ' + b.child_dob : '');
+        try { $('#gc-exp').textContent = 'Link expires: ' + new Date(b.expires_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. The 6-digit code was sent to your email.'; } catch (e) {}
+        show('gc-ok'); if (form) form.hidden = false;
+      } catch (err) {
+        title.textContent = 'Could not check this link';
+        $('#gc-bad-text').textContent = 'Check your internet connection and open the link again.';
+        show('gc-bad');
+      }
+    };
+    check();
+
+    if (form) form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg('');
+      const confirmed = $('#gc-confirm') && $('#gc-confirm').checked;
+      const otp = ($('#gc-otp').value || '').replace(/\D/g, '');
+      if (!confirmed) { msg('Please tick the box to confirm you are the parent or guardian.', 'err'); return; }
+      if (!/^\d{6}$/.test(otp)) { msg('Enter the 6-digit code from the email.', 'err'); return; }
+      const btn = $('#gc-submit'); setBusy(btn, true, 'Confirming');
+      try {
+        const out = await callGuardian({ action: 'confirm', token, otp, name_confirmed: true, statement_version: '1.0', statement_hash: 'guardian-consent-v1-2026-12-16', user_agent: (navigator.userAgent || '').slice(0, 250) }, null);
+        setBusy(btn, false);
+        if (!out.ok) {
+          const c = String(out.body.error || '');
+          const map = { 'otp-wrong': 'That code is not right — check the latest email and try again.', 'otp-expired': 'That code has expired. Tap “Send a new one” below.', 'too-many-attempts': 'Too many wrong tries. Ask the student to send a fresh request.', expired: 'This link has expired. Ask the student to send a new request.', 'not-confirmed': 'Please tick the confirmation box.' };
+          msg(map[c] || 'Could not confirm (' + c.slice(0, 40) + '). Please try again.', 'err'); return;
+        }
+        form.hidden = true; title.textContent = 'Consent confirmed'; show('gc-done');
+      } catch (err) { setBusy(btn, false); msg('Could not confirm — check your internet and try again.', 'err'); }
+    });
+
+    const resend = $('#gc-resend');
+    if (resend) resend.addEventListener('click', async () => {
+      resend.disabled = true; msg('Sending a new code…', '');
+      try {
+        const out = await callGuardian({ action: 'issue_otp', token }, null);
+        if (!out.ok) { msg('Could not send a new code (' + String(out.body.error || '').slice(0, 30) + ').', 'err'); }
+        else if (out.body.email_sent) msg('New code sent — check your email (valid 15 minutes).', 'ok');
+        else msg('New code: ' + (out.body.otp || '—') + ' (valid 15 minutes).', 'ok');
+      } catch (e) { msg('Could not send a new code — try again.', 'err'); }
+      resend.disabled = false;
+    });
+
+    const decline = $('#gc-decline');
+    if (decline) decline.addEventListener('click', async () => {
+      if (!window.confirm('Decline this consent request? The student’s account stays on hold.')) return;
+      decline.disabled = true;
+      try {
+        const out = await callGuardian({ action: 'decline', token }, null);
+        if (out.ok) { if (form) form.hidden = true; show('gc-declined'); }
+        else msg('Could not decline (' + String(out.body.error || '').slice(0, 30) + ').', 'err');
+      } catch (e) { msg('Could not decline — try again.', 'err'); }
+      decline.disabled = false;
+    });
+  }
+
+  /* ---------- under-18 hold gate for the app pages ---------- */
+  function guardianHoldHtmlUNUSED(profile) {
+    const email = (profile && profile.guardian_email) || 'your guardian';
+    return `<div style="max-width:560px;margin:24px auto;padding:22px 22px 20px;border:1.5px solid var(--ink,#141414);border-radius:18px;background:#fff;box-shadow:5px 5px 0 var(--line,#e3dcca)">
+      <span class="tag butter" style="margin-bottom:8px;display:inline-block">Under 18 · consent on hold</span>
+      <h2 style="margin:0 0 8px;font-family:var(--font-display,sans-serif)">One last step — a parent or guardian needs to confirm</h2>
+      <p style="margin:0 0 10px;font-weight:600;line-height:1.5">Your account is saved, and your pages will open as soon as your guardian confirms the consent request sent to <b>${esc(email)}</b>.</p>
+      <p style="margin:0 0 14px;font-size:.86rem;color:var(--ink-soft,#5b5b5b)">DPDP Act 2023 §9 — children (13–17) need verifiable parental consent before the app opens. Nothing is shared with anyone else.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn primary sm" href="parental-consent.html">Send / resend request</a>
+        <a class="btn sm ghost" href="account.html">Account &amp; data</a>
+      </div>
+    </div>`;
   }
 
   /* ---------- VERIFY (email link; applied on this page via ?mode=verifyEmail&oobCode=…) ---------- */
@@ -558,6 +728,46 @@
     });
   }
 
+
+  /* ---------- app-page gate: under-18 accounts stay on hold until guardian consent is verified ---------- */
+  function initMinorGate() {
+    if (!document.querySelector('.app-wrap')) return; // only signed-in app pages
+    const a = auth(); if (!a) return;
+    const escHtml = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const hold = (email) => {
+      const main = document.querySelector('.app-main') || document.body;
+      if (document.getElementById('minor-hold')) return;
+      const box = document.createElement('div');
+      box.id = 'minor-hold';
+      box.innerHTML = `<div style="max-width:560px;margin:24px auto;padding:22px 22px 20px;border:1.5px solid var(--ink,#141414);border-radius:18px;background:#fff;box-shadow:5px 5px 0 var(--line,#e3dcca)">
+        <span class="tag butter" style="margin-bottom:8px;display:inline-block">Under 18 · consent on hold</span>
+        <h2 style="margin:0 0 8px;font-family:var(--font-display,sans-serif)">One last step — a parent or guardian needs to confirm</h2>
+        <p style="margin:0 0 10px;font-weight:600;line-height:1.5">Your account is saved, and your pages will open as soon as your guardian confirms the consent request sent to <b>${escHtml(email || 'your guardian')}</b>.</p>
+        <p style="margin:0 0 14px;font-size:.86rem;color:var(--ink-soft,#5b5b5b)">DPDP Act 2023 §9 — children (13–17) need verifiable parental consent before the app opens. Nothing is shared with anyone else.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn primary sm" href="parental-consent.html">Send / resend request</a>
+          <a class="btn sm ghost" href="account.html">Account &amp; data</a>
+        </div>
+      </div>`;
+      const kids = Array.from(main.children).filter((el) => el.id !== 'minor-hold' && !el.classList.contains('app-head') && !el.classList.contains('app-lite-note'));
+      kids.forEach((el) => { el.dataset.holdHidden = el.hidden ? '1' : '0'; el.hidden = true; });
+      const head = main.querySelector('.app-head');
+      if (head) head.insertAdjacentElement('afterend', box); else main.prepend(box);
+    };
+    a.onAuthStateChanged(async (user) => {
+      if (!user) return;
+      try {
+        const draft = loadDraft(user.uid) || {};
+        const token = await user.getIdToken?.();
+        const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(user.uid) + '&select=age_band,consent_status,guardian_email&limit=1', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + token } });
+        const row = res.ok ? (await res.json())[0] : null;
+        const ageBand = (row && row.age_band) || draft.age_band;
+        const consent = (row && row.consent_status) || draft.consent_status;
+        if (ageBand === 'minor_self' && consent !== 'guardian_verified') hold((row && row.guardian_email) || draft.guardian_email);
+      } catch (e) { /* offline — do not block */ }
+    });
+  }
+
   /* ---------- AUTH DONE: signed-in state ---------- */
   function initDone() {
     const nameEl = $('#done-name'); if (!nameEl) return;
@@ -594,6 +804,17 @@
       else if (draft.age_band === 'minor_self') {
         const note = $('#done-minor-note'); if (note) note.hidden = false;
         const t = $('#done-tag'); if (t) t.textContent = 'Signed in · under 18';
+        // under-18: nudge to the guardian step until consent is verified
+        (async () => {
+          try {
+            if (draft.consent_status === 'guardian_verified') return;
+            const tok = await user.getIdToken();
+            const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(user.uid) + '&select=consent_status&limit=1', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + tok } });
+            const row = res.ok ? (await res.json())[0] : null;
+            if (row && row.consent_status === 'guardian_verified') return;
+            const td = $('#done-today'); if (td) { td.textContent = 'Send guardian request'; td.setAttribute('href', 'parental-consent.html'); }
+          } catch (e) {}
+        })();
       }
     });
     if (outBtn) outBtn.addEventListener('click', async () => {
@@ -742,7 +963,7 @@
         } catch (e3) { saved = false; }
         setBusy(nextBtn, false);
         clearOnb();
-        if (saved) { showMsg(form, 'Saved — opening your Today page…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = 'today.html'; }, 500); }
+        if (saved) { showMsg(form, age < 18 ? 'Saved — next: a parent or guardian confirms by email.' : 'Saved — opening your Today page…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = age < 18 ? 'parental-consent.html' : 'today.html'; }, 500); }
         else { showMsg(form, 'Saved on this device, but the cloud save did not go through. Opening your Today page anyway…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = 'today.html'; }, 900); }
       } catch (err) { setBusy(nextBtn, false); showMsg(form, friendly(err), 'err', 'onb-msg'); }
     });
@@ -777,6 +998,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initForgot(); initReset(); initDone(); initOnboarding(); initToday(); initNavAuth();
+    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initForgot(); initReset(); initDone(); initOnboarding(); initParentalConsent(); initGuardianConsent(); initToday(); initNavAuth(); initMinorGate();
   });
 })();
