@@ -846,6 +846,161 @@
       return load;
     }
 
+
+    /* ---------- INSIGHTS / DASHBOARD (Step 7) ---------- */
+    function initInsights() {
+      if (!$('#in-sums')) return;
+      let weekStart = 1; // 1 = Monday, 0 = Sunday (from zefox_settings)
+      let cache = null;
+      const toastI = (text, tone) => { const el = $('#in-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || ''); clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 3800); };
+      const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const startOfDay = (dstr) => new Date(dstr + 'T00:00:00');
+      const rup = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+
+      const weekRange = () => {
+        const now = new Date();
+        const dow = now.getDay(); // 0=Sun..6=Sat
+        const back = weekStart === 1 ? ((dow + 6) % 7) : dow; // days since week start
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+        return { start, end };
+      };
+      const lastNDays = (n) => { const out = []; const now = new Date(); for (let i = n - 1; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); out.push(ymd(d)); } return out; };
+
+      const barChart = (el, days, values, opts) => {
+        if (!el) return;
+        const max = Math.max(1, ...values);
+        const maxIdx = values.indexOf(Math.max(...values));
+        el.innerHTML = days.map((d, i) => {
+          const v = values[i] || 0;
+          const h = Math.round((v / max) * 100);
+          const dt = startOfDay(d);
+          const lab = opts && opts.short ? dt.toLocaleDateString('en-IN', { weekday: 'narrow' }) : dt.toLocaleDateString('en-IN', { day: 'numeric' });
+          return `<div class="in-bar-col" title="${esc(d)} — ${v}${(opts && opts.unit) || ''}">
+            <span class="in-bar-val">${v ? v : ''}</span>
+            <span class="in-bar-track"><i class="${v ? '' : 'zero'} ${i === maxIdx && v ? 'peak' : ''}" style="height:${v ? Math.max(6, h) : 2}%"></i></span>
+            <span class="in-bar-lab">${esc(lab)}</span>
+          </div>`;
+        }).join('');
+      };
+
+      const render = () => {
+        const d = cache; if (!d) return;
+        const { start, end } = weekRange();
+        const iso = (x) => x.toISOString();
+        const inWeek = (ts) => { if (!ts) return false; const t = new Date(ts); return t >= start && t < end; };
+
+        // --- tasks
+        const doneWeek = d.tasks.filter((t) => t.done && inWeek(t.completed_at));
+        const pending = d.tasks.filter((t) => !t.done);
+        $('#in-sum-tasks') && ($('#in-sum-tasks').textContent = String(doneWeek.length));
+        $('#in-sum-tasks-sub') && ($('#in-sum-tasks-sub').textContent = 'pending: ' + pending.length);
+        const tdays = lastNDays(7);
+        const tvals = tdays.map((k) => d.tasks.filter((t) => t.done && t.completed_at && ymd(new Date(t.completed_at)) === k).length);
+        barChart($('#in-task-chart'), tdays, tvals, { unit: ' tasks' });
+        $('#in-task-total') && ($('#in-task-total').textContent = tvals.reduce((a, b) => a + b, 0) ? tvals.reduce((a, b) => a + b, 0) + ' done' : '');
+        $('#in-task-empty') && ($('#in-task-empty').hidden = tvals.some((v) => v > 0));
+
+        // --- study (completed + incomplete both count as minus? count all minutes spent, completed sessions get full credit)
+        const minsOf = (s) => Number(s.minutes || 0);
+        const studyWeek = d.sessions.filter((s) => inWeek(s.started_at)).reduce((a, s) => a + minsOf(s), 0);
+        const todayKey = ymd(new Date());
+        const studyToday = d.sessions.filter((s) => ymd(new Date(s.started_at)) === todayKey).reduce((a, s) => a + minsOf(s), 0);
+        $('#in-sum-study') && ($('#in-sum-study').textContent = studyWeek + ' min');
+        $('#in-sum-study-sub') && ($('#in-sum-study-sub').textContent = 'today: ' + studyToday + ' min');
+        const sdays = lastNDays(14);
+        const svals = sdays.map((k) => d.sessions.filter((s) => ymd(new Date(s.started_at)) === k).reduce((a, s) => a + minsOf(s), 0));
+        barChart($('#in-study-chart'), sdays, svals, { unit: ' min' });
+        $('#in-study-total') && ($('#in-study-total').textContent = svals.reduce((a, b) => a + b, 0) ? svals.reduce((a, b) => a + b, 0) + ' min in 14 days' : '');
+        $('#in-study-empty') && ($('#in-study-empty').hidden = svals.some((v) => v > 0));
+
+        // --- habits
+        const logSet = new Set(d.habitLogs.map((l) => l.habit_id + '|' + l.log_date));
+        const dayKey = (offset) => ymd(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + offset));
+        const streakOf = (hid) => { let n = 0; let off = 0; if (!logSet.has(hid + '|' + dayKey(0))) off = -1; while (logSet.has(hid + '|' + dayKey(off))) { n++; off--; } return n; };
+        const doneWeekH = d.habits.reduce((a, h) => a + lastNDays(7).filter((k) => logSet.has(h.id + '|' + k)).length, 0);
+        const best = d.habits.reduce((m, h) => Math.max(m, streakOf(h.id)), 0);
+        $('#in-sum-habits') && ($('#in-sum-habits').textContent = doneWeekH + ' ticks');
+        $('#in-sum-habits-sub') && ($('#in-sum-habits-sub').textContent = 'best streak: ' + best + ' day' + (best === 1 ? '' : 's'));
+        const hl = $('#in-habit-list');
+        $('#in-habit-empty') && ($('#in-habit-empty').hidden = d.habits.length > 0);
+        $('#in-habit-count') && ($('#in-habit-count').textContent = d.habits.length ? d.habits.length + ' habit' + (d.habits.length > 1 ? 's' : '') : '');
+        if (hl) hl.innerHTML = d.habits.map((h) => {
+          const st = streakOf(h.id);
+          const dots = lastNDays(7).map((k) => `<i class="in-hdot tint-${esc(h.tint || 'butter')} ${logSet.has(h.id + '|' + k) ? 'on' : ''}" title="${esc(k)}"></i>`).join('');
+          return `<li class="in-habit"><span class="dot tint-${esc(h.tint || 'butter')}"></span><span class="in-habit-nm">${esc(h.name)}</span><span class="in-habit-dots">${dots}</span><b class="in-habit-st">${st}d</b></li>`;
+        }).join('');
+
+        // --- attendance (last 30 days)
+        const cutoff = lastNDays(30)[0];
+        const recentA = d.attendance.filter((r) => r.attend_date >= cutoff && r.status !== 'cancelled');
+        const al = $('#in-att-list');
+        $('#in-att-empty') && ($('#in-att-empty').hidden = recentA.length > 0);
+        $('#in-att-count') && ($('#in-att-count').textContent = recentA.length ? recentA.length + ' classes' : '');
+        if (al) al.innerHTML = (d.subjects || []).map((sub) => {
+          const rows = recentA.filter((r) => r.subject === sub.name);
+          const pres = rows.filter((r) => r.status === 'present').length;
+          const tot = rows.length;
+          const pct = tot ? Math.round((pres * 100) / tot) : null;
+          const tgt = 75;
+          const warn = pct !== null && pct < tgt;
+          const canMiss = tot ? Math.max(0, Math.floor((pres * 100) / tgt) - tot) : null;
+          return `<li class="in-att-row"><span class="in-att-nm">${esc(sub.name)}</span>
+            <span class="at-bar"><i class="${warn ? 'warn' : ''}" style="width:${pct === null ? 0 : Math.min(100, pct)}%"></i></span>
+            <b>${pct === null ? '—' : pct + '%'}</b>
+            <em>${tot ? pres + '/' + tot + (canMiss !== null ? ' · miss ' + canMiss : '') : 'no classes'}</em></li>`;
+        }).join('');
+        const allPres = recentA.filter((r) => r.status === 'present').length;
+        const allPct = recentA.length ? Math.round((allPres * 100) / recentA.length) : null;
+        $('#in-sum-att') && ($('#in-sum-att').textContent = allPct === null ? '—' : allPct + '%');
+        $('#in-sum-att-sub') && ($('#in-sum-att-sub').textContent = recentA.length ? allPres + '/' + recentA.length + ' classes (30 days)' : 'no classes marked yet');
+
+        // --- budget
+        const mk = ymd(new Date()).slice(0, 7);
+        const monthSpend = d.expenses.filter((e) => (e.spend_date || '').slice(0, 7) === mk).reduce((a, e) => a + Number(e.amount || 0), 0);
+        let budget = 0;
+        try { budget = Number((JSON.parse(localStorage.getItem('zefox_budget_v1') || '{}')[mk]) || 0); } catch (e) {}
+        $('#in-sum-spend') && ($('#in-sum-spend').textContent = rup(monthSpend));
+        $('#in-sum-spend-sub') && ($('#in-sum-spend-sub').textContent = budget ? (monthSpend > budget ? 'over budget by ' + rup(monthSpend - budget) : 'left: ' + rup(budget - monthSpend) + ' of ' + rup(budget)) : 'no monthly budget set');
+      };
+
+      async function load(user) {
+        try {
+          const h = await headers(user);
+          const j = (path, fallback) => fetch(CFG.url + path, { headers: h }).then((r) => r.ok ? r.json() : fallback).catch(() => fallback);
+          const [settings, tasks, sessions, habits, habitLogs, subjects, attendance, expenses] = await Promise.all([
+            j('/rest/v1/zefox_settings?select=week_start&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', []),
+            j('/rest/v1/zefox_tasks?select=id,title,done,completed_at,due_date&limit=500', []),
+            j('/rest/v1/zefox_study_sessions?select=minutes,started_at,completed&order=started_at.desc&limit=2000', []),
+            j('/rest/v1/zefox_habits?select=id,name,tint&archived=eq.false&order=created_at.asc&limit=60', []),
+            j('/rest/v1/zefox_habit_logs?select=habit_id,log_date&order=log_date.desc&limit=3000', []),
+            j('/rest/v1/zefox_subjects?select=id,name&archived=eq.false&limit=80', []),
+            j('/rest/v1/zefox_attendance?select=subject,attend_date,status&order=attend_date.desc&limit=3000', []),
+            j('/rest/v1/zefox_expenses?select=amount,category,spend_date&order=spend_date.desc&limit=1000', []),
+          ]);
+          weekStart = Number((settings[0] && settings[0].week_start) || 1);
+          const ws = $('#in-weekstart'); if (ws) ws.value = String(weekStart);
+          cache = { tasks: tasks || [], sessions: sessions || [], habits: habits || [], habitLogs: habitLogs || [], subjects: subjects || [], attendance: attendance || [], expenses: expenses || [] };
+          render();
+        } catch (e) { /* offline */ }
+      }
+
+      const form = $('#in-settings');
+      if (form) form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+        const ws = Number($('#in-weekstart').value === '1' ? 1 : 0);
+        const mods = $$('#in-mods input[type=checkbox]').filter((x) => x.checked).map((x) => x.value);
+        try {
+          const h = await headers(currentUser, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+          await rest('zefox_settings?on_conflict=user_id', { method: 'POST', headers: h, body: JSON.stringify({ user_id: currentUser.uid, week_start: ws, enabled_modules: mods, updated_at: new Date().toISOString() }) });
+          weekStart = ws; render(); toastI('Settings saved.', 'ok');
+        } catch (err) { toastI('Could not save settings — try again.', 'err'); }
+      });
+
+      return load;
+    }
+
     /* ---------- shared sidebar + header, then per-page loads ---------- */
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
@@ -892,6 +1047,7 @@
       if ($('#hb-cal')) { const loadH = initHabits(); if (loadH) await loadH(user); }
       if ($('#at-list')) { const loadA = initAttendance(); if (loadA) await loadA(user); }
       if ($('#bg-form')) { const loadB = initBudget(); if (loadB) await loadB(user); }
+      if ($('#in-sums')) { const loadI = initInsights(); if (loadI) await loadI(user); }
     });
 
     $$('.app-nav a[data-soon]').forEach((lnk) => lnk.addEventListener('click', (e) => {

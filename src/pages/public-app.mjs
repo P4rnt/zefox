@@ -109,6 +109,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <a href="habits.html" data-nav="habits" class="${active === 'habits' ? 'on' : ''}">Habits</a>
         <a href="attendance.html" data-nav="attendance" class="${active === 'attendance' ? 'on' : ''}">Attendance</a>
         <a href="budget.html" data-nav="budget" class="${active === 'budget' ? 'on' : ''}">Budget</a>
+        <a href="insights.html" data-nav="insights" class="${active === 'insights' ? 'on' : ''}">Insights</a>
       </div>
       <div class="app-side-foot">
         <a href="onboarding.html?edit=1">Edit setup</a>
@@ -484,5 +485,71 @@ export function buildBudget() {
       </div>`;
   return appShell({
     title: 'Budget', page: 'budget', heading: 'Budget', sub: 'Monthly kharcha, simple — where the money went, and what is left.', body, active: 'budget',
+  });
+}
+
+
+/* ---------- INSIGHTS / DASHBOARD (Step 7) ---------- */
+export function buildInsights() {
+  const mods = [
+    ['timetable', 'Timetable'], ['tasks', 'Tasks'], ['study', 'Study timer'],
+    ['habits', 'Habits'], ['attendance', 'Attendance'], ['budget', 'Budget'],
+  ];
+  const body = `
+      <div class="in-sums" id="in-sums">
+        <a class="in-sum lite-card" href="tasks.html"><span class="in-sum-lab">Tasks done this week</span><b id="in-sum-tasks">—</b><em id="in-sum-tasks-sub">pending: —</em></a>
+        <a class="in-sum lite-card" href="study.html"><span class="in-sum-lab">Study this week</span><b id="in-sum-study">—</b><em id="in-sum-study-sub">today: —</em></a>
+        <a class="in-sum lite-card" href="habits.html"><span class="in-sum-lab">Habits this week</span><b id="in-sum-habits">—</b><em id="in-sum-habits-sub">best streak: —</em></a>
+        <a class="in-sum lite-card" href="attendance.html"><span class="in-sum-lab">Attendance</span><b id="in-sum-att">—</b><em id="in-sum-att-sub">—</em></a>
+        <a class="in-sum lite-card" href="budget.html"><span class="in-sum-lab">Spent this month</span><b id="in-sum-spend">—</b><em id="in-sum-spend-sub">—</em></a>
+      </div>
+
+      <div class="in-grid">
+        <section class="lite-card in-card in-wide">
+          <div class="hb-cal-head">
+            <h3>Study minutes — last 14 days</h3>
+            <span class="app-count" id="in-study-total"></span>
+          </div>
+          <div class="in-chart" id="in-study-chart" aria-label="Study minutes per day chart"></div>
+          <p class="app-empty" id="in-study-empty">No study sessions yet. Run the timer once and this chart fills up.</p>
+        </section>
+
+        <section class="lite-card in-card">
+          <div class="app-card-head"><h3>Habit streaks</h3><span class="app-count" id="in-habit-count"></span></div>
+          <ul class="in-habits" id="in-habit-list"></ul>
+          <p class="app-empty" id="in-habit-empty">No habits yet. Add one on the Habits page.</p>
+        </section>
+
+        <section class="lite-card in-card">
+          <div class="app-card-head"><h3>Attendance — last 30 days</h3><span class="app-count" id="in-att-count"></span></div>
+          <ul class="in-att" id="in-att-list"></ul>
+          <p class="app-empty" id="in-att-empty">No attendance marked yet. Mark a class on the Attendance page.</p>
+        </section>
+
+        <section class="lite-card in-card">
+          <div class="app-card-head"><h3>Tasks — last 7 days</h3><span class="app-count" id="in-task-total"></span></div>
+          <div class="in-chart in-chart-sm" id="in-task-chart"></div>
+          <p class="app-empty" id="in-task-empty">No tasks completed in the last 7 days.</p>
+        </section>
+
+        <section class="lite-card in-card">
+          <div class="app-card-head"><h3>Settings</h3></div>
+          <form id="in-settings" novalidate>
+            <label class="in-lab" for="in-weekstart">Week starts on</label>
+            <select class="auth2-input" id="in-weekstart">
+              <option value="1">Monday</option>
+              <option value="0">Sunday</option>
+            </select>
+            <span class="in-lab">Modules I use</span>
+            <div class="in-mods" id="in-mods">
+              ${mods.map(([id, label]) => `<label class="in-mod"><input type="checkbox" value="${id}" checked><span>${label}</span></label>`).join('')}
+            </div>
+            <button class="auth2-submit" type="submit">Save settings</button>
+          </form>
+          <p class="auth2-note" id="in-msg" role="status" aria-live="polite" hidden></p>
+        </section>
+      </div>`;
+  return appShell({
+    title: 'Insights', page: 'insights', heading: 'Insights', sub: 'Your week at a glance — study, habits, attendance, tasks and kharcha.', body, active: 'insights',
   });
 }
