@@ -669,3 +669,37 @@ html.js .reveal-scale.in { opacity: 1; transform: none; }
 .auth2-submit.is-busy { opacity: 0.85; cursor: progress; }
 .auth2-submit[disabled] { opacity: 0.75; }
 .auth2-eye[disabled] { opacity: 0.5; }
+
+/* ---------- Step 1: onboarding + Today app entry ---------- */
+.onb-card { max-width: 1000px; }
+.onb-left { min-height: 0; }
+.onb-progress { display: flex; gap: 8px; margin-bottom: 12px; }
+.onb-progress span { width: 26px; height: 6px; border-radius: 999px; background: var(--line, #e3dcca); transition: background .25s; }
+.onb-progress span.on { background: var(--ink, #141414); }
+.onb-step { display: none; flex-direction: column; gap: 10px; }
+.onb-step.on { display: flex; }
+.onb-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+.onb-actions .btn { flex: 0 0 auto; }
+.onb-card .chip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.onb-card .chip-check { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line, #e3dcca); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-weight: 600; font-size: .92rem; }
+.onb-card .chip-check input { accent-color: var(--ink, #141414); }
+.onb-card .chip-check:has(input:checked) { background: var(--butter, #fbe9a6); border-color: var(--ink, #141414); }
+.onb-card .chip-check.on { background: var(--sage, #d7ecdc); border-color: var(--ink, #141414); }
+.onb-art { width: 100%; max-width: 280px; background: var(--paper, #fdf9f0); border: 2px solid var(--ink, #141414); border-radius: 16px; padding: 14px 16px; box-shadow: 5px 5px 0 var(--line, #e3dcca); }
+.onb-row { display: flex; justify-content: space-between; align-items: baseline; }
+.onb-row .k { font-weight: 800; font-size: .95rem; }
+.onb-row .v { font-size: .8rem; font-weight: 700; color: var(--ink-soft, #5b5b5b); }
+.onb-line { height: 8px; background: var(--sage, #d7ecdc); border-radius: 999px; margin-top: 7px; }
+.onb-line.w70 { width: 70%; } .onb-line.w50 { width: 50%; }
+
+.app-lite { max-width: 1080px; margin: 0 auto; padding: 34px 20px 60px; }
+.app-lite-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 22px; }
+.app-lite-head h1 { font-family: 'Archivo Black', system-ui, sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 8px 0 6px; }
+.app-lite-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.lite-card { background: var(--paper, #fdf9f0); border: 2px solid var(--ink, #141414); border-radius: 18px; padding: 18px; box-shadow: 5px 5px 0 var(--line, #e3dcca); }
+.lite-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.lite-card .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.lite-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: .92rem; }
+.lite-dl dt { color: var(--ink-soft, #5b5b5b); }
+.lite-dl dd { margin: 0; font-weight: 600; word-break: break-word; }
+.app-lite-note { margin-top: 24px; }
