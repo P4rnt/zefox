@@ -351,6 +351,17 @@
         try {
           await user.sendEmailVerification({ url: ABS('verify.html'), handleCodeInApp: false });
         } catch (e3) { /* account exists; user can resend from verify page */ }
+        // anonymous funnel: signup created (no PII, just an event name)
+        try {
+          if (CFG.url && CFG.key) fetch(CFG.url + '/rest/v1/zefox_funnel', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ event: 'signup_created', page: 'signup.html' }), keepalive: true }).catch(() => {});
+        } catch (e4) {}
+        // Plus waitlist intent (?plus=1 from the pricing page) → zefox_beta_feedback kind=waitlist
+        try {
+          const q = new URLSearchParams(location.search);
+          if (q.get('plus') === '1' && CFG.url && CFG.key) {
+            fetch(CFG.url + '/rest/v1/zefox_beta_feedback', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ kind: 'waitlist', message: 'Plus waitlist (signup)', email: email || null, page: 'signup.html?plus=1' }), keepalive: true }).catch(() => {});
+          }
+        } catch (e5) {}
         setBusy(btn, false);
         showMsg(form, minor
           ? 'Account created — we emailed a verification link. After verifying, a parent or guardian completes consent (DPDP §9) before the account opens.'

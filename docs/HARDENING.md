@@ -27,7 +27,7 @@ Known limits (accepted for a free beta):
 
 ## 2. Client error monitoring
 
-`public/assets/js/monitor.js` is loaded on **every generated page** (all 63 pages, now incl. offline.html) and does three things:
+`public/assets/js/monitor.js` is loaded on **every generated page** (all 65 pages, now incl. offline.html, demo.html and onboarding-classic.html) and does three things:
 
 1. `window.onerror` / script errors → one row per unique message per page load (max 8 per load).
 2. `unhandledrejection` → reported with the rejection message.
@@ -75,7 +75,7 @@ Repo-side measurements (no network access to PageSpeed here):
 - First-party JS bundles: largest is `app-lite.js` ≈ 77 KB raw (`auth.js` ≈ 56 KB, `public.js` ≈ 30 KB) — all plain scripts, no bundler, no framework runtime.
 - CSS: `public.css` is the largest at ≈ 97 KB raw (all modules' step blocks); `tokens.css` ≈ 6 KB. No CSS framework.
 - Third-party scripts: **none** on generated pages (Firebase compat SDKs are self-hosted under `assets/vendor/`, ≈ 137 KB, loaded only on auth/app pages).
-- 63 HTML pages, ~260 files total in `dist/` (~11 MB, mostly the 152 screen previews).
+- 65 HTML pages, ~260 files total in `dist/` (~11 MB, mostly the 152 screen previews).
 - Step 13 fixes found by the mobile audit: `template.html` had ~82px horizontal overflow (two-column inline grid + 3-col spec table); `app.html` hero was 119px too wide (a `nowrap` tag row). Both are fixed; re-checked at 390×844 → 0 overflow on both.
 - Quick wins taken: `touch-action: manipulation` on buttons/nav (removes the 300ms tap delay), `keepalive` on error reports.
 

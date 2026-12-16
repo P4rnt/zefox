@@ -21,23 +21,23 @@ export function buildFeatures(modules) {
     <section class="pinfo-hero">
       <div class="kicker reveal">Features</div>
       <h1 class="reveal" style="--d:60ms">Everything a student needs, <em>in one calm place</em>.</h1>
-      <p class="reveal" style="--d:120ms">Personal Life OS brings your academics, habits, study, health, travel, goals and money into one place — offline-first, private by design and DPDP-ready.</p>
+      <p class="reveal" style="--d:120ms">Personal Life OS brings your timetable, attendance, study time, tasks, habits and budget into one calm place — installable as a phone app, private by design, DPDP-ready. Baaki areas (travel, wellness, notes, goals) design me ready hain aur phases me ship honge.</p>
       <div class="row reveal" style="--d:180ms">
-        <a class="btn primary pill-lg" href="signup.html">Create free account ${arrow}</a>
-        <a class="btn pill-lg" href="gallery.html">See all 152 screens</a>
+        <a class="btn primary pill-lg" href="demo.html">Try demo — no account ${arrow}</a>
+        <a class="btn butter pill-lg" href="signup.html">Create free account</a>
       </div>
     </section>
     <section class="pinfo-body">
       <div class="pfeat-grid">
         <div class="pfeat-card reveal" style="background:var(--paper-deep)">
           <div class="pfeat-ico" style="background:var(--butter)">${ico('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>')}</div>
-          <h3>Offline-first by default</h3>
-          <p>Every write saves to your device first, then syncs. Study in a hostel with no signal — your data is still there.</p>
+          <h3>Installable, works offline</h3>
+          <p>Install it on your phone (PWA). The app pages are cached and open without internet; your records sync when you are online.</p>
         </div>
         <div class="pfeat-card reveal" style="--d:60ms;background:var(--paper-deep)">
           <div class="pfeat-ico" style="background:var(--blush)">${ico('<path d="M20 11a8 8 0 00-14.9-3M4 4v4h4M4 13a8 8 0 0014.9 3M20 20v-4h-4"/>')}</div>
-          <h3>Safe sync across devices</h3>
-          <p>Log into your phone and laptop with one account. A durable outbox syncs changes and shows conflicts instead of losing them.</p>
+          <h3>One account, phone + laptop</h3>
+          <p>Log in on both with the same account. Your timetable, tasks, habits and sessions load from your account everywhere.</p>
         </div>
         <div class="pfeat-card reveal" style="--d:120ms;background:var(--paper-deep)">
           <div class="pfeat-ico" style="background:var(--sage)">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')}</div>
@@ -52,7 +52,7 @@ export function buildFeatures(modules) {
       <div class="pfeat-grid">${modCards}</div>
     </section>
   </main>`;
-  return publicShell({ title: 'Features', description: 'Features of Personal Life OS — every part of student life in one app, offline-first sync, DPDP-ready age safety and AI assistant.', page: 'features', main });
+  return publicShell({ title: 'Features', description: 'Features of Personal Life OS — timetable, attendance, study timer, habits, tasks and budget in one app. Installable PWA, DPDP-ready age safety.', page: 'features', main });
 }
 
 /* ---------- PRICING ---------- */
@@ -61,54 +61,81 @@ export function buildPricing() {
   <main id="main">
     <section class="pinfo-hero">
       <div class="kicker reveal">Pricing</div>
-      <h1 class="reveal" style="--d:60ms">Free to start. <em>Honest</em> about what comes next.</h1>
-      <p class="reveal" style="--d:120ms">The core app is free during beta. No hidden paywalls, no ads and no data selling — ever.</p>
+      <h1 class="reveal" style="--d:60ms">Free for the daily stuff. <em>Plus</em> only if you want more.</h1>
+      <p class="reveal" style="--d:120ms">Students ka apna data, timetable, attendance, study timer aur habits hamesha free rahenge. Paid plan optional convenience ke liye hai — basic productivity ko hostage nahi banayenge.</p>
     </section>
     <section class="pinfo-body">
       <div class="ppricing-grid">
         <div class="pplan featured reveal">
-          <div class="row" style="justify-content:space-between"><h3>Free beta</h3><span class="tag plain">Current</span></div>
+          <div class="row" style="justify-content:space-between"><h3>Free</h3><span class="tag sage">Available now</span></div>
           <div class="price">₹0 <small>forever</small></div>
-          <p class="plan-sub">Everything you need to run your day.</p>
+          <p class="plan-sub">Roz ke kaam ke liye poora product. No card, no ads.</p>
           <ul>
-            <li>${check} Every feature, included</li>
-            <li>${check} Offline-first use &amp; cloud sync</li>
-            <li>${check} AI assistant (fair-use limits)</li>
-            <li>${check} Under-18 guardian consent flow</li>
-            <li>${check} Export or delete your data anytime</li>
-            <li>${check} No ads, no data selling</li>
+            <li>${check} <b>Today</b> — aaj ka schedule, tasks aur habits</li>
+            <li>${check} <b>Timetable</b> — weekly classes aur study blocks</li>
+            <li>${check} <b>Attendance</b> — subject-wise % (manual, target ke saath)</li>
+            <li>${check} <b>Study timer</b> — unlimited focus sessions, lock mode</li>
+            <li>${check} <b>Habits</b> — calendar, sticker dots, history</li>
+            <li>${check} <b>Tasks</b> — due dates, Today list</li>
+            <li>${check} <b>Budget (light)</b> — manual expenses + monthly summary</li>
+            <li>${check} <b>Insights</b> — study minutes, habit days</li>
+            <li>${check} <b>Install as app (PWA)</b> — app pages open offline</li>
+            <li>${check} <b>Your data</b> — JSON export aur account delete, anytime</li>
           </ul>
           <a class="btn primary" href="signup.html">Start free ${arrow}</a>
+          <p class="plan-fine">Free me core cheezein kabhi paywall ke peeche nahi jayengi. Limits sirf un cheezon par lagengi jo cost badhati hain (jaise AI queries, extra devices) — basic tracking par nahi.</p>
         </div>
         <div class="pplan reveal" style="--d:70ms">
-          <div class="row" style="justify-content:space-between"><h3>Plus</h3><span class="tag plain">Planned</span></div>
-          <div class="price">TBA <small>later</small></div>
-          <p class="plan-sub">For students who want more power.</p>
+          <div class="row" style="justify-content:space-between"><h3>Plus</h3><span class="tag plain">Planned — waitlist open</span></div>
+          <div class="price">TBA <small>not decided</small></div>
+          <p class="plan-sub">Un students ke liye jo roz use karte hain aur zyada analysis chahte hain.</p>
           <ul>
-            <li>${check} Higher AI assistant limits</li>
-            <li>${check} More devices &amp; version history</li>
-            <li>${check} Extra export formats (PDF, CSV)</li>
-            <li>${check} Priority support</li>
+            <li>${check} Higher AI allowance (planned)</li>
+            <li>${check} Advanced insights — subject/topic trends, planned vs actual (planned)</li>
+            <li>${check} Longer history + restore accidental changes (planned)</li>
+            <li>${check} Extra devices sync (planned)</li>
+            <li>${check} PDF/CSV exports (planned)</li>
+            <li>${check} Extra themes / layouts (planned)</li>
+            <li>${check} Priority support (planned)</li>
           </ul>
-          <a class="btn" href="signup.html">Join the beta</a>
+          <p class="plan-fine">Plus launch nahi hua hai — koi price confirm nahi. Jo interested hain, waitlist join karein; hum poochhenge kis feature ke liye pay karenge.</p>
+          <a class="btn butter" href="signup.html?plus=1">Join Plus waitlist ${arrow}</a>
         </div>
         <div class="pplan reveal" style="--d:140ms">
-          <div class="row" style="justify-content:space-between"><h3>Colleges &amp; institutions</h3><span class="tag plain">Talk to us</span></div>
+          <div class="row" style="justify-content:space-between"><h3>Colleges &amp; coaching</h3><span class="tag plain">Talk to us</span></div>
           <div class="price">Custom</div>
-          <p class="plan-sub">For batches and departments.</p>
+          <p class="plan-sub">Batches aur departments ke liye — students ki private life ka access nahi.</p>
           <ul>
-            <li>${check} Bulk onboarding for students</li>
-            <li>${check} Admin &amp; consent management</li>
+            <li>${check} Bulk onboarding aur semester setup</li>
+            <li>${check} Institution ke liye admin tools</li>
+            <li>${check} Support, training aur implementation</li>
             <li>${check} Data Processing Agreement</li>
-            <li>${check} On-prem / region options</li>
+            <li>${check} Students ke notes, habits, finances ya wellness records <b>default se nahi dikhte</b></li>
           </ul>
           <a class="btn" href="contact.html">Contact us</a>
         </div>
       </div>
-      <p class="auth-note reveal" style="margin-top:20px;max-width:70ch">Prices shown are placeholders while the app is in free beta. If paid plans arrive, the free plan keeps its core features and we will announce pricing clearly in advance.</p>
+
+      <div class="card sticker reveal" style="margin-top:24px;padding:20px">
+        <div class="kicker">Pricing ke rules — jo bhi ho, yeh nahi badlenge</div>
+        <ul class="plain-list" style="margin-top:8px">
+          <li>${check} Free plan ki boundaries saaf likhi hain — koi surprise paywall nahi.</li>
+          <li>${check} No surprise billing — trial khatam hote hi automatic payment nahi, jab tak tum approve na karo.</li>
+          <li>${check} Cancel karna easy — cancel ke baad data turant delete/lock nahi hota.</li>
+          <li>${check} Free users ko bhi export aur delete milta hai.</li>
+          <li>${check} Under-18 users ke liye payment aur consent alag-alag clear — parent ka consent purchase permission nahi maana jayega.</li>
+          <li>${check} Essential reminders aur core records kabhi paid-only nahi honge.</li>
+          <li>${check} Price badle to pehle se subscribers ko advance notice.</li>
+        </ul>
+      </div>
+
+      <div class="card sticker reveal" style="margin-top:18px;padding:20px">
+        <div class="kicker">Honest status</div>
+        <p class="muted" style="font-size:.88rem;margin:6px 0 0">Abhi sirf <b>Free beta</b> live hai. Price range (₹79–₹129/month, ₹599–₹899/year) hum sirf test kar rahe hain — ye final nahi hai. Jo price confirm hoga woh pricing page par clearly likha jayega.</p>
+      </div>
     </section>
   </main>`;
-  return publicShell({ title: 'Pricing', description: 'Personal Life OS pricing — free beta, planned Plus plan and college plans.', page: 'pricing', main });
+  return publicShell({ title: 'Pricing', description: 'Personal Life OS pricing — free forever for daily planning, planned Plus waitlist and college plans.', page: 'pricing', main });
 }
 
 /* ---------- ABOUT ---------- */
@@ -130,7 +157,7 @@ export function buildAbout() {
           <h2>DPDP-ready from day one</h2>
           <p>We follow the Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025. That means a real age check at signup, verifiable parental consent for anyone under 18, and no tracking or targeted advertising for child accounts.</p>
           <h2>Where we’re headed</h2>
-          <p>The design blueprint now covers every part of student life across 152 screens. Next up: shipping the live app, sync and an Android APK — while this public website stays the front door.</p>
+          <p>Today the live app covers today's timetable, tasks, study timer, habits, attendance, budget and insights — and it installs as an app on your phone. Travel, wellness, notes, the AI assistant and a native Android build are planned next.</p>
         </div>
         <aside class="pabout-side reveal" style="--d:100ms">
           <h3>At a glance</h3>
@@ -149,7 +176,7 @@ export function buildAbout() {
       </div>
     </section>
   </main>`;
-  return publicShell({ title: 'About', description: 'About Personal Life OS by Zefox — why we are building a calm, offline-first, DPDP-ready life planner for Indian students.', page: 'about', main });
+  return publicShell({ title: 'About', description: 'About Personal Life OS by Zefox — a calm, installable, DPDP-ready life planner for Indian students.', page: 'about', main });
 }
 
 /* ---------- DOWNLOAD ---------- */
@@ -208,7 +235,7 @@ export function buildDownload() {
         <div class="pdownload-card reveal" style="--d:210ms">
           <span class="tag plain">Offline</span>
           <h3>What works without internet</h3>
-          <p>The app shell (Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights) is cached on your device, so it opens offline. Changes sync to Supabase when you reconnect. Sign-in, guardian consent and the AI assistant need a connection.</p>
+          <p>The app shell (Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights) is cached on your device, so the pages open offline. Your records live in Supabase under your account, so saving and loading data needs a connection; sign-in and guardian consent need internet too.</p>
         </div>
       </div>
 
@@ -247,15 +274,15 @@ export function buildDownload() {
 
 /* ---------- FAQ ---------- */
 const FAQS = [
-  ['Is Personal Life OS free?', 'Yes — it is in free beta. Core tracking, offline use and sync are free. If a paid plan is introduced later, the free plan keeps its core features.'],
-  ['Does it work offline?', 'Yes. Every write goes to your device first (IndexedDB on web, SQLite on Android) and syncs when you are back online. Only the AI assistant and maps need internet.'],
+  ['Is Personal Life OS free?', 'Yes — free beta. Today, timetable, tasks, study timer, habits, attendance, budget and insights are free. If a Plus plan launches later, these core features stay free.'],
+  ['Does it work offline?', 'Partly — and honestly so. Once installed (PWA), the app pages open offline from your phone cache. Your records are stored in Supabase under your account, so saving/loading needs a connection. Full offline writes and sync are on the roadmap.'],
   ['I am under 18 — can I use it?', 'Yes, with a parent or lawful guardian’s verifiable consent, as required by the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10). We ask for your date of birth at signup and route under-18 accounts through the guardian consent flow.'],
   ['What happens to my date of birth?', 'It is stored securely and used only to confirm your age and apply child protections if you are under 18. It is never shown publicly or used for profiling.'],
   ['Who can see my data?', 'Only you. Every record is protected by row-level security. We do not sell data and there are no ads.'],
   ['Can I export or delete my data?', 'Yes — anytime, from the app or through the Data Requests page. See our Data Requests guide for timelines.'],
-  ['Which devices are supported?', 'Any modern phone or computer via the web app / PWA. An Android APK is coming soon, published on GitHub Releases.'],
-  ['Is there an AI assistant?', 'Yes — it answers questions from your own records, shows the date range and sources, and never changes a record without your confirmation.'],
-  ['Where is the website hosted?', 'The public website is hosted on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and app data runs on Supabase (PostgreSQL), with encryption in transit and at rest.'],
+  ['Which devices are supported?', 'Any modern phone or computer via the web app / PWA — installable on Android, iPhone and desktop. A native Android build is planned later.'],
+  ['Is there an AI assistant?', 'Not yet — it is planned for a later phase. When it ships it will read only your own records, show the date range, and never change a record without your confirmation.'],
+  ['Where is the website hosted?', 'The public website is hosted on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and app data lives in Supabase (PostgreSQL). Both are HTTPS-only services; we do not claim any extra encryption beyond what the providers offer by default.'],
   ['How do I contact you or raise a grievance?', 'Use the contact page (opens your mail app) or the Grievance Redressal page.'],
 ];
 

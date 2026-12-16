@@ -300,6 +300,16 @@
       const startBtn = $('#st-start'), pauseBtn = $('#st-pause'), stopBtn = $('#st-stop'), giveUpBtn = $('#st-giveup'), add5 = $('#st-add5');
       const strictNote = $('#st-strict-note');
       let preset = 25, customMode = false;
+      // Step 15: carry over the length/label the user picked in onboarding (if any)
+      try {
+        const prefs = JSON.parse(localStorage.getItem('zefox_study_prefs_v1') || 'null');
+        if (prefs && prefs.preset) {
+          preset = [15, 25, 45, 60].indexOf(Number(prefs.preset)) >= 0 ? Number(prefs.preset) : 25;
+          presets.forEach((b) => b.classList.toggle('on', Number(b.dataset.preset) === preset));
+          if (prefs.label && labelEl && !labelEl.value) labelEl.value = prefs.label;
+          if (prefs.from_onboarding) { localStorage.removeItem('zefox_study_prefs_v1'); toast('Timer ready — tap start to focus.', 'ok'); }
+        }
+      } catch (e) {}
       let t = { running: false, paused: false, endAt: 0, totalMs: 0, remaining: 0, strict: false, label: '', subject: '', startedAt: 0 };
       let tick = null;
 
@@ -1183,6 +1193,122 @@
       });
     }
 
+    /* ---------- Step 15: Today empty state — never leave a blank page ---------- */
+    function initTodayEmpty(user) {
+      const host = $('.app-grid'); if (!host) return;
+      const box = document.createElement('div');
+      box.className = 'lite-card today-empty';
+      box.id = 'today-empty';
+      box.hidden = true;
+      box.innerHTML = `
+        <span class="sticker-burst" style="margin-bottom:8px">shuru karo</span>
+        <h3>Yahan tumhari aaj ki classes aur priorities dikhengi.</h3>
+        <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Shuru karne ke liye ek class add karo ya 25-minute study timer chalao — baaki sab baad me.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn primary sm" data-te-go="timetable">Apna pehla class add karo</button>
+          <button type="button" class="btn butter sm" data-te-go="study">25-minute session start karo</button>
+          <button type="button" class="btn sm" data-te-go="habits">Ek habit add karo</button>
+          <button type="button" class="btn sm ghost" data-te-go="tasks">Task likho</button>
+        </div>`;
+      host.parentNode.insertBefore(box, host);
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-te-go]'); if (!b) return;
+        const go = b.getAttribute('data-te-go');
+        if (go === 'timetable') window.location.href = 'timetable.html';
+        else if (go === 'study') window.location.href = 'study.html';
+        else if (go === 'habits') window.location.href = 'habits.html';
+        else if (go === 'tasks') { const inp = $('#task-title'); if (inp) { inp.focus(); inp.scrollIntoView({ block: 'center' }); } }
+      });
+      // Show only when today has no blocks and no tasks
+      const check = async () => {
+        try {
+          const h = await headers(user);
+          const [blocks, tasks] = await Promise.all([
+            fetch(CFG.url + '/rest/v1/zefox_timetable_blocks?select=id&day_of_week=eq.' + dayOfWeek() + '&limit=1', { headers: h }).then((r) => r.ok ? r.json() : []),
+            fetch(CFG.url + '/rest/v1/zefox_tasks?select=id&done=eq.false&limit=1', { headers: h }).then((r) => r.ok ? r.json() : []),
+          ]);
+          const empty = !(blocks && blocks.length) && !(tasks && tasks.length);
+          box.hidden = !empty;
+          const grid = $('.app-grid'); if (grid) grid.hidden = false;
+        } catch (e) { /* offline: keep hidden */ }
+      };
+      check();
+      // re-check after the user adds something on this page
+      const grid = $('.app-grid');
+      if (grid) {
+        const mo = new MutationObserver(() => { clearTimeout(box._t); box._t = setTimeout(check, 400); });
+        mo.observe(grid, { childList: true, subtree: true, characterData: true });
+      }
+    }
+
+    /* ---------- Step 15: beta feedback / report a problem (sidebar → sheet → zefox_beta_feedback) ---------- */
+    function initBetaFeedback(currentUser) {
+      const trigger = $('#side-feedback'); if (!trigger) return;
+      const openSheet = () => {
+        if ($('#bf-sheet')) return;
+        const wrap = document.createElement('div');
+        wrap.id = 'bf-sheet'; wrap.className = 'bf-sheet';
+        wrap.innerHTML = `<div class="bf-sheet-in" role="dialog" aria-modal="true" aria-labelledby="bf-title">
+          <button type="button" class="bf-x" id="bf-x" aria-label="Close">×</button>
+          <div class="sticker-burst" style="margin-bottom:8px">2 minute</div>
+          <h3 id="bf-title">Beta feedback</h3>
+          <p class="muted" style="font-size:.84rem;margin:4px 0 10px">Review, idea ya problem — kuch bhi. Hum padhte hain. Email optional hai.</p>
+          <form id="bf-form" novalidate>
+            <div class="chip-grid" id="bf-kinds" role="radiogroup" aria-label="Feedback type">
+              <button type="button" class="chip-pick on" data-kind="review" role="radio" aria-checked="true">Review</button>
+              <button type="button" class="chip-pick" data-kind="problem" role="radio" aria-checked="false">Report a problem</button>
+              <button type="button" class="chip-pick" data-kind="idea" role="radio" aria-checked="false">Idea</button>
+              <button type="button" class="chip-pick" data-kind="waitlist" role="radio" aria-checked="false">Plus waitlist</button>
+            </div>
+            <label class="tt-lab" style="margin-top:10px">Message
+              <textarea class="auth2-input" id="bf-msg" rows="3" maxlength="1500" placeholder="Kya accha laga? Kya toota? Kya improve karein?" aria-label="Feedback message"></textarea>
+            </label>
+            <label class="tt-lab">Email <small>(optional — reply ke liye)</small>
+              <input class="auth2-input" id="bf-email" type="email" maxlength="160" placeholder="you@example.com" aria-label="Email (optional)" autocomplete="email">
+            </label>
+            <p class="auth2-note" id="bf-note" role="status" aria-live="polite" hidden></p>
+            <div class="onb-actions">
+              <button class="auth2-submit" type="submit" id="bf-send">Send feedback</button>
+              <button class="btn" type="button" id="bf-cancel">Close</button>
+            </div>
+          </form>
+        </div>`;
+        document.body.appendChild(wrap);
+        let kind = 'review';
+        wrap.querySelectorAll('#bf-kinds .chip-pick').forEach((b) => b.addEventListener('click', () => {
+          kind = b.dataset.kind;
+          wrap.querySelectorAll('#bf-kinds .chip-pick').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+        }));
+        const close = () => wrap.remove();
+        wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target.id === 'bf-x' || e.target.id === 'bf-cancel') close(); });
+        const form = wrap.querySelector('#bf-form'); const note = wrap.querySelector('#bf-note');
+        const say = (m, tone) => { note.hidden = !m; note.textContent = m || ''; note.className = 'auth2-note ' + (tone || ''); };
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = (wrap.querySelector('#bf-msg').value || '').trim();
+          const email = (wrap.querySelector('#bf-email').value || '').trim().toLowerCase();
+          if (msg.length < 5) { say('Thoda detail me likho (5+ characters).', 'err'); wrap.querySelector('#bf-msg').focus(); return; }
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say('Email sahi nahi lag raha — ya khaali chhod do.', 'err'); return; }
+          const btn = wrap.querySelector('#bf-send'); btn.disabled = true; btn.textContent = 'Sending…';
+          try {
+            const res = await fetch(CFG.url + '/rest/v1/zefox_beta_feedback', {
+              method: 'POST',
+              headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+              body: JSON.stringify({ kind, message: msg.slice(0, 1500), email: email || null, page: location.pathname.split('/').pop() || 'app', user_agent: String(navigator.userAgent || '').slice(0, 300) }),
+            });
+            if (!res.ok) throw new Error('api-' + res.status);
+            say('Thanks! Feedback save ho gaya — hum padhte hain.', 'ok');
+            btn.disabled = false; btn.textContent = 'Send feedback';
+            setTimeout(close, 1400);
+          } catch (err) {
+            btn.disabled = false; btn.textContent = 'Send feedback';
+            say('Send nahi hua — internet check karke try karo.', 'err');
+          }
+        });
+      };
+      trigger.addEventListener('click', openSheet);
+    }
+
     /* ---------- shared sidebar + header, then per-page loads ---------- */
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
@@ -1224,6 +1350,7 @@
       }
       await reloadTasks(user);
       if ($('#block-list')) await loadTodayBlocks(user);
+      if (isTodayPage) initTodayEmpty(user);
       if ($('#st-ring-fg')) { initStudyTimer(); await loadStudyDashboard(user); }
       if ($('#today-study-total')) await loadTodayStudy(user);
       if ($('#hb-cal')) { const loadH = initHabits(); if (loadH) await loadH(user); }
@@ -1231,6 +1358,7 @@
       if ($('#bg-form')) { const loadB = initBudget(); if (loadB) await loadB(user); }
       if ($('#in-sums')) { const loadI = initInsights(); if (loadI) await loadI(user); }
       if ($('#ac-export')) initAccount();
+      initBetaFeedback(user);
       if ($('#ad-panel')) initAdmin(user);
     });
 

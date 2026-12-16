@@ -76,7 +76,7 @@ ${extraHead}
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation"></button>
       <nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>
       <div class="spacer"></div>
-      <label class="search-box">${inlineIcon('search')}<input type="search" id="site-search" placeholder="Search 152 screens…" aria-label="Search screens"></label>
+      <label class="search-box">${inlineIcon('search')}<input type="search" id="site-search" placeholder="Search screens…" aria-label="Search screens"></label>
       <a class="btn sm butter" href="gallery.html">${inlineIcon('grid')}Gallery</a>
     </header>
     ${main}
@@ -163,7 +163,7 @@ ${main}
         <span class="brand-mark"><span>OS</span></span>
         <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
       </a>
-      <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One integrated system for academics, habits, study, travel, wellness, goals, projects, notes and finance — offline-first, cloud-synced. Built for Indian students.</p>
+      <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One calm place for your timetable, attendance, study timer, tasks, habits and budget — installable as a phone app, cloud-synced. Built for Indian students.</p>
       <div class="row" style="margin-top:12px">
         <span class="tag butter">Made in India</span>
         <span class="tag sage">DPDP-ready</span>
@@ -174,7 +174,7 @@ ${main}
       <a href="index.html#features">Features</a>
       <a href="index.html#modules">What’s inside</a>
       <a href="template.html">Design system</a>
-      <a href="gallery.html">152 screens</a>
+      <a href="gallery.html">Screen previews</a>
       <a href="template.html#approval">Template approval</a>
     </div>
     <div><h4>Account</h4>
