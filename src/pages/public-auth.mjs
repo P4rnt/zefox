@@ -31,21 +31,24 @@ export function buildVerify() {
     title: 'Verify your email',
     description: 'Verify your email address to finish creating your Personal Life OS account.',
     page: 'verify', bodyClass: 'auth-body',
-    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
+    scripts: ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'],
     main: authSplit({
       tone: 'sage',
       left: `
         <h1>Almost there!</h1>
-        <p class="auth2-sub">We emailed an 8-digit code to <b id="verify-email">your inbox</b>. Enter it below to switch your account on.</p>
+        <p class="auth2-sub">We emailed a verification link to <b id="verify-email">your inbox</b>. Open the link on this device, then tap the button below.</p>
         <form class="auth2-form" id="verify-form" novalidate>
-          <div class="auth2-inputwrap" id="v-emailwrap" hidden><input class="auth2-input" id="v-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
-          <div class="auth2-inputwrap"><input class="auth2-input" id="v-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="8-digit code" style="letter-spacing:0.3em;font-weight:700" aria-label="Verification code"></div>
-          <a class="auth2-forgot" id="verify-resend" href="#resend">Didn’t get it? Resend code</a>
-          <button class="auth2-submit" id="verify-submit" type="submit">Verify &amp; continue</button>
+          <ol class="auth2-steps">
+            <li class="auth2-step done">Open the email from Firebase / Personal Life OS</li>
+            <li class="auth2-step">Tap the verification link — this page will confirm it</li>
+            <li class="auth2-step">Come back and tap the button below</li>
+          </ol>
+          <a class="auth2-forgot" id="verify-resend" href="#resend">Didn’t get it? Resend email</a>
+          <button class="auth2-submit" id="verify-check" type="button">I’ve clicked the link</button>
           <p class="auth2-note" id="verify-msg" role="status" aria-live="polite" hidden></p>
         </form>
         <p class="auth2-bottom">Wrong email? <a href="signup.html">Start again</a></p>
-        <p class="auth2-fine">Code expires in 1 hour · No account is active until verified · The email also has a confirmation link that works on this device.</p>`,
+        <p class="auth2-fine">Link expires in 1 hour · No account is active until verified · Open the link on the same device you signed up on.</p>`,
       rightSlides: [
         { art: artOffline(), text: 'One last step — then everything is <b>saved and synced</b>' },
         { art: artStudy(), text: 'Next you’ll pick your life areas — <b>only what you need</b>' },
@@ -60,7 +63,7 @@ export function buildForgot() {
     title: 'Forgot password',
     description: 'Reset your Personal Life OS password.',
     page: 'forgot', bodyClass: 'auth-body',
-    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
+    scripts: ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'],
     main: authSplit({
       tone: 'peach',
       left: `
@@ -124,12 +127,13 @@ export function buildResetPassword() {
     title: 'Choose a new password',
     description: 'Choose a new password for your Personal Life OS account.',
     page: 'reset-password', bodyClass: 'auth-body',
-    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
+    scripts: ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'],
     main: authSplit({
       tone: 'sky',
       left: `
         <h1>New password</h1>
         <p class="auth2-sub">Pick something you don’t use anywhere else — at least 8 characters.</p>
+        <p class="auth2-fine" style="margin-top:-6px">Resetting the password for <b id="reset-email"></b></p>
         <form class="auth2-form" id="reset-form" novalidate>
           <div class="auth2-inputwrap">
             <input class="auth2-input has-eye" id="rp-pass" type="password" placeholder="New password (at least 8 characters)" autocomplete="new-password" aria-label="New password">
@@ -155,7 +159,7 @@ export function buildAuthDone() {
     title: 'You’re in',
     description: 'You are logged in to Personal Life OS.',
     page: 'auth-done', bodyClass: 'auth-body',
-    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
+    scripts: ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'],
     main: `
     <main class="auth-page" id="main">
       <div class="auth2-card reveal-scale" id="done-box" style="grid-template-columns:1fr;max-width:640px">
@@ -229,7 +233,7 @@ export function buildPrivacy() {
       <section id="children"><h2>4. Children &amp; users under 18</h2>
         <p>A “child” under the DPDP Act is anyone <b>under 18</b>. We ask for your date of birth at signup. If the age entered is under 18, the account cannot be created until a parent or lawful guardian provides <b>verifiable consent</b> (see the <a href="children-privacy.html">Children’s Privacy Policy</a>). For child accounts we never track, behaviourally monitor, or show targeted advertising, and we do not process their data in any way that could cause a detrimental effect (Section 9).</p></section>
       <section id="share"><h2>5. Sharing &amp; service providers</h2>
-        <p>We share data only with the processors needed to run the app: <b>Supabase</b> (hosted PostgreSQL, authentication and storage) and, where used, an email delivery provider and AI provider. These providers process data on our instructions and under contract. We may discl  personal data where Indian law requires it (for example, a lawful order).</p></section>
+        <p>We share data only with the processors needed to run the app: <b>Firebase Authentication</b> (Google — email sign-in and verification emails), <b>Supabase</b> (hosted PostgreSQL database) and, where used, an email delivery provider and AI provider. These providers process data on our instructions and under contract. We may discl  personal data where Indian law requires it (for example, a lawful order).</p></section>
       <section id="rights"><h2>6. Your rights (DPDP Act, 2023)</h2>
         <p>You have the right to <b>access</b> a summary of your personal data, to <b>request correction or erasure</b>, to <b>withdraw consent</b>, to <b>nominate</b> someone to exercise rights on your behalf, and to a <b>grievance redressal</b> mechanism. Parents/guardians can exercise these rights for a child account. Use our <a href="data-requests.html">Data Requests</a> page — we respond within the timelines under the Act and Rules.</p></section>
       <section id="retention"><h2>7. Retention &amp; security</h2>
@@ -330,7 +334,7 @@ export function buildSecurity() {
         <li>Least-privilege access: staff only access data to fix a problem you report.</li>
         <li>Offline data is stored locally on your device; sync uses authenticated, encrypted channels.</li>
       </ul></section>
-      <section id="storage"><h2>2. Where your data lives</h2><p>The public website is served from GitHub Pages. App accounts and sync run on <b>Supabase</b> (managed PostgreSQL). We choose providers that maintain industry-standard safeguards.</p></section>
+      <section id="storage"><h2>2. Where your data lives</h2><p>The public website is served from GitHub Pages. Sign-in and verification emails run on <b>Firebase Authentication</b> (Google). App data and sync run on <b>Supabase</b> (managed PostgreSQL). We choose providers that maintain industry-standard safeguards.</p></section>
       <section id="report"><h2>3. Report a vulnerability</h2><p>If you think you have found a security issue, tell us <b>before</b> sharing it publicly. Use the contact details on the <a href="grievance.html">Grievance Redressal</a> page and we will acknowledge your report and work with you on a fix.</p></section>
       <section id="incident"><h2>4. If something goes wrong</h2><p>If a personal data breach occurs, we will notify you and the Data Protection Board of India as required by the DPDP Act 2023 and its Rules, and tell you what happened and what we are doing about it.</p></section>`,
   });
