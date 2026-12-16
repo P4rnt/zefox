@@ -121,8 +121,17 @@ ${extraHead}
       ${link('index.html#faq', 'FAQ', 'faq')}
     </nav>
     <div class="pnav-actions">
-      <a class="btn sm ghost" href="login.html">Log in</a>
-      <a class="btn sm primary" href="signup.html">Start free</a>
+      <span class="pnav-auth" id="pnav-auth">
+        <a class="btn sm ghost" href="login.html">Log in</a>
+        <a class="btn sm primary" href="signup.html">Start free</a>
+      </span>
+      <span class="pnav-user" id="pnav-user" hidden>
+        <a class="pnav-user-link" href="today.html" title="Your space">
+          <span class="pnav-user-av" id="pnav-user-av" aria-hidden="true">OS</span>
+          <span class="pnav-user-name" id="pnav-user-name">Today</span>
+        </a>
+        <button class="btn sm ghost pnav-logout" id="pnav-logout" type="button">Log out</button>
+      </span>
       <button class="pnav-burger" id="pnav-burger" aria-label="Open menu" aria-expanded="false">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>

@@ -151,6 +151,11 @@
 
 
 
+  function initialsOf(name) {
+    const p = String(name || 'OS').trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || 'O')[0] + ((p[1] || '')[0] || '')).toUpperCase().slice(0, 2);
+  }
+
   /* ---------- cloud profile + post-auth routing (onboarding gate) ---------- */
   async function fetchCloudProfile(user) {
     try {
@@ -743,38 +748,35 @@
     });
   }
 
-  /* ---------- TODAY (signed-in entry page) ---------- */
+  /* ---------- SIGNED-IN NAV (all public pages): show Today + Log out instead of Log in ---------- */
+  function initNavAuth() {
+    const authBox = $('#pnav-auth'); const userBox = $('#pnav-user');
+    const a = auth();
+    if (!a || !authBox || !userBox) return;
+    const fill = (user) => {
+      if (!user) { authBox.hidden = false; userBox.hidden = true; return; }
+      const draft = loadDraft(user.uid) || {};
+      const name = user.displayName || draft.full_name || '';
+      const nm = $('#pnav-user-name'); if (nm) nm.textContent = name ? name.split(' ')[0] : 'Today';
+      const av = $('#pnav-user-av'); if (av) av.textContent = initialsOf(name || 'OS');
+      authBox.hidden = true; userBox.hidden = false;
+    };
+    a.onAuthStateChanged(fill);
+    const lo = $('#pnav-logout');
+    if (lo) lo.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} fill(null); window.location.href = 'index.html'; });
+  }
+
+  /* ---------- TODAY (gate only; the page data is handled by app-lite.js) ---------- */
   function initToday() {
     const hello = $('#today-hello'); if (!hello) return;
     const a = auth();
-    const guest = $('#today-guest'); const grid = $('#today-grid'); const logout = $('#today-logout');
-    if (!a) { if (guest) guest.hidden = false; hello.textContent = 'Space unavailable'; return; }
-    a.onAuthStateChanged(async (user) => {
-      if (!user) {
-        window.location.replace('login.html?next=today.html');
-        return;
-      }
-      const prof = await fetchCloudProfile(user);
-      const draft = loadDraft(user.uid) || {};
-      const name = (prof && prof.full_name) || user.displayName || draft.full_name || '';
-      hello.textContent = name ? ('Hi, ' + name.split(' ')[0] + '!') : 'Welcome back!';
-      const tag = $('#today-tag'); const sub = $('#today-sub');
-      if (tag) tag.textContent = 'Signed in';
-      const setupBar = $('#today-setup');
-      if (setupBar) setupBar.hidden = !!(prof && prof.onboarding_completed_at) || !!draft.onboarding_completed_at;
-      if (sub) sub.textContent = prof ? 'Here is your Personal Life OS space.' : 'Here is your space. Some details could not be loaded from the cloud.';
-      if (logout) logout.hidden = false;
-      if (grid) grid.hidden = false;
-      const set = (id, v) => { const el = $('#' + id); if (el) el.textContent = v || '—'; };
-      set('today-name', (prof && prof.full_name) || name); set('today-email', user.email); set('today-course', (prof && prof.course) || draft.course); set('today-goal', (prof && prof.exam_goal) || draft.exam_goal);
-      const areas = (prof && prof.life_areas) || draft.life_areas || [];
-      const out = $('#today-areas');
-      if (out) out.innerHTML = areas.length ? areas.map((x) => `<span class="chip-check on"><span>${String(x).replace(/[<>&]/g, '')}</span></span>`).join('') : '<span class="auth2-fine">No areas picked yet — you can add them anytime.</span>';
+    if (!a) { const guest = $('#today-guest'); if (guest) guest.hidden = false; hello.textContent = 'Space unavailable'; return; }
+    a.onAuthStateChanged((user) => {
+      if (!user) window.location.replace('login.html?next=today.html');
     });
-    if (logout) logout.addEventListener('click', async () => { await a.signOut(); window.location.href = 'login.html'; });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initForgot(); initReset(); initDone(); initOnboarding(); initToday();
+    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initForgot(); initReset(); initDone(); initOnboarding(); initToday(); initNavAuth();
   });
 })();
