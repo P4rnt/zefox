@@ -1,62 +1,60 @@
 // Guardian verification for under-18 accounts (DPDP Act 2023 §9 / Rule 10).
-// Deployed as Supabase Edge Function "guardian-consent" (verify_jwt: false).
+// Deployed as Supabase Edge Function "guardian-consent" (verify_jwt: false, version 2).
 // Actions: request | inspect | confirm | decline | issue_otp | revoke
 // Secrets: FIREBASE_SERVICE_ACCOUNT (set), optional RESEND_API_KEY, GUARDIAN_FROM, PUBLIC_SITE_URL.
-
-declare const Deno: any;
+// Rate limits (Step 13): 5 guardian requests / hour / IP-hash, 10 OTP resends / hour / IP-hash (zefox_rate_events).
+// NOTE: this file mirrors the deployed function body exactly; edit here and re-deploy with the Supabase connector.
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-const json = (body: unknown, status = 200) =>
+const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
-const b64url = (bytes: Uint8Array) =>
+const b64url = (bytes) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const b64urlToBytes = (s: string) => {
+const b64urlToBytes = (s) => {
   const pad = s.replace(/-/g, '+').replace(/_/g, '/');
   return Uint8Array.from(atob(pad + '='.repeat((4 - (pad.length % 4)) % 4)), (c) => c.charCodeAt(0));
 };
-const pemToKey = async (pem: string, alg: any) => {
+const pemToKey = async (pem, alg) => {
   const clean = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
   const der = Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
   return crypto.subtle.importKey('pkcs8', der, alg, false, ['sign']);
 };
-const sha256 = async (s: string) => {
+const sha256 = async (s) => {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('');
 };
-const randHex = (bytes: number) =>
+const randHex = (bytes) =>
   Array.from(crypto.getRandomValues(new Uint8Array(bytes))).map((b) => b.toString(16).padStart(2, '0')).join('');
 const randOtp = () => String(Math.floor(100000 + Math.random() * 900000));
-const maskEmail = (e: string) => {
+const maskEmail = (e) => {
   const [u, d] = String(e || '').split('@');
   if (!d) return '••••';
   return (u || '').slice(0, 2) + '•••@' + d;
 };
 
-let googleToken: { value: string; exp: number } | null = null;
-let googleJwks: Record<string, any> | null = null;
+let googleToken = null;
+let googleJwks = null;
 
-async function getGoogleJwks(): Promise<Record<string, any>> {
+async function getGoogleJwks() {
   if (googleJwks) return googleJwks;
   const res = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
   if (!res.ok) throw new Error('jwks-fetch-failed');
   const data = await res.json();
-  const map: Record<string, any> = {};
+  const map = {};
   for (const k of data.keys || []) {
-    const key = await crypto.subtle.importKey(
-      'jwk', { kty: k.kty, n: k.n, e: k.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'],
-    );
+    const key = await crypto.subtle.importKey('jwk', { kty: k.kty, n: k.n, e: k.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
     map[k.kid] = key;
   }
   googleJwks = map;
   return map;
 }
 
-async function verifyFirebaseIdToken(idToken: string, projectId: string) {
+async function verifyFirebaseIdToken(idToken, projectId) {
   const [h, p, s] = idToken.split('.');
   if (!h || !p || !s) throw new Error('bad-token');
   const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(h)));
@@ -71,10 +69,10 @@ async function verifyFirebaseIdToken(idToken: string, projectId: string) {
   if (payload.aud !== projectId) throw new Error('bad-aud');
   if (payload.iss !== 'https://securetoken.google.com/' + projectId) throw new Error('bad-iss');
   if (!payload.sub) throw new Error('no-sub');
-  return payload as { sub: string; email?: string };
+  return payload;
 }
 
-async function getGoogleAccessToken(sa: any): Promise<string> {
+async function getGoogleAccessToken(sa) {
   const now = Math.floor(Date.now() / 1000);
   if (googleToken && googleToken.exp > now + 60) return googleToken.value;
   const header = b64url(new TextEncoder().encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
@@ -99,7 +97,7 @@ async function getGoogleAccessToken(sa: any): Promise<string> {
   return googleToken.value;
 }
 
-let _sa: any = null;
+let _sa = null;
 function getSa() {
   if (_sa) return _sa;
   const raw = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
@@ -109,9 +107,9 @@ function getSa() {
   return _sa;
 }
 
-async function sb(path: string, init: RequestInit = {}) {
-  const url = Deno.env.get('SUPABASE_URL') || '';
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+const SB = () => ({ url: Deno.env.get('SUPABASE_URL') || '', key: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '' });
+async function sb(path, init = {}) {
+  const { url, key } = SB();
   if (!url || !key) throw new Error('missing-runtime-env');
   const res = await fetch(url + '/rest/v1/' + path, {
     ...init,
@@ -121,16 +119,25 @@ async function sb(path: string, init: RequestInit = {}) {
   const text = await res.text();
   return text ? JSON.parse(text) : null;
 }
-async function sbRows(path: string) { return (await sb(path)) || []; }
+async function sbRows(path) { return (await sb(path)) || []; }
 
-async function logEvent(guardianId: number, name: string, detail?: string) {
+async function logEvent(guardianId, name, detail) {
+  try { await sb('zefox_guardian_events', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ guardian_id: guardianId, event: name, detail: detail || null }) }); } catch (_e) { /* best-effort audit */ }
+}
+
+/* ---------- rate limiting (per IP hash, stored in zefox_rate_events) ---------- */
+async function rateLimit(kind, ipHash, max, minutes) {
   try {
-    await sb('zefox_guardian_events', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ guardian_id: guardianId, event: name, detail: detail || null }) });
-  } catch (_e) { /* audit log is best-effort */ }
+    const since = new Date(Date.now() - minutes * 60e3).toISOString();
+    const rows = await sbRows('zefox_rate_events?select=id&kind=eq.' + kind + '&ip_hash=eq.' + encodeURIComponent(ipHash) + '&created_at=gt.' + encodeURIComponent(since) + '&limit=' + max);
+    if (rows.length >= max) return false;
+    await sb('zefox_rate_events', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ kind, ip_hash: ipHash }) });
+    return true;
+  } catch (_e) { return true; } // never block the flow if the log table is unavailable
 }
 
 const DEFAULT_ORIGIN = 'https://p4rnt.github.io/zefox';
-function safeOrigin(raw: string | undefined, req: Request): string {
+function safeOrigin(raw, req) {
   const env = Deno.env.get('PUBLIC_SITE_URL');
   if (env && /^https:\/\//.test(env)) return env.replace(/\/$/, '');
   const cand = String(raw || req.headers.get('Origin') || '').replace(/\/$/, '');
@@ -138,7 +145,7 @@ function safeOrigin(raw: string | undefined, req: Request): string {
   return DEFAULT_ORIGIN;
 }
 
-async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
+async function sendEmail(to, subject, text) {
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key) return false;
   try {
@@ -152,7 +159,7 @@ async function sendEmail(to: string, subject: string, text: string): Promise<boo
   } catch (_e) { return false; }
 }
 
-async function findGuardian(by: { token?: string; id?: string }) {
+async function findGuardian(by) {
   if (by.token) {
     const hash = await sha256(by.token);
     const rows = await sbRows('zefox_guardians?select=*&token_hash=eq.' + encodeURIComponent(hash) + '&limit=1');
@@ -165,7 +172,7 @@ async function findGuardian(by: { token?: string; id?: string }) {
   return null;
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'method-not-allowed' }, 405);
   try {

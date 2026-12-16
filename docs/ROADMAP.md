@@ -79,9 +79,14 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - Email: uses `RESEND_API_KEY` when configured; without it the flow still works — the link + code are shown once for the child to share (no plaintext stored).
 - Doc: `docs/GUARDIAN-VERIFICATION.md`. **Still open:** lawyer review of legal text; DigiLocker/virtual-token is not integrated (needs DigiLocker requester onboarding) — email link + OTP is the verifiable route.
 
-### Step 13. Hardening
-- Rate limits / abuse checks on signup + feedback endpoint.
-- Backups check, error monitoring, accessibility pass, Lighthouse pass.
+### Step 13. Hardening — DONE ✅
+- **Rate limits / abuse checks:** `zefox_rate_events` + `rateLimit()` in the `guardian-consent` Edge Function (guardian request 5/hour/IP-hash, OTP resend 10/hour, HTTP 429 `rate-limited`; live v2 deployed 2026-12-16). Feedback table guarded in Postgres by trigger `zefox_feedback_throttle_trg` (length 10–1200, duplicate text 24h → `duplicate_review`, ≥6 reviews/5min → `rate_limited`). Note: signup itself is Firebase Auth (Google-hosted, has its own IP throttling) — there is no custom signup endpoint to rate-limit; the app-side equivalent (`guardian-consent`) is covered.
+- **Error monitoring:** `public/assets/js/monitor.js` on all 62 pages → `zefox_client_errors` (anon insert-only; `window.onerror`, `unhandledrejection`, failed assets; no cookies/user id; localhost skipped).
+- **Audit script:** `scripts/hardening-audit.mjs` (`npm run audit` / `npm run audit:write`) — 16 structural checks, writes `zefox_audits` (public read, admin-only insert). Score 100/100 after this step.
+- **Backups check:** documented honestly in `docs/HARDENING.md` — Supabase free = daily backups, 7-day retention, no PITR; manual `pg_dump` via `DB_URL`; per-user JSON export already in `account.html`.
+- **Accessibility pass:** skip link + `<main id="main">` landmark on every page (internal shell + app pages previously lacked them), explicit focus rings on nav/chips/preview dots, 40–44px coarse-pointer hit targets, 26px hit area for the 8px preview dots, global `prefers-reduced-motion`, `scroll-margin-top` for anchored headings, `.sr-only` helper, `.table-scroll` wrappers for spec tables.
+- **Lighthouse / mobile pass:** zero horizontal overflow at 390×844 on template (was 82px) and app (was 119px) plus database/docs/gallery; `font-display: swap` + preload already in place; no third-party scripts; no first-party bundle > 120KB. Full details + "how to run Lighthouse yourself" in `docs/HARDENING.md`.
+- **Open:** real screen-reader pass (NVDA/VoiceOver) and a live PageSpeed run from a browser — both need a device/network this environment does not have; the repo-side checks are green.
 
 ---
 

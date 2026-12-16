@@ -131,6 +131,11 @@
 
 /* ---------- Data tables (spec docs) ---------- */
 .spec-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); background: #fff; border: var(--border-w) solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.spec-table-wrap, .table-scroll { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 360px) { .spec-table { min-width: 520px; } }
+@media (max-width: 480px) { .spec-table { min-width: 560px; } }
+@media (max-width: 720px) { .page table:not(.table-scroll table) { display: block; overflow-x: auto; max-width: 100%; } }
+@media (max-width: 720px) { .spec-table-wrap .spec-table, .spec-table-wrap table { min-width: 0; table-layout: auto; } .spec-table th, .spec-table td { padding: 8px 9px; } }
 .spec-table th { text-align: left; font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.1em; background: var(--paper-deep); padding: 10px 12px; border-bottom: var(--border-w) solid var(--line); }
 .spec-table td { padding: 9px 12px; border-bottom: 1px dashed var(--grid-line); vertical-align: top; }
 .spec-table tr:last-child td { border-bottom: 0; }
@@ -195,4 +200,26 @@
   .site-footer .fgrid { grid-template-columns: 1fr; }
   .cal-grid { font-size: 0.6rem; }
   .cal-cell { min-height: 52px; padding: 5px; }
+}
+
+/* ---------- Step 13: no horizontal overflow on phones (template + app) ---------- */
+.page, .section, .stack, .hero { max-width: 100%; }
+@media (max-width: 720px) {
+  /* inline two-column grids collapse to one column on phones */
+  .grid[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .grid > *, .hero-split > *, .card > *, .stack > * { min-width: 0; }
+  .card { overflow-wrap: anywhere; }
+  .row { flex-wrap: wrap; }
+  .tag.plain, .tag { white-space: normal; max-width: 100%; }
+  .eyebrow { flex-wrap: wrap; }
+  .cal-cell { min-width: 0; }
+  .cal-grid { min-width: 0; }
+  .hero-split { display: block !important; }
+  .hero-split > * { min-width: 0; max-width: 100%; }
+  .hero-title, .hero-sub, .hero-actions, .hero-meta { max-width: 100%; }
+  .card.sticker, .card { max-width: 100%; box-sizing: border-box; }
+  pre, code { max-width: 100%; }
+  pre { overflow-x: auto; }
+  .card pre, .card code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .spec-table th[style*="width:210px"] { width: auto !important; }
 }
