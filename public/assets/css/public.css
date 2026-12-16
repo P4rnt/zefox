@@ -724,7 +724,6 @@ body.app-mode .pnav-auth, body.app-mode .pnav-user { display: none !important; }
 .app-nav { display: flex; flex-direction: column; gap: 2px; }
 .app-nav a { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .93rem; }
 .app-nav a:hover { background: var(--sage, #d7ecdc); }
-.app-nav a[data-nav="today"] { background: var(--ink, #141414); color: var(--paper, #fdf9f0); font-weight: 700; }
 .app-nav a em { font-style: normal; font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; background: var(--butter, #fbe9a6); color: var(--ink); border-radius: 999px; padding: 2px 7px; border: 1px solid var(--ink); }
 .app-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
 .app-side-foot a, .app-side-foot button { text-align: left; background: none; border: 0; padding: 7px 12px; font: inherit; font-size: .88rem; font-weight: 600; color: var(--ink-soft, #5b5b5b); text-decoration: none; cursor: pointer; border-radius: 10px; }
@@ -774,4 +773,58 @@ body.app-mode .pnav-auth, body.app-mode .pnav-user { display: none !important; }
   .app-side-user small { max-width: 62vw; }
   .app-main { padding: 18px 14px 40px; }
   .app-date { display: none; }
+}
+
+/* ---------- Step 3: weekly timetable builder + tasks page ---------- */
+.app-nav a.on { background: var(--ink, #141414); color: var(--paper, #fdf9f0); font-weight: 700; }
+.tt-lead { margin: -6px 0 16px; color: var(--ink-soft, #5b5b5b); font-size: .95rem; max-width: 62ch; }
+.tt-layout { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+.tt-week { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tt-day { background: #fff; border: 2px solid var(--ink, #141414); border-radius: 16px; padding: 12px 12px 14px; box-shadow: 4px 4px 0 var(--line, #e3dcca); min-height: 116px; }
+.tt-day.is-today { background: var(--butter, #fbe9a6); box-shadow: 4px 4px 0 var(--ink, #141414); }
+.tt-day.is-rest { background: var(--paper-deep, #f6efdf); border-style: dashed; box-shadow: none; }
+.tt-day-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tt-day-head h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+.tt-today-tag { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; background: var(--ink, #141414); color: var(--paper, #fdf9f0); border-radius: 999px; padding: 2px 7px; }
+.tt-add-day { margin-left: auto; background: none; border: 1.5px solid var(--ink, #141414); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; background: var(--paper, #fdf9f0); }
+.tt-add-day:hover { background: var(--sage, #d7ecdc); }
+.tt-blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tt-block { display: flex; align-items: stretch; gap: 4px; border-radius: 12px; border: 1.5px solid var(--ink, #141414); overflow: hidden; }
+.tt-block.tint-butter { background: var(--butter, #fbe9a6); } .tt-block.tint-blush { background: var(--blush, #f9d9e1); }
+.tt-block.tint-sage { background: var(--sage, #d7ecdc); } .tt-block.tint-sky { background: var(--sky, #dce9fb); }
+.tt-block.tint-peach { background: var(--peach, #fbe0c6); } .tt-block.tint-lavender { background: var(--lavender, #e5e0fb); }
+.tt-block-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; background: none; border: 0; padding: 7px 9px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); }
+.tt-block-main:hover { background: rgba(20, 20, 20, .06); }
+.tt-time { font-size: .74rem; font-weight: 800; letter-spacing: .01em; font-variant-numeric: tabular-nums; background: var(--paper, #fdf9f0); border-radius: 6px; padding: 1px 6px; border: 1px solid rgba(20, 20, 20, .18); }
+.tt-name { font-size: .9rem; font-weight: 700; line-height: 1.25; word-break: break-word; }
+.tt-name small { display: block; font-weight: 500; font-size: .76rem; color: var(--ink-soft, #5b5b5b); }
+.tt-del { background: none; border: 0; font-size: 1.05rem; line-height: 1; color: var(--ink-soft, #5b5b5b); cursor: pointer; padding: 0 8px; }
+.tt-del:hover { background: rgba(20, 20, 20, .1); color: var(--ink); }
+.tt-rest { margin: 0; font-size: .84rem; font-weight: 600; color: var(--ink-soft, #5b5b5b); }
+.tt-rest-note { font-weight: 500; font-size: .76rem; margin-top: 3px; }
+.tt-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 14px; }
+.tt-form { display: flex; flex-direction: column; gap: 9px; }
+.tt-lab { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; font-weight: 700; color: var(--ink-soft, #5b5b5b); }
+.tt-lab small { font-weight: 500; }
+.tt-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tt-tints { display: flex; gap: 7px; margin-top: 3px; }
+.tt-tints button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.tt-tints button[data-tint="sage"] { background: var(--sage, #d7ecdc); } .tt-tints button[data-tint="butter"] { background: var(--butter, #fbe9a6); }
+.tt-tints button[data-tint="blush"] { background: var(--blush, #f9d9e1); } .tt-tints button[data-tint="sky"] { background: var(--sky, #dce9fb); }
+.tt-tints button[data-tint="peach"] { background: var(--peach, #fbe0c6); } .tt-tints button[data-tint="lavender"] { background: var(--lavender, #e5e0fb); }
+.tt-tints button.on { border-color: var(--ink, #141414); transform: scale(1.1); }
+.tt-goal-line { margin: 0; font-weight: 700; font-size: .95rem; }
+.task-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.task-due { font-size: .7rem; font-weight: 700; color: var(--ink-soft, #5b5b5b); }
+.task-due.late { color: #a3341f; }
+.app-add .t-date { flex: 0 0 148px; width: 148px; }
+
+@media (max-width: 1020px) {
+  .tt-layout { grid-template-columns: 1fr; }
+  .tt-side { position: static; }
+}
+@media (max-width: 720px) {
+  .tt-week { grid-template-columns: 1fr; }
+  .app-add { flex-wrap: wrap; }
+  .app-add .t-date { flex: 1 1 100%; width: 100%; }
 }

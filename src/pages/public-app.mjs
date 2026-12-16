@@ -91,7 +91,7 @@ export function buildOnboarding() {
 }
 
 /* ---------- APP SHELL (signed-in area) ---------- */
-function appShell({ title, page, heading, sub, body }) {
+function appShell({ title, page, heading, sub, body, active = 'today' }) {
   return publicShell({
     title, description: 'Personal Life OS — your space.', page, bodyClass: 'public-body app-mode',
     main: `
@@ -102,8 +102,9 @@ function appShell({ title, page, heading, sub, body }) {
         <div><b id="app-user-name">…</b><small id="app-user-email">…</small></div>
       </div>
       <div class="app-nav">
-        <a href="today.html" data-nav="today">Today</a>
-        <a href="#" data-nav="timetable" data-soon="1">Timetable <em>soon</em></a>
+        <a href="today.html" data-nav="today" class="${active === 'today' ? 'on' : ''}">Today</a>
+        <a href="timetable.html" data-nav="timetable" class="${active === 'timetable' ? 'on' : ''}">Timetable</a>
+        <a href="tasks.html" data-nav="tasks" class="${active === 'tasks' ? 'on' : ''}">Tasks</a>
         <a href="#" data-nav="study" data-soon="1">Study timer <em>soon</em></a>
         <a href="#" data-nav="habits" data-soon="1">Habits <em>soon</em></a>
         <a href="#" data-nav="attendance" data-soon="1">Attendance <em>soon</em></a>
@@ -178,5 +179,82 @@ export function buildToday() {
           </dl>
         </section>
       </div>`;
-  return appShell({ title: 'Today', page: 'today', heading: 'One moment…', sub: 'Your space is loading.', body });
+  return appShell({ title: 'Today', page: 'today', heading: 'One moment…', sub: 'Your space is loading.', body, active: 'today' });
+}
+
+
+/* ---------- TIMETABLE (weekly schedule builder) ---------- */
+export function buildTimetable() {
+  const body = `
+      <p class="tt-lead">Your week at a glance — add your classes and study blocks once, and they show up on your Today page automatically.</p>
+      <div class="tt-layout">
+        <section class="tt-week" id="tt-week" aria-live="polite"></section>
+        <aside class="tt-side">
+          <section class="lite-card tt-form-card">
+            <div class="app-card-head"><h3 id="tt-form-title">Add a block</h3><span class="app-count" id="tt-count"></span></div>
+            <form class="tt-form" id="tt-form" novalidate>
+              <input type="hidden" id="tt-id">
+              <label class="tt-lab">Day
+                <select class="auth2-input" id="tt-day">
+                  <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+                  <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option>
+                </select>
+              </label>
+              <div class="tt-times">
+                <label class="tt-lab">From <input class="auth2-input" id="tt-start" type="time" step="300" value="09:00"></label>
+                <label class="tt-lab">To <input class="auth2-input" id="tt-end" type="time" step="300" value="10:00"></label>
+              </div>
+              <label class="tt-lab">What is it?
+                <input class="auth2-input" id="tt-title" type="text" maxlength="120" placeholder="e.g. Thermodynamics class" autocomplete="off">
+              </label>
+              <label class="tt-lab">Subject / room <small>(optional)</small>
+                <input class="auth2-input" id="tt-subject" type="text" maxlength="80" placeholder="e.g. ME-201 · Room 204" autocomplete="off">
+              </label>
+              <div class="tt-lab">Colour
+                <div class="tt-tints" id="tt-tint" role="radiogroup" aria-label="Block colour">
+                  <button type="button" data-tint="sage" class="on" aria-label="Sage"></button>
+                  <button type="button" data-tint="butter" aria-label="Butter"></button>
+                  <button type="button" data-tint="blush" aria-label="Blush"></button>
+                  <button type="button" data-tint="sky" aria-label="Sky"></button>
+                  <button type="button" data-tint="peach" aria-label="Peach"></button>
+                  <button type="button" data-tint="lavender" aria-label="Lavender"></button>
+                </div>
+              </div>
+              <p class="auth2-note" id="tt-msg" role="status" aria-live="polite" hidden></p>
+              <div class="onb-actions">
+                <button class="auth2-submit" type="submit" id="tt-save">Add to week</button>
+                <button class="btn" type="button" id="tt-cancel" hidden>Cancel</button>
+              </div>
+            </form>
+          </section>
+          <section class="lite-card tt-goals">
+            <div class="app-card-head"><h3>Goals this week</h3><a class="app-count link" href="onboarding.html?edit=1">Edit goal</a></div>
+            <p class="tt-goal-line" id="tt-goal">—</p>
+            <p class="auth2-fine" style="text-align:left;margin-top:6px">A calendar view and drag-and-drop come in later steps. You can edit every block here today.</p>
+          </section>
+        </aside>
+      </div>`;
+  return appShell({
+    title: 'Weekly timetable', page: 'timetable',
+    heading: 'Weekly schedule', sub: 'Classes and study blocks for the whole week.', body, active: 'timetable',
+  });
+}
+
+/* ---------- TASKS (full list) ---------- */
+export function buildTasks() {
+  const body = `
+      <div class="app-grid">
+        <section class="lite-card app-card" id="card-tasks">
+          <div class="app-card-head"><h3>All tasks</h3><span class="app-count" id="tasks-count"></span></div>
+          <form class="app-add" id="task-form" novalidate>
+            <input class="auth2-input" id="task-title" type="text" placeholder="Add a task — e.g. Revise Thermo unit 3" maxlength="200" aria-label="Task title" autocomplete="off">
+            <input class="auth2-input t-date" id="task-due" type="date" aria-label="Due date">
+            <button class="btn primary sm" type="submit">Add</button>
+          </form>
+          <ul class="task-list" id="task-list"></ul>
+          <p class="app-empty" id="task-empty">No tasks yet. Add your first one above.</p>
+          <p class="auth2-note" id="task-msg" role="status" aria-live="polite" hidden></p>
+        </section>
+      </div>`;
+  return appShell({ title: 'Tasks', page: 'tasks', heading: 'Tasks', sub: 'Everything you need to get done.', body, active: 'tasks' });
 }
