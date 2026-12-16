@@ -1,7 +1,7 @@
-/* Personal Life OS — signed-in pages: onboarding + today (app entry). */
-import { publicShell } from '../../scripts/lib/html.mjs';
+/* Personal Life OS — signed-in pages: onboarding + app shell (Today). */
+import { publicShell, esc } from '../../scripts/lib/html.mjs';
 
-const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'];
+const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js'];
 
 /* ---------- ONBOARDING (post-login, one-time) ---------- */
 export function buildOnboarding() {
@@ -86,53 +86,97 @@ export function buildOnboarding() {
   </main>`;
   return publicShell({
     title: 'Set up your space', description: 'Set up your Personal Life OS space — name, course, goal and the areas you want on your Today page.',
-    page: 'onboarding', bodyClass: 'auth-body', main, scripts: SCRIPTS,
+    page: 'onboarding', bodyClass: 'auth-body', main, scripts: SCRIPTS.slice(0, 4),
   });
 }
 
-/* ---------- TODAY (app entry after onboarding) ---------- */
-export function buildToday() {
-  const main = `
-  <main class="app-lite" id="main">
-    <div class="app-lite-head">
-      <div>
-        <span class="tag sage" id="today-tag">Loading…</span>
-        <h1 id="today-hello">One moment…</h1>
-        <p class="auth2-sub" id="today-sub" style="margin-left:0">Your space is loading.</p>
-      </div>
-      <div class="row" style="align-items:center">
-        <a class="btn" href="onboarding.html?edit=1">Edit setup</a>
-        <a class="btn" href="index.html">Home</a>
-        <button class="btn" id="today-logout" type="button" hidden>Log out</button>
-      </div>
-    </div>
-    <div class="app-lite-grid" id="today-grid" hidden>
-      <section class="lite-card" id="card-areas">
-        <h3>Your focus areas</h3>
-        <div class="chip-grid" id="today-areas"></div>
-      </section>
-      <section class="lite-card" id="card-today">
-        <h3>Today's plan</h3>
-        <p class="auth2-fine" style="text-align:left">Nothing here yet — the Today page build is the next step. Your profile is saved and ready for it.</p>
-      </section>
-      <section class="lite-card" id="card-profile">
-        <h3>Your profile</h3>
-        <dl class="lite-dl">
-          <dt>Name</dt><dd id="today-name">—</dd>
-          <dt>Email</dt><dd id="today-email">—</dd>
-          <dt>Course</dt><dd id="today-course">—</dd>
-          <dt>Goal</dt><dd id="today-goal">—</dd>
-        </dl>
-      </section>
-    </div>
-    <div class="lite-card setup-bar" id="today-setup" hidden style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <span>Your space setup is not finished yet — add your course, goal and focus areas.</span>
-      <a class="btn butter" href="onboarding.html?edit=1">Finish setup</a>
-    </div>
-    <p class="app-lite-note" id="today-guest" hidden>You are not logged in. <a href="login.html?next=today.html">Log in</a> to open your space.</p>
-  </main>`;
+/* ---------- APP SHELL (signed-in area) ---------- */
+function appShell({ title, page, heading, sub, body }) {
   return publicShell({
-    title: 'Today', description: 'Your Personal Life OS space — focus areas, today\'s plan and profile.',
-    page: 'today', bodyClass: 'public-body', main, scripts: SCRIPTS,
+    title, description: 'Personal Life OS — your space.', page, bodyClass: 'public-body app-mode',
+    main: `
+  <div class="app-wrap">
+    <aside class="app-side" aria-label="App navigation">
+      <div class="app-side-user">
+        <span class="app-avatar" id="app-avatar" aria-hidden="true">OS</span>
+        <div><b id="app-user-name">…</b><small id="app-user-email">…</small></div>
+      </div>
+      <div class="app-nav">
+        <a href="today.html" data-nav="today">Today</a>
+        <a href="#" data-nav="timetable" data-soon="1">Timetable <em>soon</em></a>
+        <a href="#" data-nav="study" data-soon="1">Study timer <em>soon</em></a>
+        <a href="#" data-nav="habits" data-soon="1">Habits <em>soon</em></a>
+        <a href="#" data-nav="attendance" data-soon="1">Attendance <em>soon</em></a>
+        <a href="#" data-nav="budget" data-soon="1">Budget <em>soon</em></a>
+      </div>
+      <div class="app-side-foot">
+        <a href="onboarding.html?edit=1">Edit setup</a>
+        <a href="index.html">Public site</a>
+        <button type="button" id="today-logout">Log out</button>
+      </div>
+    </aside>
+    <content class="app-main">
+      <header class="app-head">
+        <div>
+          <span class="tag sage" id="today-tag">Loading…</span>
+          <h1 id="today-hello">${esc(heading)}</h1>
+          <p class="app-sub" id="today-sub">${esc(sub)}</p>
+        </div>
+        <span class="app-date" id="today-date"></span>
+      </header>
+      ${body}
+      <div class="lite-card setup-bar" id="today-setup" hidden style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <span>Your space setup is not finished yet — add your course, goal and focus areas.</span>
+        <a class="btn butter" href="onboarding.html?edit=1">Finish setup</a>
+      </div>
+    </content>
+  </div>
+  <p class="app-lite-note" id="today-guest" hidden>You are not logged in. <a href="login.html?next=today.html">Log in</a> to open your space.</p>`,
+    scripts: SCRIPTS,
   });
+}
+
+/* ---------- TODAY ---------- */
+export function buildToday() {
+  const body = `
+      <div class="lite-card focus-bar" id="card-areas" hidden style="margin-bottom:16px">
+        <span class="focus-label">Focus areas</span>
+        <div class="chip-grid" id="today-areas"></div>
+        <a class="focus-edit" href="onboarding.html?edit=1">Change</a>
+      </div>
+
+      <div class="app-grid">
+        <section class="lite-card app-card" id="card-tasks">
+          <div class="app-card-head"><h3>Today's tasks</h3><span class="app-count" id="tasks-count"></span></div>
+          <form class="app-add" id="task-form" novalidate>
+            <input class="auth2-input" id="task-title" type="text" placeholder="Add a task — e.g. Revise Thermo unit 3" maxlength="200" aria-label="Task title" autocomplete="off">
+            <button class="btn primary sm" type="submit">Add</button>
+          </form>
+          <ul class="task-list" id="task-list"></ul>
+          <p class="app-empty" id="task-empty">No tasks for today yet. Add your first one above.</p>
+          <p class="auth2-note" id="task-msg" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <section class="lite-card app-card" id="card-study" hidden>
+          <div class="app-card-head"><h3>Study timer</h3><span class="app-count">coming in Step 4</span></div>
+          <p class="app-empty">A focused 25-minute timer with a weekly total will live here.</p>
+        </section>
+
+        <section class="lite-card app-card" id="card-blocks">
+          <div class="app-card-head"><h3>Today's timetable</h3><span class="app-count" id="blocks-count"></span></div>
+          <ul class="block-list" id="block-list"></ul>
+          <p class="app-empty" id="block-empty">No classes or study blocks for today yet — the weekly timetable builder arrives in Step 3.</p>
+        </section>
+
+        <section class="lite-card app-card" id="card-profile">
+          <div class="app-card-head"><h3>Your profile</h3><a class="app-count link" href="onboarding.html?edit=1">Edit</a></div>
+          <dl class="lite-dl">
+            <dt>Name</dt><dd id="today-name">—</dd>
+            <dt>Email</dt><dd id="today-email">—</dd>
+            <dt>Course</dt><dd id="today-course">—</dd>
+            <dt>Goal</dt><dd id="today-goal">—</dd>
+          </dl>
+        </section>
+      </div>`;
+  return appShell({ title: 'Today', page: 'today', heading: 'One moment…', sub: 'Your space is loading.', body });
 }
