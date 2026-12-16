@@ -211,7 +211,7 @@ const FAQS = [
   ['Can I export or delete my data?', 'Yes — anytime, from the app or through the Data Requests page. See our Data Requests guide for timelines.'],
   ['Which devices are supported?', 'Any modern phone or computer via the web app / PWA. An Android APK is coming soon, published on GitHub Releases.'],
   ['Is there an AI assistant?', 'Yes — it answers questions from your own records, shows the date range and sources, and never changes a record without your confirmation.'],
-  ['Where is the website hosted?', 'The public website is hosted on GitHub Pages. Accounts and sync run on Supabase (PostgreSQL) with encryption in transit and at rest.'],
+  ['Where is the website hosted?', 'The public website is hosted on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and app data runs on Supabase (PostgreSQL), with encryption in transit and at rest.'],
   ['How do I contact you or raise a grievance?', 'Use the contact page (opens your mail app) or the Grievance Redressal page.'],
 ];
 

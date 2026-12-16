@@ -1,33 +1,38 @@
-/* Personal Life OS — real auth (Supabase) for the public website.
+/* Personal Life OS — real auth (Firebase Authentication) for the public website.
    Pages: signup.html, login.html, verify.html, forgot-password.html, reset-password.html, auth-done.html
 
    Flow:
-   - Signup: metadata { full_name, dob, age_band, guardian_required } → Supabase sends an 8-digit
-     email OTP + confirmation link. Under-18 accounts are held at verify.html (DPDP §9) until a
-     parent/guardian completes verifiable consent (next phase).
-   - Verify: supabase.auth.verifyOtp({ type: 'email', email, token })  (8-digit code from the email)
-   - Login: signInWithPassword → auth-done.html
-   - Forgot: resetPasswordForEmail → email link → reset-password.html → updateUser({ password })
-   - auth-done.html: shows signed-in user + sign out.
+   - Signup: Firebase email/password account → displayName set → verification email with a link
+     back to verify.html (actionCodeSettings) → user clicks link → verify.html applies the code.
+     Under-18 accounts (DPDP §9) are noted for the parental-consent step (next phase).
+   - Login: signInWithEmailAndPassword (unverified emails are sent to verify.html).
+   - Forgot: sendPasswordResetEmail → email link → reset-password.html (?oobCode=…) → new password.
+   - auth-done.html: shows the signed-in user + logout.
 
-   If window.LIFEOS_SUPABASE is missing (config file blocked), preview mode keeps the old
-   simulated behaviour so the site never appears broken. */
+   Database: Supabase Postgres will read the Firebase ID token (Third-Party Auth). Until the DB
+   layer is wired, the profile draft (name, dob, age band) is kept locally under the user's UID.
+   No secrets live in this file — the Firebase web config is public by design. */
 (function () {
   window.LIFEOS_AUTH = true; // tells public.js that real auth handlers are active
   const CFG = window.LIFEOS_SUPABASE || {};
+  const FB = CFG.firebase || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  let client = null;
-  function sb() {
-    if (client) return client;
-    if (!(CFG.url && CFG.key && window.supabase && window.supabase.createClient)) return null;
+  let fbAuth = null;
+  function auth() {
+    if (fbAuth) return fbAuth;
+    if (!(FB.apiKey && FB.projectId && window.firebase)) return null;
     try {
-      client = window.supabase.createClient(CFG.url, CFG.key, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
-      });
-    } catch (e) { client = null; }
-    return client;
+      if (!window.firebase.apps || !window.firebase.apps.length) {
+        window.firebase.initializeApp({
+          apiKey: FB.apiKey, authDomain: FB.authDomain, projectId: FB.projectId,
+          storageBucket: FB.storageBucket, messagingSenderId: FB.messagingSenderId, appId: FB.appId,
+        });
+      }
+      fbAuth = window.firebase.auth();
+      return fbAuth;
+    } catch (e) { fbAuth = null; return null; }
   }
 
   /* ---------- small UI helpers ---------- */
@@ -59,30 +64,41 @@
     const el = msgEl(form, id); if (!el) return;
     el.hidden = false; el.textContent = text;
     el.dataset.tone = tone || 'info';
-    el.className = (el.id === 'age-result' ? 'age-result' : 'auth2-note') + ' ' + (tone || 'info');
+    if (el.id !== 'age-result') el.className = 'auth2-note ' + (tone || 'info');
   }
   function clearMsg(form, id) {
     const el = msgEl(form, id); if (!el) return;
     el.hidden = true; el.textContent = ''; el.dataset.tone = '';
   }
   function friendly(error) {
-    const m = String((error && (error.message || error.error_description)) || error || '').toLowerCase();
-    if (m.includes('rate limit') || m.includes('too many')) return 'Too many attempts — wait a minute and try again.';
-    if (m.includes('invalid login credentials')) return 'Email or password is not right. Try “Forgot password?” if you need a reset.';
-    if (m.includes('email not confirmed') || m.includes('not confirmed')) return 'This email is not verified yet. Enter the code we emailed you on the verify page.';
-    if (m.includes('already registered') || m.includes('already been registered') || m.includes('user already exists')) return 'This email already has an account — log in instead, or reset the password.';
-    if (m.includes('token has expired') || m.includes('expired') || m.includes('invalid token') || m.includes('invalid otp')) return 'That code is wrong or has expired. Request a new code and try again.';
-    if (m.includes('password should be') || m.includes('password is too short')) return 'Password is too short — use at least 8 characters.';
-    if (m.includes('unable to validate email') || m.includes('invalid email') || m.includes('invalid format')) return 'That email address does not look right.';
-    if (m.includes('failed to fetch') || m.includes('network')) return 'Network problem — check your internet and try again.';
-    if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'New signups are paused right now. Please try again later.';
+    const code = String((error && (error.code || error.message)) || '').toLowerCase();
+    const m = String((error && error.message) || '').toLowerCase();
+    if (code.includes('email-already-in-use') || m.includes('already-in-use')) return 'This email already has an account — log in instead, or reset the password.';
+    if (code.includes('invalid-email') || m.includes('invalid-email')) return 'That email address does not look right.';
+    if (code.includes('weak-password') || m.includes('weak-password')) return 'Password is too short — use at least 8 characters.';
+    if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found') || m.includes('invalid-credential')) return 'Email or password is not right. Try “Forgot password?” if you need a reset.';
+    if (code.includes('too-many-requests')) return 'Too many attempts — wait a minute and try again.';
+    if (code.includes('network-request-failed') || m.includes('network')) return 'Network problem — check your internet and try again.';
+    if (code.includes('expired-action-code') || code.includes('invalid-action-code')) return 'That link is old or already used. Request a fresh email and try again.';
+    if (code.includes('user-disabled')) return 'This account has been disabled. Contact support from the grievance page.';
+    if (code.includes('missing-password')) return 'Please enter your password.';
+    if (code.includes('missing-email')) return 'Please enter your email address.';
+    if (code.includes('operation-not-allowed')) return 'Email sign-in is not switched on for this project yet.';
     return (error && error.message) ? error.message : 'Something went wrong — please try again.';
   }
   const PENDING_KEY = 'lifeos_pending_email_v1';
   const rememberPending = (email) => { try { sessionStorage.setItem(PENDING_KEY, email); } catch (e) {} };
   const pendingEmail = () => { try { return sessionStorage.getItem(PENDING_KEY) || ''; } catch (e) { return ''; } };
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-  const nextPage = (p) => p; // relative links on the same site
+  const ABS = (page) => ((CFG.siteUrl || '') + page);
+
+  /* local profile draft (name / dob / age band) keyed by Firebase UID — synced to the DB later */
+  function saveDraft(uid, data) {
+    try { if (uid) localStorage.setItem('lifeos_profile_v1_' + uid, JSON.stringify(data)); } catch (e) {}
+  }
+  function loadDraft(uid) {
+    try { return JSON.parse(localStorage.getItem('lifeos_profile_v1_' + uid) || 'null'); } catch (e) { return null; }
+  }
 
   /* ---------- password eye ---------- */
   function initEye() {
@@ -99,7 +115,7 @@
     }));
   }
 
-  /* ---------- illustration slides + social toast (same as before) ---------- */
+  /* ---------- illustration slides + social toast ---------- */
   function initSlides() {
     const host = $('.auth2-right'); if (!host) return;
     const slides = $$('.auth2-slide', host); const dots = $$('.auth2-dots button', host);
@@ -180,42 +196,24 @@
       if (age === null) { showMsg(form, 'Please enter your date of birth — we need it for the age check (DPDP Act 2023).', 'err', 'signup-msg'); $('#dob').focus(); return; }
       if (terms && !terms.checked) { showMsg(form, 'Please accept the Terms and Privacy Policy to continue.', 'err', 'signup-msg'); return; }
 
-      const c = sb();
-      if (!c) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'signup-msg'); return; }
+      const a = auth();
+      if (!a) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'signup-msg'); return; }
 
       const minor = age < 18;
       rememberPending(email);
       setBusy(btn, true, 'Creating account');
       try {
-        const { data, error } = await c.auth.signUp({
-          email, password: pass,
-          options: {
-            emailRedirectTo: (CFG.siteUrl || '') + 'auth-done.html',
-            data: {
-              full_name: name,
-              dob: dobVal,
-              age_band: minor ? 'under18' : 'adult',
-              guardian_required: minor ? true : false,
-            },
-          },
-        });
-        if (error) { setBusy(btn, false); showMsg(form, friendly(error), 'err', 'signup-msg'); return; }
-        // If the email is already registered, Supabase returns an empty identities array
-        const existing = data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0;
-        if (existing) {
-          setBusy(btn, false);
-          showMsg(form, 'This email already has an account — log in instead, or reset the password.', 'err', 'signup-msg');
-          return;
-        }
-        // If confirmation is ever turned off server-side, the user is already signed in
-        if (data && data.session) {
-          window.location.href = minor ? 'parental-consent.html' : 'auth-done.html';
-          return;
-        }
+        const cred = await a.createUserWithEmailAndPassword(email, pass);
+        const user = cred.user;
+        try { await user.updateProfile({ displayName: name }); } catch (e2) {}
+        saveDraft(user.uid, { full_name: name, dob: dobVal, age_band: minor ? 'under18' : 'adult', guardian_required: minor });
+        try {
+          await user.sendEmailVerification({ url: ABS('verify.html'), handleCodeInApp: false });
+        } catch (e3) { /* account exists; user can resend from verify page */ }
         setBusy(btn, false);
         showMsg(form, minor
-          ? 'Check your inbox — enter the code we emailed you. After that, a parent or guardian completes consent (DPDP §9) before the account opens.'
-          : 'Account created — check your inbox for the 8-digit code (or the confirmation link).', 'ok', 'signup-msg');
+          ? 'Account created — we emailed a verification link. After verifying, a parent or guardian completes consent (DPDP §9) before the account opens.'
+          : 'Account created — check your inbox for a verification link.', 'ok', 'signup-msg');
         setTimeout(() => { window.location.href = 'verify.html' + (minor ? '#under18' : ''); }, 700);
       } catch (err) {
         setBusy(btn, false); showMsg(form, friendly(err), 'err', 'signup-msg');
@@ -223,62 +221,77 @@
     });
   }
 
-  /* ---------- VERIFY (8-digit code) ---------- */
+  /* ---------- VERIFY (email link; applied on this page via ?mode=verifyEmail&oobCode=…) ---------- */
   function initVerify() {
     const form = $('#verify-form'); if (!form) return;
-    const btn = $('#verify-submit');
-    const codeInput = $('#v-code');
+    const btn = $('#verify-check');
+    const resend = $('#verify-resend');
     const emailShow = $('#verify-email');
     const pending = pendingEmail();
-    if (emailShow) emailShow.textContent = pending || 'your email';
+    if (emailShow) emailShow.textContent = pending || 'your inbox';
     const emailWrap = $('#v-emailwrap'); const emailInput = $('#v-email');
-    if (!pending && emailWrap) { emailWrap.hidden = false; if (emailInput) emailInput.value = ''; }
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearMsg(form, 'verify-msg');
-      const email = pending || (($('#v-email') || {}).value || '').trim().toLowerCase();
-      const token = (codeInput && codeInput.value || '').replace(/\s+/g, '');
-      if (!emailOk(email)) { showMsg(form, 'We lost track of which email to verify — go back to signup, or enter your email below.', 'err', 'verify-msg'); return; }
-      if (!/^\d{6,10}$/.test(token)) { showMsg(form, 'Enter the 8-digit code from the email.', 'err', 'verify-msg'); codeInput && codeInput.focus(); return; }
-      const c = sb();
-      if (!c) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'verify-msg'); return; }
+    if (!pending && emailWrap) { emailWrap.hidden = false; }
+
+    const a = auth();
+    const params = new URLSearchParams(window.location.search);
+    const oobCode = params.get('oobCode');
+
+    if (a && oobCode && params.get('mode') === 'verifyEmail') {
       setBusy(btn, true, 'Verifying');
-      try {
-        const { data, error } = await c.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) {
-          setBusy(btn, false);
-          showMsg(form, friendly(error), 'err', 'verify-msg');
-          return;
-        }
-        const meta = (data && data.user && data.user.user_metadata) || {};
+      a.applyActionCode(oobCode).then(async () => {
         setBusy(btn, false);
-        if (meta.guardian_required || meta.age_band === 'under18') {
-          showMsg(form, 'Email verified. Because this account is under 18, a parent or guardian now needs to give verifiable consent (DPDP Act §9) before the account opens.', 'ok', 'verify-msg');
-          setTimeout(() => { window.location.href = 'parental-consent.html'; }, 900);
-        } else {
-          showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
-          setTimeout(() => { window.location.href = 'auth-done.html'; }, 600);
-        }
-      } catch (err) {
-        setBusy(btn, false); showMsg(form, friendly(err), 'err', 'verify-msg');
+        const u = a.currentUser;
+        if (u) { try { await u.reload(); } catch (e) {} }
+        showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
+        setTimeout(() => { window.location.href = (a.currentUser && a.currentUser.uid && (loadDraft(a.currentUser.uid) || {}).guardian_required) ? 'parental-consent.html' : 'auth-done.html'; }, 900);
+      }).catch((err) => {
+        setBusy(btn, false);
+        showMsg(form, friendly(err) + ' You can request a fresh link below.', 'err', 'verify-msg');
+      });
+    } else if (a && oobCode && params.get('mode') === 'resetPassword') {
+      window.location.replace('reset-password.html' + window.location.search);
+      return;
+    }
+
+    if (btn) btn.addEventListener('click', async () => {
+      clearMsg(form, 'verify-msg');
+      if (!a) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'verify-msg'); return; }
+      const u = a.currentUser;
+      if (!u) {
+        showMsg(form, 'Open the verification link on this device, or log in after verifying.', 'err', 'verify-msg');
+        return;
       }
+      setBusy(btn, true, 'Checking');
+      try {
+        await u.reload();
+        setBusy(btn, false);
+        if (u.emailVerified) {
+          const draft = loadDraft(u.uid) || {};
+          showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
+          setTimeout(() => { window.location.href = draft.guardian_required ? 'parental-consent.html' : 'auth-done.html'; }, 500);
+        } else {
+          showMsg(form, 'Not verified yet — open the link from the email first, then tap “I’ve clicked the link”.', 'err', 'verify-msg');
+        }
+      } catch (err) { setBusy(btn, false); showMsg(form, friendly(err), 'err', 'verify-msg'); }
     });
-    const resend = $('#verify-resend');
+
     if (resend) resend.addEventListener('click', async (e) => {
       e.preventDefault(); clearMsg(form, 'verify-msg');
-      const email = pending || (($('#v-email') || {}).value || '').trim().toLowerCase();
-      if (!emailOk(email)) { showMsg(form, 'Enter the email address you signed up with.', 'err', 'verify-msg'); emailInput && emailInput.focus(); return; }
-      const c = sb(); if (!c) return;
+      if (!a) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'verify-msg'); return; }
+      const u = a.currentUser;
+      if (!u) {
+        showMsg(form, 'Log in with your email and password first, then we can resend the link.', 'err', 'verify-msg');
+        return;
+      }
       resend.textContent = 'Sending…';
       try {
-        const { error } = await c.auth.resend({ type: 'signup', email, options: { emailRedirectTo: (CFG.siteUrl || '') + 'auth-done.html' } });
-        resend.textContent = 'Resend code';
-        if (error) { showMsg(form, friendly(error), 'err', 'verify-msg'); return; }
-        showMsg(form, 'A fresh code is on its way to ' + email + '.', 'ok', 'verify-msg');
-      } catch (err) { resend.textContent = 'Resend code'; showMsg(form, friendly(err), 'err', 'verify-msg'); }
-    });
-    if (codeInput) codeInput.addEventListener('input', () => {
-      codeInput.value = codeInput.value.replace(/[^\d]/g, '').slice(0, 10);
+        await u.sendEmailVerification({ url: ABS('verify.html'), handleCodeInApp: false });
+        resend.textContent = 'Resend email';
+        showMsg(form, 'A fresh verification link is on its way to ' + (u.email || pending) + '.', 'ok', 'verify-msg');
+      } catch (err) {
+        resend.textContent = 'Resend email';
+        showMsg(form, friendly(err), 'err', 'verify-msg');
+      }
     });
   }
 
@@ -293,15 +306,22 @@
       const pass = ($('#login-pass') || {}).value || '';
       if (!emailOk(email)) { showMsg(form, 'Please enter your email address.', 'err', 'login-msg'); $('#login-email').focus(); return; }
       if (!pass) { showMsg(form, 'Please enter your password.', 'err', 'login-msg'); $('#login-pass').focus(); return; }
-      const c = sb();
-      if (!c) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'login-msg'); return; }
+      const a = auth();
+      if (!a) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'login-msg'); return; }
       setBusy(btn, true, 'Logging in');
       try {
-        const { data, error } = await c.auth.signInWithPassword({ email, password: pass });
-        if (error) { setBusy(btn, false); showMsg(form, friendly(error), 'err', 'login-msg'); return; }
-        const meta = (data && data.user && data.user.user_metadata) || {};
+        const cred = await a.signInWithEmailAndPassword(email, pass);
+        const u = cred.user;
+        if (!u.emailVerified) {
+          setBusy(btn, false);
+          rememberPending(email);
+          showMsg(form, 'This email is not verified yet — taking you to the verification page…', 'err', 'login-msg');
+          setTimeout(() => { window.location.href = 'verify.html'; }, 800);
+          return;
+        }
+        const draft = loadDraft(u.uid) || {};
         setBusy(btn, false);
-        if (meta.guardian_required || meta.age_band === 'under18') {
+        if (draft.guardian_required) {
           showMsg(form, 'This account is under 18 — parent consent still has to be completed. Taking you there now…', 'ok', 'login-msg');
           setTimeout(() => { window.location.href = 'parental-consent.html'; }, 700);
           return;
@@ -323,29 +343,39 @@
       clearMsg(form, 'forgot-msg');
       const email = (($('#fp-email') || {}).value || '').trim().toLowerCase();
       if (!emailOk(email)) { showMsg(form, 'Please enter your email address.', 'err', 'forgot-msg'); $('#fp-email').focus(); return; }
-      const c = sb(); if (!c) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'forgot-msg'); return; }
+      const a = auth(); if (!a) { showMsg(form, 'Connection is not configured right now — please try again in a moment.', 'err', 'forgot-msg'); return; }
       setBusy(btn, true, 'Sending link');
       try {
-        const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: (CFG.siteUrl || '') + 'reset-password.html' });
+        await a.sendPasswordResetEmail(email, { url: ABS('reset-password.html'), handleCodeInApp: false });
         setBusy(btn, false);
-        if (error) { showMsg(form, friendly(error), 'err', 'forgot-msg'); return; }
         showMsg(form, 'If that email belongs to an account, a reset link is on its way. Open it on this device to choose a new password.', 'ok', 'forgot-msg');
-      } catch (err) { setBusy(btn, false); showMsg(form, friendly(err), 'err', 'forgot-msg'); }
+      } catch (err) {
+        setBusy(btn, false);
+        const code = String((err && err.code) || '');
+        if (code.includes('user-not-found')) {
+          // Don't reveal whether an account exists
+          showMsg(form, 'If that email belongs to an account, a reset link is on its way. Open it on this device to choose a new password.', 'ok', 'forgot-msg');
+        } else showMsg(form, friendly(err), 'err', 'forgot-msg');
+      }
     });
   }
 
-  /* ---------- RESET PASSWORD (arrive from the email link) ---------- */
+  /* ---------- RESET PASSWORD (arrive from the email link: ?mode=resetPassword&oobCode=…) ---------- */
   function initReset() {
     const form = $('#reset-form'); if (!form) return;
     const btn = $('#reset-submit');
-    const c = sb();
-    if (!c) { showMsg(form, 'Connection is not configured right now.', 'err', 'reset-msg'); return; }
-    let ready = false;
-    // Supabase puts the recovery session in the URL (hash or ?code=). The client picks it up on load.
-    c.auth.getSession().then(({ data }) => {
-      if (data && data.session) { ready = true; return; }
-      // If PKCE code is still being exchanged, listen for the auth event.
-      c.auth.onAuthStateChange((evt, session) => { if (session) ready = true; });
+    const a = auth();
+    if (!a) { showMsg(form, 'Connection is not configured right now.', 'err', 'reset-msg'); return; }
+    const params = new URLSearchParams(window.location.search);
+    const oobCode = params.get('oobCode');
+    if (!oobCode) {
+      showMsg(form, 'This page needs the reset link from your email. Request a fresh link from “Forgot password?”.', 'err', 'reset-msg');
+      return;
+    }
+    a.verifyPasswordResetCode(oobCode).then((email) => {
+      const note = $('#reset-email'); if (note) note.textContent = email || '';
+    }).catch((err) => {
+      showMsg(form, friendly(err) + ' Request a fresh link from “Forgot password?”.', 'err', 'reset-msg');
     });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -354,18 +384,12 @@
       const p2 = ($('#rp-pass2') || {}).value || '';
       if (p1.length < 8) { showMsg(form, 'Password needs at least 8 characters.', 'err', 'reset-msg'); return; }
       if (p1 !== p2) { showMsg(form, 'Both passwords need to match.', 'err', 'reset-msg'); return; }
-      const { data: sess } = await c.auth.getSession();
-      if (!sess || !sess.session) {
-        showMsg(form, 'This reset link has expired or was already used. Request a fresh link from “Forgot password?”.', 'err', 'reset-msg');
-        return;
-      }
       setBusy(btn, true, 'Saving');
       try {
-        const { error } = await c.auth.updateUser({ password: p1 });
+        await a.confirmPasswordReset(oobCode, p1);
         setBusy(btn, false);
-        if (error) { showMsg(form, friendly(error), 'err', 'reset-msg'); return; }
-        showMsg(form, 'Password updated. You are logged in — taking you to your dashboard…', 'ok', 'reset-msg');
-        setTimeout(() => { window.location.href = 'auth-done.html'; }, 700);
+        showMsg(form, 'Password updated — you can log in with it now.', 'ok', 'reset-msg');
+        setTimeout(() => { window.location.href = 'login.html'; }, 900);
       } catch (err) { setBusy(btn, false); showMsg(form, friendly(err), 'err', 'reset-msg'); }
     });
   }
@@ -375,12 +399,11 @@
     const nameEl = $('#done-name'); if (!nameEl) return;
     const emailEl = $('#done-email');
     const outBtn = $('#done-logout');
-    const c = sb();
-    if (!c) { nameEl.textContent = 'Signed in'; return; }
-    c.auth.getSession().then(({ data }) => {
-      const s = data && data.session;
+    const a = auth();
+    if (!a) { nameEl.textContent = 'Signed out'; return; }
+    a.onAuthStateChanged((user) => {
       const tag = $('#done-tag'); const sub = $('#done-sub');
-      if (!s) {
+      if (!user) {
         nameEl.textContent = 'You are not logged in';
         if (tag) { tag.textContent = 'Signed out'; tag.className = 'tag'; }
         if (sub) sub.textContent = 'Log in to pick up where you left off.';
@@ -390,20 +413,20 @@
         const box = $('#done-box'); if (box) box.classList.add('guest');
         return;
       }
-      const meta = (s.user && s.user.user_metadata) || {};
+      const draft = loadDraft(user.uid) || {};
+      const name = user.displayName || draft.full_name || '';
       if (tag) tag.textContent = 'Signed in';
       if (sub) sub.textContent = 'You’re logged in to Personal Life OS. The full app is the next build phase — your account is ready for it.';
-      nameEl.textContent = meta.full_name ? ('Welcome, ' + meta.full_name + '!') : 'Welcome!';
-      if (emailEl) emailEl.textContent = (s.user && s.user.email) || '';
+      nameEl.textContent = name ? ('Welcome, ' + name + '!') : 'Welcome!';
+      if (emailEl) emailEl.textContent = user.email || '';
       if (outBtn) outBtn.hidden = false;
       const fine = $('#done-fine');
-      if (fine) fine.innerHTML = 'Please verify your email if you haven’t already — <a href="verify.html">enter the code here</a>. · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a>';
-      if (meta.age_band === 'under18') {
-        const note = $('#done-age-note'); if (note) note.hidden = false;
-      }
+      if (fine) fine.innerHTML = (user.emailVerified ? '' : 'Please verify your email — <a href="verify.html">open the verify page</a>. · ')
+        + '<a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a>';
+      if (draft.guardian_required) { const note = $('#done-age-note'); if (note) note.hidden = false; }
     });
     if (outBtn) outBtn.addEventListener('click', async () => {
-      await c.auth.signOut();
+      await a.signOut();
       window.location.href = 'login.html';
     });
   }

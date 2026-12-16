@@ -427,7 +427,7 @@ export function buildLogin() {
       })}
     </div>
   </main>`;
-  return publicShell({ title: 'Log in', description: 'Log in to Personal Life OS — your timetable, study timer, habits and budget in one calm place.', page: 'login', bodyClass: 'auth-body', main, scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'] });
+  return publicShell({ title: 'Log in', description: 'Log in to Personal Life OS — your timetable, study timer, habits and budget in one calm place.', page: 'login', bodyClass: 'auth-body', main, scripts: ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'] });
 }
 
 export function buildSignup() {
@@ -475,5 +475,5 @@ export function buildSignup() {
       })}
     </div>
   </main>`;
-  return publicShell({ title: 'Create account', description: 'Create your free Personal Life OS account with a DPDP-safe date-of-birth age check.', page: 'signup', bodyClass: 'auth-body', main, scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'] });
+  return publicShell({ title: 'Create account', description: 'Create your free Personal Life OS account with a DPDP-safe date-of-birth age check.', page: 'signup', bodyClass: 'auth-body', main, scripts: ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js'] });
 }
