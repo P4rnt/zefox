@@ -133,7 +133,7 @@ modules.forEach((m, mi) => {
   const tint = m.tint === 'lav' ? 'lavender' : m.tint;
   const cards = m.screens.map((s, si) => `
     <button class="screen-card" type="button" data-screen-card="${s.id}" style="--tint:var(--${tint})" aria-label="Open ${esc(s.name)} screen blueprint">
-      <div class="shot" data-shot="${s.id}"><span class="ph">${s.id}</span></div>
+      <div class="shot" data-shot="${s.id}"><img src="gallery/${s.id}.png" alt="${esc(s.name)} screen preview" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="ph" style="display:none">${s.id}</span></div>
       <div class="meta">
         <span class="sid">${s.id}</span>
         <span class="sname">${esc(s.name)}</span>
@@ -154,7 +154,7 @@ modules.forEach((m, mi) => {
       <div class="row" style="margin-bottom:14px">
         <span class="tag ${m.tint}">Module ${m.num}</span>
         <span class="tag plain">${m.count} screens</span>
-        <span class="tag plain">${inlineIcon(m.icon, 14)} ${esc(m.icon)}</span>
+        <span class="tag plain">Module ${m.num} of 21</span>
       </div>
       <h1 class="h1">${esc(m.name)}</h1>
       <p class="lede">${esc(m.desc)}</p>
