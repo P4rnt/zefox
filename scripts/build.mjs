@@ -3,7 +3,10 @@
    Pages: index, template, gallery, database, docs, 21 module pages, 152 screen deep-links. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ROOT, DIST, readModules, write, copyPublic, shell, esc, inlineIcon } from './lib/html.mjs';
+import { ROOT, DIST, readModules, write, copyPublic, shell, publicShell, esc, inlineIcon } from './lib/html.mjs';
+import { buildLanding, buildLogin, buildSignup } from '../src/pages/public-pages.mjs';
+import { buildFeatures, buildPricing, buildAbout, buildDownload, buildFaq } from '../src/pages/public-info.mjs';
+import { buildVerify, buildForgot, buildParentalConsent, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildContact } from '../src/pages/public-auth.mjs';
 
 const modules = readModules();
 const screensTotal = modules.reduce((n, m) => n + m.screens.length, 0);
@@ -23,7 +26,7 @@ modules.forEach((m) => m.screens.forEach((s) => {
 write('assets/js/screens.js', `window.LIFEOS_SCREEN_DATA = ${JSON.stringify(screenData)};\n`);
 
 /* ====================================================================== */
-/* 1. HOME                                                                 */
+/* 1. PUBLIC LANDING (top-level) + APP LANDING (app/app.html)              */
 /* ====================================================================== */
 const homeModulesHTML = modules.map((m) => `
   <a class="mod-tile" href="module-${m.slug}.html" style="--tint:var(--${m.tint === 'lav' ? 'lavender' : m.tint})">
@@ -33,22 +36,45 @@ const homeModulesHTML = modules.map((m) => `
     <div class="mod-foot"><span class="go">${m.count} screens</span><span class="arrow">${inlineIcon('arrow', 14)}</span></div>
   </a>`).join('');
 
-const home = shell({
-  title: 'One calm place for your whole life',
-  description: 'Personal Life OS — 21 modules, 152 screens, offline-first and cloud-synced. Design system taken from a free Canva editorial planner template.',
+write('index.html', buildLanding(modules));
+write('login.html', buildLogin());
+write('signup.html', buildSignup());
+write('verify.html', buildVerify());
+write('forgot-password.html', buildForgot());
+write('parental-consent.html', buildParentalConsent());
+write('privacy.html', buildPrivacy());
+write('terms.html', buildTerms());
+write('cookies.html', buildCookies());
+write('children-privacy.html', buildChildrenPrivacy());
+write('data-requests.html', buildDataRequests());
+write('security.html', buildSecurity());
+write('grievance.html', buildGrievance());
+write('disclaimer.html', buildDisclaimer());
+write('contact.html', buildContact());
+write('features.html', buildFeatures(modules));
+write('pricing.html', buildPricing());
+write('about.html', buildAbout());
+write('download.html', buildDownload());
+write('faq.html', buildFaq());
+
+/* App shell overview (the old home, now inside the app design-space with sidebar) */
+const appHome = shell({
+  title: 'App design space',
+  description: 'Personal Life OS app design space — 21 modules, 152 screens, template and database blueprint.',
   page: 'home',
-  crumbs: `<a href="index.html">Home</a>`,
+  crumbs: `<a href="app.html">App</a> · <span>Overview</span>`,
   main: `
   <main class="page wide" id="main">
     <section class="hero">
       <div class="hero-split">
         <div>
           <div class="eyebrow">
-            <span class="tag butter">Master blueprint v1.0</span>
+            <span class="tag butter">App design space</span>
             <span class="tag plain">21 modules · 152 screens</span>
+            <span class="tag plain"><a href="index.html" style="text-decoration:none">← Public website</a></span>
           </div>
-          <h1 class="hero-title">One <em>calm</em> place for your <em>whole</em> life</h1>
-          <p class="hero-sub">Plan, track and review academics, habits, study, travel, wellness, goals, projects, notes and money — from a single daily command centre that works offline and syncs when online.</p>
+          <h1 class="hero-title">Design <em>blueprint</em> workspace</h1>
+          <p class="hero-sub">Every screen, module and token of the Personal Life OS app design — the workspace behind the public website. This is the work-in-progress view; visitors start at the public landing page.</p>
           <div class="hero-actions">
             <a class="btn primary lg" href="gallery.html">${inlineIcon('grid', 18)}Explore the 152-screen gallery</a>
             <a class="btn butter lg" href="template.html">${inlineIcon('palette', 18)}See the template first</a>
@@ -68,22 +94,6 @@ const home = shell({
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-head">
-        <div class="left">
-          <div class="kicker">Design authority</div>
-          <h2>First, the <em>template</em>.</h2>
-          <p>Every page on this site follows the same free Canva template: cream paper with a graph-paper grid, butter / blush / sage / peach pastel blocks, black rules, marker headings and doodle stickers. Nothing drifts from it.</p>
-        </div>
-        <a class="btn" href="template.html">Open template &amp; tokens ${inlineIcon('arrow', 16)}</a>
-      </div>
-      <div class="grid cols-wide">
-        <div class="card sticker" style="background:var(--butter)"><div class="kicker">Template source</div><h3 class="h3">“Yellow Beige Pastel Cute Weekly Planner” — Canva free planner template</h3><p class="muted" style="font-size:var(--fs-small);margin:8px 0 0">Sampled palette: cream paper #FDF9F0, butter #FBE9A6, blush #F9D9E1, sage #D7ECDC, peach #FBE0C6, sky #DCE9FB, lavender #E5E0FB, coral #F9B8AE, ink #141414.</p></div>
-        <div class="card sticker" style="position:relative"><span class="paper-clip"></span><div class="kicker">Typography</div><h3 class="h3">Marker display + editorial serif italic</h3><p class="muted" style="font-size:var(--fs-small);margin:8px 0 0">Oversized black headings (Archivo Black), serif italic editorial titles (Playfair Display), clean body (Space Grotesk) and hand-drawn notes (Caveat).</p></div>
-        <div class="card sticker" style="background:var(--sage)"><div class="kicker">Planner geometry</div><h3 class="h3">Thin black rules &amp; structured planner grids</h3><p class="muted" style="font-size:var(--fs-small);margin:8px 0 0">Calendars, timetables and habit checklists keep the template's visual logic — 1.5px black borders, dotted dividers, 16–24px radii, 2–4px sticker shadows.</p></div>
-      </div>
-    </section>
-
     <section class="section" id="modules">
       <div class="section-head">
         <div class="left">
@@ -95,36 +105,10 @@ const home = shell({
       </div>
       <div class="mod-grid">${homeModulesHTML}</div>
     </section>
-
-    <section class="section">
-      <div class="section-head">
-        <div class="left">
-          <div class="kicker">Platform</div>
-          <h2>Offline-first, <em>cloud-synced</em></h2>
-          <p>Built as one shared codebase for Android APK, responsive web and PWA — SQLite on Android, IndexedDB on web, Supabase for auth, PostgreSQL, storage and edge functions.</p>
-        </div>
-      </div>
-      <div class="grid cols-4">
-        <div class="stat tint-butter"><div class="stat-label">Local writes</div><div class="stat-value">Instant</div><div class="stat-sub">UI updates before sync</div></div>
-        <div class="stat tint-blush"><div class="stat-label">Outbox</div><div class="stat-value">Durable</div><div class="stat-sub">Idempotent retry queue</div></div>
-        <div class="stat tint-sage"><div class="stat-label">Conflicts</div><div class="stat-value">Visible</div><div class="stat-sub">Version + user review</div></div>
-        <div class="stat tint-sky"><div class="stat-label">AI writes</div><div class="stat-value">Confirmed</div><div class="stat-sub">Suggest, never overwrite</div></div>
-      </div>
-      <div class="card sticker" style="margin-top:24px;background:var(--paper-deep)">
-        <div class="row between">
-          <div>
-            <div class="kicker">Where this lives</div>
-            <h3 class="h3" style="margin-bottom:4px">Hosted free on GitHub Pages</h3>
-            <p class="muted" style="margin:0;font-size:var(--fs-small)">Push to <span class="mono">main</span> → the Pages workflow builds this site and publishes it at <span class="mono">https://p4rnt.github.io/zefox/</span>. The same URL is set as the repository homepage.</p>
-          </div>
-          <a class="btn primary" href="docs.html#pages">Hosting guide ${inlineIcon('arrow', 16)}</a>
-        </div>
-      </div>
-    </section>
   </main>`,
   scripts: ['assets/js/app.js'],
 });
-write('index.html', home);
+write('app.html', appHome);
 
 /* ====================================================================== */
 /* 2. MODULE PAGES                                                         */
@@ -565,11 +549,34 @@ write('docs.html', docsPage);
 /* 7. favicon + manifest + 404                                             */
 /* ====================================================================== */
 write('assets/img/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#fbe9a6" stroke="#141414" stroke-width="4"/><text x="32" y="42" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="26" fill="#141414">OS</text></svg>\n`);
-write('404.html', shell({
+write('404.html', publicShell({
   title: 'Page not found', description: 'The page you were looking for does not exist.', page: '404',
-  crumbs: `<a href="index.html">Home</a> · <span>Not found</span>`,
-  main: `<main class="page"><div class="hero"><h1 class="hero-title">Lost <em>page</em></h1><p class="hero-sub">That page is not part of the 152-screen inventory. Head back to the gallery.</p><div class="hero-actions"><a class="btn primary lg" href="index.html">Home</a><a class="btn butter lg" href="gallery.html">152-screen gallery</a></div></div></main>`,
-  scripts: ['assets/js/app.js'],
+  main: `<main class="legal-page" id="main"><div class="legal-head"><span class="tag blush">404</span><h1>Lost <em>page</em>.</h1><p class="legal-meta">That address isn’t on this site. Try the landing page, the module explorer, or the 152-screen gallery instead.</p></div><div class="row"><a class="btn primary pill-lg" href="index.html">Go to home</a><a class="btn pill-lg" href="gallery.html">152-screen gallery</a><a class="btn pill-lg" href="index.html#modules">Explore modules</a></div></main>`,
 }));
+
+/* ====================================================================== */
+/* 8. SEO: sitemap.xml + robots.txt + manifest.json                        */
+/* ====================================================================== */
+const SITE = 'https://p4rnt.github.io/zefox';
+const TODAY = '2026-12-16';
+const publicPages = ['', 'features.html', 'pricing.html', 'about.html', 'download.html', 'faq.html', 'contact.html',
+  'signup.html', 'login.html', 'verify.html', 'forgot-password.html', 'parental-consent.html',
+  'privacy.html', 'terms.html', 'cookies.html', 'children-privacy.html', 'data-requests.html', 'security.html', 'grievance.html', 'disclaimer.html',
+  'template.html', 'gallery.html', 'database.html', 'docs.html', 'app.html',
+  ...modules.map((m) => `module-${m.slug}.html`)];
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${publicPages.map((p) => `  <url><loc>${SITE}/${p}</loc><lastmod>${TODAY}</lastmod><priority>${p === '' ? '1.0' : (p.endsWith('gallery.html') || p.startsWith('module-') ? '0.7' : '0.6')}</priority></url>`).join('\n')}
+</urlset>
+`);
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+write('manifest.json', JSON.stringify({
+  name: 'Personal Life OS — by Zefox',
+  short_name: 'Life OS',
+  description: 'One calm planner: 21 modules, 152 designed screens, offline-first and cloud-synced.',
+  start_url: './index.html', scope: './', display: 'standalone',
+  background_color: '#fdf9f0', theme_color: '#fdf9f0', lang: 'en-IN',
+  icons: [{ src: 'assets/img/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
+}, null, 2) + '\n');
 
 console.log(`✅ Built ${modules.length} module pages + home, template, gallery, database, docs, 404 (${screensTotal} screens) → ${DIST}`);
