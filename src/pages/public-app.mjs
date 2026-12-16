@@ -105,7 +105,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <a href="today.html" data-nav="today" class="${active === 'today' ? 'on' : ''}">Today</a>
         <a href="timetable.html" data-nav="timetable" class="${active === 'timetable' ? 'on' : ''}">Timetable</a>
         <a href="tasks.html" data-nav="tasks" class="${active === 'tasks' ? 'on' : ''}">Tasks</a>
-        <a href="#" data-nav="study" data-soon="1">Study timer <em>soon</em></a>
+        <a href="study.html" data-nav="study" class="${active === 'study' ? 'on' : ''}">Study timer</a>
         <a href="#" data-nav="habits" data-soon="1">Habits <em>soon</em></a>
         <a href="#" data-nav="attendance" data-soon="1">Attendance <em>soon</em></a>
         <a href="#" data-nav="budget" data-soon="1">Budget <em>soon</em></a>
@@ -159,8 +159,10 @@ export function buildToday() {
         </section>
 
         <section class="lite-card app-card" id="card-study" hidden>
-          <div class="app-card-head"><h3>Study timer</h3><span class="app-count">coming in Step 4</span></div>
-          <p class="app-empty">A focused 25-minute timer with a weekly total will live here.</p>
+          <div class="app-card-head"><h3>Study timer</h3><span class="app-count" id="today-study-total"></span></div>
+          <p class="app-empty" id="today-study-empty">Start a locked focus session and your minutes land here.</p>
+          <ul class="block-list" id="today-study-list"></ul>
+          <a class="btn butter sm" href="study.html" style="margin-top:10px;display:inline-flex">Open study timer</a>
         </section>
 
         <section class="lite-card app-card" id="card-blocks">
@@ -257,4 +259,79 @@ export function buildTasks() {
         </section>
       </div>`;
   return appShell({ title: 'Tasks', page: 'tasks', heading: 'Tasks', sub: 'Everything you need to get done.', body, active: 'tasks' });
+}
+
+
+/* ---------- STUDY TIMER (Step 4) ---------- */
+export function buildStudy() {
+  const body = `
+      <div class="st-layout">
+        <section class="st-stage lite-card" aria-live="polite">
+          <div class="st-ring-wrap">
+            <svg class="st-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="st-ring-bg" cx="110" cy="110" r="96"></circle>
+              <circle class="st-ring-fg" id="st-ring-fg" cx="110" cy="110" r="96"></circle>
+            </svg>
+            <div class="st-readout">
+              <div class="st-time" id="st-time">25:00</div>
+              <div class="st-state" id="st-state">Ready to focus</div>
+              <div class="st-lock" id="st-lock">LOCKED</div>
+            </div>
+          </div>
+
+          <div class="st-setup" id="st-setup">
+            <div class="st-presets" id="st-presets" role="group" aria-label="Session length">
+              <button type="button" data-preset="15">15 min</button>
+              <button type="button" data-preset="25" class="on">25 min</button>
+              <button type="button" data-preset="45">45 min</button>
+              <button type="button" data-preset="60">1 hour</button>
+              <button type="button" data-preset="custom">Custom</button>
+            </div>
+            <div class="st-custom" id="st-custom" hidden>
+              <label class="tt-lab">Minutes <input class="auth2-input" id="st-custom-min" type="number" min="5" max="180" step="5" value="30"></label>
+            </div>
+            <div class="st-fields">
+              <label class="tt-lab">What are you studying? <small>(optional)</small>
+                <input class="auth2-input" id="st-label" type="text" maxlength="60" placeholder="e.g. Thermodynamics — unit 3" autocomplete="off">
+              </label>
+              <label class="tt-lab">Subject <small>(optional)</small>
+                <input class="auth2-input" id="st-subject" type="text" maxlength="40" placeholder="e.g. Physics" autocomplete="off">
+              </label>
+            </div>
+            <label class="auth2-checkrow st-strict">
+              <input type="checkbox" id="st-strict">
+              <span><b>Strict mode (lock)</b> — once you start, the only way out is to finish. No pause, no cancel. Until then the timer stays locked to this tab.</span>
+            </label>
+            <button class="auth2-submit st-start" type="button" id="st-start">Start focus lock</button>
+            <p class="auth2-fine" style="text-align:left">Keep this tab open during a session. If you switch away or close it, the session ends and is saved as unfinished in strict mode.</p>
+          </div>
+
+          <div class="st-running" id="st-running" hidden>
+            <div class="st-run-actions">
+              <button class="btn" type="button" id="st-pause">Pause</button>
+              <button class="btn" type="button" id="st-giveup" hidden>End session</button>
+              <button class="btn butter" type="button" id="st-add5">+5 min</button>
+            </div>
+            <p class="st-strict-note" id="st-strict-note" hidden>Strict lock is on — you can only add time, not reduce it. Ending early marks the session as incomplete.</p>
+            <button class="auth2-submit st-start" type="button" id="st-stop" hidden>Stop &amp; save session</button>
+          </div>
+          <p class="auth2-note" id="st-msg" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <aside class="st-side">
+          <section class="lite-card app-card">
+            <div class="app-card-head"><h3>This week</h3><span class="app-count" id="st-week-total"></span></div>
+            <div class="st-week-chart" id="st-week-chart" aria-hidden="true"></div>
+            <p class="app-empty" id="st-week-empty">Finish a session and your week appears here.</p>
+          </section>
+          <section class="lite-card app-card">
+            <div class="app-card-head"><h3>Recent sessions</h3><span class="app-count" id="st-session-count"></span></div>
+            <ul class="block-list" id="st-sessions"></ul>
+            <p class="app-empty" id="st-sessions-empty">No sessions yet.</p>
+          </section>
+        </aside>
+      </div>`;
+  return appShell({
+    title: 'Study timer', page: 'study', heading: 'Study timer', sub: 'A focus session that stays locked until the clock says so.', body, active: 'study',
+  });
 }

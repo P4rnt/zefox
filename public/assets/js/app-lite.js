@@ -59,7 +59,7 @@
 
     let currentUser = null;
     const toast = (text, tone) => {
-      const el = $('#task-msg') || $('#tt-msg');
+      const el = $('#task-msg') || $('#tt-msg') || $('#st-msg');
       if (!el) return;
       el.hidden = !text; el.textContent = text || '';
       el.dataset.tone = tone || 'info'; el.className = 'auth2-note ' + (tone || '');
@@ -266,6 +266,203 @@
       });
     }
 
+
+    /* ---------- Today page: study minutes today + recent sessions ---------- */
+    async function loadTodayStudy(user) {
+      if (!$('#today-study-total')) return;
+      try {
+        const h = await headers(user);
+        const rows = await fetch(CFG.url + '/rest/v1/zefox_study_sessions?select=minutes,label,subject,completed,started_at&order=started_at.desc&limit=200', { headers: h }).then((r) => r.ok ? r.json() : []);
+        const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+        const todayRows = (rows || []).filter((r) => new Date(r.started_at) >= t0);
+        const mins = todayRows.reduce((a, r) => a + (Number(r.minutes) || 0), 0);
+        const total = $('#today-study-total'); if (total) total.textContent = mins ? (mins + ' min today') : 'No session yet';
+        const empty = $('#today-study-empty'); if (empty) empty.hidden = todayRows.length > 0;
+        const list = $('#today-study-list');
+        if (list) list.innerHTML = todayRows.slice(0, 3).map((r) => `
+          <li class="block-item tint-${r.completed ? 'sage' : 'blush'}">
+            <span class="block-time">${esc(r.minutes)} min</span>
+            <span class="block-title">${esc(r.label || r.subject || 'Study session')}${!r.completed ? ' <small>· incomplete</small>' : ''}</span>
+          </li>`).join('');
+      } catch (e) { /* offline */ }
+    }
+
+    /* ---------- Study timer page (Step 4): focus ring + strict lock ---------- */
+    const ST_KEY = 'lifeos_study_timer_v1';
+    function initStudyTimer() {
+      const ring = $('#st-ring-fg'); if (!ring) return;
+      const R = 96, C = 2 * Math.PI * R;
+      ring.style.strokeDasharray = String(C);
+      const timeEl = $('#st-time'), stateEl = $('#st-state'), lockEl = $('#st-lock');
+      const setup = $('#st-setup'), running = $('#st-running');
+      const presets = $$('#st-presets button'), customBox = $('#st-custom'), customMin = $('#st-custom-min');
+      const labelEl = $('#st-label'), subjectEl = $('#st-subject'), strictEl = $('#st-strict');
+      const startBtn = $('#st-start'), pauseBtn = $('#st-pause'), stopBtn = $('#st-stop'), giveUpBtn = $('#st-giveup'), add5 = $('#st-add5');
+      const strictNote = $('#st-strict-note');
+      let preset = 25, customMode = false;
+      let t = { running: false, paused: false, endAt: 0, totalMs: 0, remaining: 0, strict: false, label: '', subject: '', startedAt: 0 };
+      let tick = null;
+
+      const fmt = (ms) => { const sec = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
+      const paint = () => {
+        const ms = t.running ? Math.max(0, t.endAt - Date.now()) : (t.remaining || (customMode ? Math.min(180, Math.max(5, Number(customMin.value) || 30)) : preset) * 60000);
+        if (timeEl) timeEl.textContent = fmt(ms);
+        const frac = t.totalMs ? Math.max(0, Math.min(1, ms / t.totalMs)) : 0;
+        ring.style.strokeDashoffset = String(C * (1 - frac));
+        if (lockEl) lockEl.classList.toggle('on', !!t.running && t.strict && !t.paused);
+      };
+      const setState = (txt) => { if (stateEl) stateEl.textContent = txt; };
+      const store = () => { try { sessionStorage.setItem(ST_KEY, JSON.stringify({ ...t, tab: Date.now() })); } catch (e) {} };
+      const clearStore = () => { try { sessionStorage.removeItem(ST_KEY); } catch (e) {} };
+
+      presets.forEach((b) => b.addEventListener('click', () => {
+        if (t.running) return;
+        presets.forEach((x) => x.classList.toggle('on', x === b));
+        customMode = b.dataset.preset === 'custom';
+        if (customBox) customBox.hidden = !customMode;
+        if (!customMode) preset = Number(b.dataset.preset) || 25;
+        paint();
+      }));
+
+      const saveSession = async (minutes, completed, strict) => {
+        if (!currentUser) return;
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          await rest('zefox_study_sessions', { method: 'POST', headers: h, body: JSON.stringify({
+            user_id: currentUser.uid, subject: (t.subject || '').slice(0, 40) || null, label: (t.label || '').slice(0, 60) || null,
+            minutes: Math.max(1, Math.round(minutes)), started_at: new Date(t.startedAt || Date.now()).toISOString(),
+            ended_at: new Date().toISOString(), completed: !!completed, strict_mode: !!strict,
+          }) });
+        } catch (e) { toast('Session finished, but saving failed — check your internet.', 'err'); }
+      };
+
+      const finish = async (completed) => {
+        clearInterval(tick); tick = null;
+        const spentMin = Math.max(1, Math.round((t.totalMs - Math.max(0, t.endAt - Date.now())) / 60000));
+        const wasStrict = t.strict; const label = t.label;
+        t.running = false; t.paused = false; t.endAt = 0; t.totalMs = 0; t.remaining = 0;
+        clearStore();
+        if (running) running.hidden = true; if (setup) setup.hidden = false;
+        if (lockEl) lockEl.classList.remove('on');
+        if (strictNote) strictNote.hidden = true; if (giveUpBtn) giveUpBtn.hidden = true; if (stopBtn) stopBtn.hidden = true; if (pauseBtn) pauseBtn.hidden = false;
+        setState(completed ? 'Session complete' : 'Ready to focus');
+        paint();
+        await saveSession(spentMin, completed, wasStrict);
+        toast(completed ? ('Nice — ' + spentMin + ' focused minutes saved' + (label ? ' for ' + label : '') + '.') : ('Session ended early — ' + spentMin + ' minutes saved as incomplete.'), completed ? 'ok' : 'err');
+        await loadStudyDashboard(currentUser);
+        if ($('#today-study-total')) loadTodayStudy(currentUser);
+      };
+
+      const onVisibility = () => {
+        if (!t.running || document.visibilityState === 'visible') return;
+        if (t.strict) { finish(false); pushPerm('Session ended — leaving the tab broke the lock'); }
+      };
+      const pushPerm = (msg) => { try { toast(msg, 'err'); } catch (e) {} };
+
+      const begin = () => {
+        const mins = customMode ? Math.min(180, Math.max(5, Number(customMin.value) || 30)) : preset;
+        t = { running: true, paused: false, endAt: Date.now() + mins * 60000, totalMs: mins * 60000, remaining: 0, strict: !!strictEl.checked, label: (labelEl.value || '').trim(), subject: (subjectEl.value || '').trim(), startedAt: Date.now() };
+        if (setup) setup.hidden = true; if (running) running.hidden = false;
+        if (strictNote) strictNote.hidden = !t.strict;
+        if (giveUpBtn) giveUpBtn.hidden = t.strict; if (pauseBtn) pauseBtn.hidden = t.strict; if (stopBtn) stopBtn.hidden = t.strict;
+        setState(t.strict ? 'Locked in — focus' : 'Focusing…');
+        store(); paint();
+        document.addEventListener('visibilitychange', onVisibility);
+        tick = setInterval(() => {
+          if (t.paused) return;
+          t.remaining = Math.max(0, t.endAt - Date.now());
+          paint();
+          if (t.remaining <= 0) finish(true);
+        }, 250);
+      };
+
+      if (startBtn) startBtn.addEventListener('click', async () => {
+        if (!document.fullscreenEnabled) { begin(); return; }
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        } catch (e) {}
+        begin();
+      });
+      if (pauseBtn) pauseBtn.addEventListener('click', () => {
+        if (!t.running || t.strict) return;
+        t.paused = !t.paused;
+        if (t.paused) { t.remaining = Math.max(0, t.endAt - Date.now()); pauseBtn.textContent = 'Resume'; setState('Paused'); }
+        else { t.endAt = Date.now() + t.remaining; pauseBtn.textContent = 'Pause'; setState('Focusing…'); }
+        paint(); store();
+      });
+      if (stopBtn) stopBtn.addEventListener('click', () => { if (t.running && !t.strict) finish(false); });
+      if (giveUpBtn) giveUpBtn.addEventListener('click', () => { if (!t.running || !t.strict) return; if (window.confirm('End this strict session early? It will be saved as incomplete.')) finish(false); });
+      if (add5) add5.addEventListener('click', () => {
+        if (!t.running) return;
+        const add = 5 * 60000; t.endAt += add; t.totalMs += add; store(); paint();
+        toast('5 minutes added.', 'ok');
+      });
+
+      // restore a running session after an accidental refresh, or mark it incomplete
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(ST_KEY) || 'null');
+        if (saved && saved.running) {
+          if (Date.now() - (saved.tab || 0) > 20000 || saved.endAt <= Date.now()) {
+            clearStore();
+            const mins = Math.max(1, Math.round((saved.totalMs || 60000) / 60000));
+            t = { ...saved, running: false, label: saved.label || '', subject: saved.subject || '', startedAt: saved.startedAt || Date.now() };
+            saveSession(mins, false, saved.strict).then(() => loadStudyDashboard(currentUser));
+            toast('Your last session was interrupted — saved as incomplete.', 'err');
+          } else {
+            t = saved; t.paused = false;
+            if (setup) setup.hidden = true; if (running) running.hidden = false;
+            if (strictNote) strictNote.hidden = !t.strict; if (giveUpBtn) giveUpBtn.hidden = t.strict; if (pauseBtn) pauseBtn.hidden = t.strict; if (stopBtn) stopBtn.hidden = t.strict;
+            setState(t.strict ? 'Locked in — focus' : 'Focusing…');
+            paint();
+            document.addEventListener('visibilitychange', onVisibility);
+            tick = setInterval(() => {
+              if (t.paused) return;
+              t.remaining = Math.max(0, t.endAt - Date.now()); paint();
+              if (t.remaining <= 0) finish(true);
+            }, 250);
+          }
+        }
+      } catch (e) {}
+      paint();
+    }
+
+    async function loadStudyDashboard(user) {
+      if (!$('#st-week-chart')) return;
+      try {
+        const h = await headers(user);
+        const rows = await fetch(CFG.url + '/rest/v1/zefox_study_sessions?select=minutes,label,subject,completed,strict_mode,started_at&order=started_at.desc&limit=200', { headers: h }).then((r) => r.ok ? r.json() : []);
+        const list = rows || [];
+        // week: Monday..Sunday of the current week
+        const now = new Date(); const dow = (now.getDay() + 6) % 7; // 0=Mon
+        const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(now.getDate() - dow);
+        const dayKeys = []; for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(mon.getDate() + i); dayKeys.push(d); }
+        const perDay = dayKeys.map((d) => {
+          const next = new Date(d); next.setDate(d.getDate() + 1);
+          return list.filter((r) => { const t = new Date(r.started_at); return t >= d && t < next; }).reduce((a, r) => a + (Number(r.minutes) || 0), 0);
+        });
+        const total = perDay.reduce((a, b) => a + b, 0);
+        const totalEl = $('#st-week-total'); if (totalEl) totalEl.textContent = total ? (total + ' min' + (total >= 60 ? ' · ' + (total / 60).toFixed(1) + ' h' : '')) : '';
+        const chart = $('#st-week-chart'); const empty = $('#st-week-empty');
+        if (chart) {
+          const max = Math.max(30, ...perDay);
+          const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+          chart.innerHTML = perDay.map((m, i) => `<div class="st-bar-col"><div class="st-bar ${m ? '' : 'zero'} ${i === dow ? 'today' : ''}" style="height:${m ? Math.max(8, Math.round(100 * m / max)) : 3}%"></div><span class="st-bar-lab">${labels[i][0]}</span></div>`).join('');
+          if (empty) empty.hidden = total > 0;
+        }
+        const sc = $('#st-session-count'); if (sc) sc.textContent = list.length ? list.length + ' total' : '';
+        const ul = $('#st-sessions'); const se = $('#st-sessions-empty');
+        if (se) se.hidden = list.length > 0;
+        if (ul) ul.innerHTML = list.slice(0, 8).map((r) => {
+          const d = new Date(r.started_at);
+          const when = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+          return `<li class="block-item tint-${r.completed ? 'sage' : 'blush'}">
+            <span class="block-time">${esc(r.minutes)} min</span>
+            <span class="block-title">${esc(r.label || r.subject || 'Study session')}<small style="display:block;font-weight:500">${esc(when)}${r.strict_mode ? ' · locked' : ''}${r.completed ? '' : ' · incomplete'}</small></span>
+          </li>`;
+        }).join('');
+      } catch (e) { /* offline */ }
+    }
+
     /* ---------- shared sidebar + header, then per-page loads ---------- */
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
@@ -306,6 +503,8 @@
       }
       await reloadTasks(user);
       if ($('#block-list')) await loadTodayBlocks(user);
+      if ($('#st-ring-fg')) { initStudyTimer(); await loadStudyDashboard(user); }
+      if ($('#today-study-total')) await loadTodayStudy(user);
     });
 
     $$('.app-nav a[data-soon]').forEach((lnk) => lnk.addEventListener('click', (e) => {
