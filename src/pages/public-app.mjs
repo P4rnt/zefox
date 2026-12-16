@@ -114,6 +114,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
       <div class="app-side-foot">
         <a href="onboarding.html?edit=1">Edit setup</a>
         <a href="account.html" data-nav="account">Account &amp; data</a>
+        <a href="admin.html" data-nav="admin" id="side-admin" hidden>Moderation</a>
         <a href="index.html">Public site</a>
         <button type="button" id="today-logout">Log out</button>
       </div>
@@ -597,5 +598,35 @@ export function buildAccount() {
       </section>`;
   return appShell({
     title: 'Account & data', page: 'account', heading: 'Account & data', sub: 'Take a copy of your data, or delete your account — your call, under DPDP.', body, active: 'account',
+  });
+}
+
+
+/* ---------- ADMIN: feedback moderation (Step 10) ---------- */
+export function buildAdmin() {
+  const body = `
+      <section class="lite-card ad-card" id="ad-deny" hidden>
+        <h3>Not authorised</h3>
+        <p class="ac-lead">This page is only for the site owner’s accounts. If you think you should have access, check that you are signed in with the right email.</p>
+        <a class="btn primary sm" href="today.html">Back to Today</a>
+      </section>
+
+      <section class="lite-card ad-card" id="ad-panel" hidden>
+        <div class="app-card-head">
+          <h3>User feedback</h3>
+          <span class="app-count" id="ad-counts"></span>
+        </div>
+        <p class="ac-lead" style="margin-bottom:10px">Feedback arrives hidden (<b>pending</b>). Approve it to publish the review on the public site, or delete it to throw it away.</p>
+        <div class="ad-tabs" id="ad-filter" role="tablist" aria-label="Filter feedback">
+          <button type="button" data-filter="pending" class="on">Pending <b id="ad-n-pending">0</b></button>
+          <button type="button" data-filter="approved">Approved <b id="ad-n-approved">0</b></button>
+          <button type="button" data-filter="all">All <b id="ad-n-all">0</b></button>
+        </div>
+        <ul class="ad-list" id="ad-list"></ul>
+        <p class="app-empty" id="ad-empty">Nothing here yet.</p>
+        <p class="auth2-note" id="ad-msg" role="status" aria-live="polite" hidden></p>
+      </section>`;
+  return appShell({
+    title: 'Moderation', page: 'admin', heading: 'Feedback moderation', sub: 'Approve or delete user feedback before it appears on the public site.', body, active: 'admin',
   });
 }

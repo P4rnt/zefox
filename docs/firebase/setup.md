@@ -14,7 +14,20 @@
 3. Until the secret is added, sign-in works but DB writes from a signed-in user stay blocked by RLS (the function returns `missing-secret`).
 
 ## Moderation of public feedback
-`zefox_feedback` rows arrive with `approved = false` and are hidden from the site. To publish one:
+`zefox_feedback` rows arrive with `approved = false` and are hidden from the site. 
+
+**In-app moderation (Step 10):** sign in as an admin account and open `admin.html` → *Feedback moderation*.
+Admin accounts live in `public.zefox_admins (user_id = Firebase uid)`. The page lists pending/approved/all feedback with **Approve / Unpublish / Delete**. The sidebar link "Moderation" appears only for admins.
+Access is enforced in the database, not just the UI: RLS on `zefox_feedback` lets a user read only `approved = true` rows, while admins (sub present in `zefox_admins`) can read all rows and update/delete any. A non-admin opening `admin.html` sees "Not authorised" and the queries return nothing.
+
+**Who is admin:** the owner uid `f35M1viPRySXOK8yb6AEuxa0NMt1` (seeded). To add/remove an admin run SQL:
+
+```sql
+insert into public.zefox_admins (user_id, label) values ('<firebase uid>', 'Name');
+delete from public.zefox_admins where user_id = '<firebase uid>';
+```
+
+**SQL fallback (still works):** to publish one:
 ```sql
 update public.zefox_feedback set approved = true where id = <id>;
 ```

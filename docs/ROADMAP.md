@@ -59,8 +59,10 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - **Done in repo**: `vercel.json` (build `npm run build`, install `npm ci --omit=dev`, output `dist`, security headers, asset cache), `.vercel` ignored, `siteUrl` in `site-config.js` is now host-aware (GitHub Pages `/zefox/` vs Vercel root, fallback = Pages URL), clean-install build verified (zero prod deps, 65 files, ~10 MB), `docs/DEPLOY-VERCEL.md` guide with post-deploy Firebase authorized domains + Supabase redirect URLs + email `continueUrl` steps.
 - **Blocked**: the connected Vercel token is read-only (`get_authenticated_user` / `list_projects` work; `create_project` → "Access denied"). Deploy via Vercel dashboard Import (`P4rnt/zefox`) or `vercel --prod` with a write token.
 
-### Step 10. Feedback moderation
-- Simple admin flow to approve `zefox_feedback` rows (SQL now; small admin page later).
+### Step 10. Feedback moderation — DONE
+- `admin.html` (sidebar → "Moderation", visible to admins only): pending/approved/all tabs with counts, each item shows name, role, text, 5-star rating, timestamp; **Approve / Unpublish / Delete** with inline toast.
+- DB: `zefox_admins` (user_id = Firebase uid, label) + admin-only RLS on `zefox_feedback` (read all, update, delete for admins; everyone still reads only `approved = true`, inserts forced `approved = false`). Owner uid seeded.
+- Docs: `docs/firebase/setup.md` updated (add/remove admin SQL + how the UI works).
 
 ### Step 11. Figma sync
 - Export the design tokens + key screens into the Figma file; keep names in sync with `tokens.css`.
