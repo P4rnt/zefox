@@ -29,22 +29,23 @@ function authSplit({ left, rightSlides, tone = 'sage', floats = '' }) {
 export function buildVerify() {
   return publicShell({
     title: 'Verify your email',
-    description: 'Verify your email address to finish creating your Personal Life OS account — design preview.',
+    description: 'Verify your email address to finish creating your Personal Life OS account.',
     page: 'verify', bodyClass: 'auth-body',
+    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
     main: authSplit({
       tone: 'sage',
       left: `
-        <span class="auth-demo-tag">Design preview · no backend yet</span>
         <h1>Almost there!</h1>
-        <p class="auth2-sub">We sent a 6-digit code to your email. Enter it below to switch your account on.</p>
-        <form class="auth2-form" data-auth-mock="Design preview only — in the real app this would verify the code and open Onboarding. No data was sent." novalidate>
-          <div class="auth2-inputwrap"><input class="auth2-input" id="v-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" style="letter-spacing:0.3em;font-weight:700" aria-label="Verification code"></div>
-          <a class="auth2-forgot" href="verify.html">Didn’t get it? Resend code</a>
-          <button class="auth2-submit" type="submit">Verify &amp; continue</button>
-          <p class="auth2-note" data-auth-msg hidden></p>
+        <p class="auth2-sub">We emailed an 8-digit code to <b id="verify-email">your inbox</b>. Enter it below to switch your account on.</p>
+        <form class="auth2-form" id="verify-form" novalidate>
+          <div class="auth2-inputwrap" id="v-emailwrap" hidden><input class="auth2-input" id="v-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
+          <div class="auth2-inputwrap"><input class="auth2-input" id="v-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="8-digit code" style="letter-spacing:0.3em;font-weight:700" aria-label="Verification code"></div>
+          <a class="auth2-forgot" id="verify-resend" href="#resend">Didn’t get it? Resend code</a>
+          <button class="auth2-submit" id="verify-submit" type="submit">Verify &amp; continue</button>
+          <p class="auth2-note" id="verify-msg" role="status" aria-live="polite" hidden></p>
         </form>
         <p class="auth2-bottom">Wrong email? <a href="signup.html">Start again</a></p>
-        <p class="auth2-fine">Code expires in 15 minutes · No account is active until verified.</p>`,
+        <p class="auth2-fine">Code expires in 1 hour · No account is active until verified · The email also has a confirmation link that works on this device.</p>`,
       rightSlides: [
         { art: artOffline(), text: 'One last step — then everything is <b>saved and synced</b>' },
         { art: artStudy(), text: 'Next you’ll pick your life areas — <b>only what you need</b>' },
@@ -57,21 +58,21 @@ export function buildVerify() {
 export function buildForgot() {
   return publicShell({
     title: 'Forgot password',
-    description: 'Reset your Personal Life OS password — design preview.',
+    description: 'Reset your Personal Life OS password.',
     page: 'forgot', bodyClass: 'auth-body',
+    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
     main: authSplit({
       tone: 'peach',
       left: `
-        <span class="auth-demo-tag">Design preview · no backend yet</span>
         <h1>Forgot password?</h1>
         <p class="auth2-sub">No stress — happens to everyone. We’ll email you a secure link to set a new one.</p>
-        <form class="auth2-form" data-auth-mock="Design preview only — in the real app a secure reset link would be emailed. No data was sent." novalidate>
+        <form class="auth2-form" id="forgot-form" novalidate>
           <div class="auth2-inputwrap"><input class="auth2-input" id="fp-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
-          <button class="auth2-submit" type="submit">Send reset link</button>
-          <p class="auth2-note" data-auth-msg hidden></p>
+          <button class="auth2-submit" id="forgot-submit" type="submit">Send reset link</button>
+          <p class="auth2-note" id="forgot-msg" role="status" aria-live="polite" hidden></p>
         </form>
         <p class="auth2-bottom">Remembered it? <a href="login.html">Back to log in</a></p>
-        <p class="auth2-fine">Link expires in 30 minutes · We never email your password · <a href="grievance.html">Need help?</a></p>`,
+        <p class="auth2-fine">Link expires in 1 hour · We never email your password · <a href="grievance.html">Need help?</a></p>`,
       rightSlides: [
         { art: artShield(), text: 'A one-time link keeps your account <b>safe</b>' },
         { art: artOffline(), text: 'Your data stays right where it was — <b>nothing is lost</b>' },
@@ -86,14 +87,14 @@ export function buildParentalConsent() {
     <span class="auth-demo-tag">Design preview · no backend yet</span>
     <span class="tag butter" style="margin-bottom:10px;align-self:flex-start">DPDP Act 2023 · Section 9 · Rule 10</span>
     <h1>Parent consent</h1>
-    <p class="auth2-sub">This is what appears when the date of birth entered is under 18 — a parent or guardian confirms it’s okay before the account is created.</p>
+    <p class="auth2-sub">This is what appears after email verification when the date of birth entered is under 18 — a parent or guardian confirms it’s okay before the account opens.</p>
     <div class="auth2-steps">
       <div class="auth2-step"><span class="n">1</span><span class="tx"><b>Date of birth check</b>Used only to confirm age and apply child protections — never shown publicly, never used for profiling.</span></div>
       <div class="auth2-step"><span class="n">2</span><span class="tx"><b>Guardian identity</b>Verified through a reliable route (DigiLocker or an authorised virtual token) — not a simple self-declaration.</span></div>
       <div class="auth2-step"><span class="n">3</span><span class="tx"><b>Consent recorded</b>What was agreed, by whom and when. The guardian can withdraw or change it anytime.</span></div>
     </div>
     <div class="auth2-consent-note" style="margin-bottom:12px"><b>Never for child accounts:</b> behavioural tracking, targeted ads, or anything that could harm the child (Section 9(2)–(3)).</div>
-    <form class="auth2-form" data-auth-mock="Design preview only — in the real app this would open DigiLocker / virtual-token guardian verification. No data was sent." novalidate>
+    <form class="auth2-form" data-auth-mock="Guardian verification (DigiLocker / virtual token) arrives in the next step — for now your child’s email is verified and the account stays held until consent is recorded." novalidate>
       <div class="auth2-inputwrap"><input class="auth2-input" id="pc-guardian" type="text" placeholder="Parent / guardian full name" autocomplete="name" aria-label="Parent or guardian full name"></div>
       <div class="auth2-inputwrap"><input class="auth2-input" id="pc-child" type="date" max="2026-12-16" aria-label="Child’s date of birth"></div>
       <label class="auth2-checkrow"><input type="checkbox"> I am the parent or lawful guardian and I give verifiable consent for my child to use Personal Life OS under the <a href="children-privacy.html">Children’s Privacy Policy</a>.</label>
@@ -114,6 +115,66 @@ export function buildParentalConsent() {
         { art: artStudy(), text: 'Learning tools <b>without the tracking</b>' },
       ],
     }),
+  });
+}
+
+/* ---------- RESET PASSWORD (arrive from the email link) ---------- */
+export function buildResetPassword() {
+  return publicShell({
+    title: 'Choose a new password',
+    description: 'Choose a new password for your Personal Life OS account.',
+    page: 'reset-password', bodyClass: 'auth-body',
+    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
+    main: authSplit({
+      tone: 'sky',
+      left: `
+        <h1>New password</h1>
+        <p class="auth2-sub">Pick something you don’t use anywhere else — at least 8 characters.</p>
+        <form class="auth2-form" id="reset-form" novalidate>
+          <div class="auth2-inputwrap">
+            <input class="auth2-input has-eye" id="rp-pass" type="password" placeholder="New password (at least 8 characters)" autocomplete="new-password" aria-label="New password">
+            <button class="auth2-eye" type="button" aria-label="Show password">${EYE}</button>
+          </div>
+          <div class="auth2-inputwrap"><input class="auth2-input" id="rp-pass2" type="password" placeholder="Repeat the new password" autocomplete="new-password" aria-label="Repeat new password"></div>
+          <button class="auth2-submit" id="reset-submit" type="submit">Save new password</button>
+          <p class="auth2-note" id="reset-msg" role="status" aria-live="polite" hidden></p>
+        </form>
+        <p class="auth2-bottom">Link expired? <a href="forgot-password.html">Request a new one</a></p>
+        <p class="auth2-fine">Open this page from the email link on the same device — that’s how the link stays valid.</p>`,
+      rightSlides: [
+        { art: artShield(), text: 'A fresh password keeps your account <b>safe</b>' },
+        { art: artStudy(), text: 'Back to your day — <b>right where you left it</b>' },
+      ],
+    }),
+  });
+}
+
+/* ---------- AUTH DONE: signed-in state ---------- */
+export function buildAuthDone() {
+  return publicShell({
+    title: 'You’re in',
+    description: 'You are logged in to Personal Life OS.',
+    page: 'auth-done', bodyClass: 'auth-body',
+    scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'],
+    main: `
+    <main class="auth-page" id="main">
+      <div class="auth2-card reveal-scale" id="done-box" style="grid-template-columns:1fr;max-width:640px">
+        <div class="auth2-left" style="text-align:center;align-items:center">
+          <span class="tag sage" id="done-tag" style="align-self:center">Signed in</span>
+          <h1 id="done-name" style="margin-top:12px">Checking your session…</h1>
+          <p class="auth2-sub" id="done-sub" style="margin-left:auto;margin-right:auto">One moment.</p>
+          <p class="auth2-fine" id="done-email" style="font-weight:600;color:var(--ink-soft)"></p>
+          <p class="auth2-consent-note" id="done-age-note" hidden style="margin-top:10px;text-align:left">This account is under 18 — a parent or guardian still has to complete <a href="parental-consent.html" style="font-weight:700;text-decoration:underline">verifiable consent</a> (DPDP Act §9) before the app opens.</p>
+          <div class="row" style="justify-content:center;margin-top:16px">
+            <a class="btn primary" id="done-login" href="login.html" hidden>Log in</a>
+            <a class="btn primary" id="done-home" href="index.html">Back to home</a>
+            <button class="btn" id="done-logout" type="button" hidden>Log out</button>
+          </div>
+          <p class="auth2-fine" id="done-fine" style="margin-top:14px"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+        </div>
+        <span class="auth2-toast" id="auth-toast" role="status" aria-live="polite"></span>
+      </div>
+    </main>`,
   });
 }
 
@@ -300,7 +361,7 @@ export function buildDisclaimer() {
       <section id="beta"><h2>1. Beta software</h2><p>Personal Life OS is in free beta. Features may change or break, and downtime may occur. Please keep your own backups of anything important.</p></section>
       <section id="advice"><h2>2. No professional advice</h2><p>Content in the app — including study plans, health habits, finance tracking and insights — is for personal organisation only and is <b>not</b> medical, legal, financial or academic advice.</p></section>
       <section id="ai"><h2>3. AI outputs</h2><p>The AI assistant can make mistakes. Always check anything important before acting on it.</p></section>
-      <section id="design"><h2>4. Design previews on this site</h2><p>The login, signup and other auth pages on this site are <b>design previews</b>; no account is created and no data is sent. The 152 screens and sample data shown in the gallery and module pages are illustrative design content, not live user data.</p></section>`,
+      <section id="design"><h2>4. Accounts and previews on this site</h2><p>Signing up on this site creates a real account (email, password, name and date of birth for the DPDP age check). The <b>parental-consent step for under-18 users</b>, the <b>social sign-in buttons</b> and the <b>app workspace</b> are still previews — nothing is sent when you use them. The 152 screens and sample data shown in the gallery and module pages are illustrative design content, not live user data.</p></section>`,
   });
 }
 
