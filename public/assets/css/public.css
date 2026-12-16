@@ -659,3 +659,13 @@ html.js .reveal-scale.in { opacity: 1; transform: none; }
 /* keep inline tags/chips in the auth column compact */
 .auth2-left > .tag { width: auto; max-width: none; align-self: flex-start; }
 .auth2-left > .auth2-bottom, .auth2-left > .auth2-fine, .auth2-left > .auth2-social-note { width: 100%; max-width: 420px; }
+
+/* ---------- Auth: real-backend message tones + busy spinner ---------- */
+.auth2-note.err, .auth2-note[data-tone="err"] { color: #a3341f; background: #fdeae5; border: 1.5px solid #e7b3a6; border-radius: 12px; padding: 9px 12px; text-align: left; font-weight: 600; }
+.auth2-note.ok, .auth2-note[data-tone="ok"] { color: #1d4f31; background: var(--sage); border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 12px; text-align: left; font-weight: 600; }
+.auth2-note { border-radius: 12px; }
+.auth-spin { display: inline-block; width: 14px; height: 14px; border: 2.5px solid rgba(253, 249, 240, 0.35); border-top-color: var(--paper); border-radius: 50%; animation: authSpin 0.7s linear infinite; vertical-align: -2px; margin-right: 8px; }
+@keyframes authSpin { to { transform: rotate(360deg); } }
+.auth2-submit.is-busy { opacity: 0.85; cursor: progress; }
+.auth2-submit[disabled] { opacity: 0.75; }
+.auth2-eye[disabled] { opacity: 0.5; }

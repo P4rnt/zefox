@@ -389,7 +389,7 @@ function socialRow() {
       <button type="button" data-social="Apple" aria-label="Continue with Apple (coming soon)" title="Continue with Apple — coming soon">${APPLE}</button>
       <button type="button" data-social="Facebook" aria-label="Continue with Facebook (coming soon)" title="Continue with Facebook — coming soon">${FACEBOOK}</button>
     </div>
-    <p class="auth2-social-note">Social sign-in arrives with the live backend — use email for now.</p>`;
+    <p class="auth2-social-note">Google · Apple · Facebook sign-in is coming soon — email works today.</p>`;
 }
 
 export function buildLogin() {
@@ -397,18 +397,17 @@ export function buildLogin() {
   <main class="auth-page" id="main">
     <div class="auth2-card reveal-scale">
       <div class="auth2-left">
-        <span class="auth-demo-tag">Design preview · no backend yet</span>
         <h1>Welcome back!</h1>
         <p class="auth2-sub">Your timetable, study timer, habits and budget are right where you left them.</p>
-        <form class="auth2-form" data-auth-mock="Design preview only — in the real app you would be logged in and taken to Today. No data was sent." novalidate>
+        <form class="auth2-form" id="login-form" novalidate>
           <div class="auth2-inputwrap"><input class="auth2-input" id="login-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
           <div class="auth2-inputwrap">
             <input class="auth2-input has-eye" id="login-pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
             <button class="auth2-eye" type="button" aria-label="Show password">${EYE}</button>
           </div>
           <a class="auth2-forgot" href="forgot-password.html">Forgot password?</a>
-          <button class="auth2-submit" type="submit">Log in</button>
-          <p class="auth2-note" data-auth-msg hidden></p>
+          <button class="auth2-submit" id="login-submit" type="submit">Log in</button>
+          <p class="auth2-note" id="login-msg" role="status" aria-live="polite" hidden></p>
         </form>
         ${socialRow()}
         <p class="auth2-bottom">Not a member? <a href="signup.html">Register now</a></p>
@@ -428,7 +427,7 @@ export function buildLogin() {
       })}
     </div>
   </main>`;
-  return publicShell({ title: 'Log in', description: 'Log in to Personal Life OS — design preview.', page: 'login', bodyClass: 'auth-body', main });
+  return publicShell({ title: 'Log in', description: 'Log in to Personal Life OS — your timetable, study timer, habits and budget in one calm place.', page: 'login', bodyClass: 'auth-body', main, scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'] });
 }
 
 export function buildSignup() {
@@ -436,7 +435,6 @@ export function buildSignup() {
   <main class="auth-page" id="main">
     <div class="auth2-card reveal-scale">
       <div class="auth2-left">
-        <span class="auth-demo-tag">Design preview · no backend yet</span>
         <h1>Hello there!</h1>
         <p class="auth2-sub">One free account for your timetable, study timer, habits and budget.</p>
         <form class="auth2-form" id="signup-form" novalidate>
@@ -457,7 +455,7 @@ export function buildSignup() {
             Under the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10), a parent or lawful guardian must give <b>verifiable consent</b> before the account is created. Next step: guardian verification via DigiLocker / virtual token. <a href="parental-consent.html" style="font-weight:700;text-decoration:underline">See how it works</a> · <a href="children-privacy.html" style="font-weight:700;text-decoration:underline">Children’s Privacy</a>
           </div>
           <button class="auth2-submit" id="signup-submit" type="submit">Create free account</button>
-          <p class="auth2-note" id="signup-msg" hidden></p>
+          <p class="auth2-note" id="signup-msg" role="status" aria-live="polite" hidden></p>
         </form>
         ${socialRow()}
         <p class="auth2-bottom">Already have an account? <a href="login.html">Log in</a></p>
@@ -477,5 +475,5 @@ export function buildSignup() {
       })}
     </div>
   </main>`;
-  return publicShell({ title: 'Create account', description: 'Create your free Personal Life OS account — design preview with DPDP-safe age check.', page: 'signup', bodyClass: 'auth-body', main });
+  return publicShell({ title: 'Create account', description: 'Create your free Personal Life OS account with a DPDP-safe date-of-birth age check.', page: 'signup', bodyClass: 'auth-body', main, scripts: ['assets/js/site-config.js', 'assets/vendor/supabase-2.120.1.min.js', 'assets/js/auth.js'] });
 }

@@ -556,6 +556,8 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.add('js');
-    initNav(); initReveal(); initCount(); initHeroPhone(); initModuleExplorer(); initReviews(); initAgeGate(); initAuthUI(); initAuthMock();
+    initNav(); initReveal(); initCount(); initHeroPhone(); initModuleExplorer(); initReviews();
+    // Auth pages with the real backend (auth.js) handle their own eye toggle, slides, age gate and forms.
+    if (!window.LIFEOS_AUTH) { initAgeGate(); initAuthUI(); initAuthMock(); }
   });
 })();
