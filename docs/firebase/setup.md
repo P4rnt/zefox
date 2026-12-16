@@ -1,38 +1,25 @@
-# Firebase Authentication — setup notes for project `zefox-1e193`
+# Auth + Database setup — Zefox (Firebase Auth + Supabase Postgres)
 
-## What is done (Firebase Console)
-- Project `zefox-1e193` (Spark plan), web app registered.
-- Email/Password provider enabled.
-- Authorized domain `p4rnt.github.io` added.
-- Web config lives in `public/assets/js/site-config.js` (public by design).
+## Done
+- **Firebase** project `zefox-1e193`: Email/Password on, authorized domain `p4rnt.github.io`, web config in `public/assets/js/site-config.js`.
+- **Supabase** `3rd-sem` (`gbrmeyndliitmxhhqydj`): Third-Party Auth → Firebase (`zefox-1e193`) added, DB password reset.
+- **Tables** (in `public`, `zefox_` prefix so the old 3rd-sem tables are untouched):
+  - `zefox_profiles` (id **text** = Firebase UID, full_name, dob, age_band, guardian_*, consent_status, timestamps) — RLS: owner reads/inserts/updates own row; client can never set `parental_verified`.
+  - `zefox_feedback` (name, role, text, rating, approved=false, created_at) — RLS: anyone can insert unapproved; anyone reads `approved = true` only.
+- **Edge Function** `firebase-role-claim` (verify_jwt off; verifies the Firebase ID token itself, sets custom claim `role: "authenticated"` via Identity Toolkit). Client calls it after signup/login and forces a token refresh.
 
-## What still needs doing (outside the repo)
-1. **Supabase → Authentication → Sign In / Providers → Third-Party Auth → Add provider → Firebase**
-   → enter Firebase Project ID `zefox-1e193`.
-2. **Supabase → Project Settings → Database → Reset database password** (the connector's postgres
-   credential was failing with 28P01; after reset, migrations can run again).
-3. **`role: "authenticated"` custom claim on Firebase ID tokens** — Supabase's PostgREST assigns the
-   Postgres role from the JWT `role` claim. Firebase tokens have no such claim by default, so a
-   signed-in Firebase user would be treated as `anon` by RLS.
+## Remaining manual step (one secret — sensitive, never in chat)
+1. Firebase Console → Project Settings → **Service accounts** → **Generate new private key** → JSON downloads.
+2. Supabase Dashboard → **Edge Functions → Secrets** → add `FIREBASE_SERVICE_ACCOUNT` = the full JSON text (one line is fine).
+3. Until the secret is added, sign-in works but DB writes from a signed-in user stay blocked by RLS (the function returns `missing-secret`).
 
-   Options:
-   - **Free (recommended):** a Supabase Edge Function (service key server-side) that verifies the
-     Firebase ID token and calls Identity Toolkit `accounts:update` with
-     `customAttributes: {"role":"authenticated"}`. Client calls it right after signup and forces
-     `getIdToken(true)` so the refreshed token carries the claim.
-   - **Blaze plan:** Firebase `onCreate` Cloud Function with the Admin SDK
-     `setCustomUserClaims(uid, { role: 'authenticated' })` + force refresh on the client.
+## Moderation of public feedback
+`zefox_feedback` rows arrive with `approved = false` and are hidden from the site. To publish one:
+```sql
+update public.zefox_feedback set approved = true where id = <id>;
+```
 
-## Database rules when Firebase is the auth provider
-- Owner column is **text** (Firebase UID), never `uuid`, never a FK to `auth.users`.
-- Default it to the caller: `user_id text not null default (auth.jwt() ->> 'sub')`.
-- Policies: `to authenticated using ((select auth.jwt()->>'sub') = user_id) with check (...)`.
-- `GRANT SELECT, INSERT, UPDATE, DELETE ON <table> TO authenticated;` and `ENABLE ROW LEVEL SECURITY`.
-- Do not use `auth.uid()` — it casts `sub` to uuid and fails for Firebase UIDs.
-- Public tables (e.g. `public_feedback`): `GRANT INSERT TO anon, authenticated`, policy for insert
-  with `approved = false`, select policy for `approved = true`.
-
-## Client
-- `public/assets/js/auth.js` uses the Firebase compat SDK (vendored in `public/assets/vendor/`).
-- Profile draft (full name, DOB, age band) is stored locally under `lifeos_profile_v1_<uid>` until
-  the Supabase `profiles` table is wired; then it will be upserted on first sign-in.
+## Client notes
+- `public/assets/js/auth.js`: Firebase auth (signup, login, link verification, reset, logout) + `ensureClaim` + `syncProfile`.
+- `public/assets/js/public.js`: reviews slider reads approved rows from `zefox_feedback` (anon REST) and posts new ones.
+- Never put `service_role`, Firebase private key or DB connection string in the frontend. `site-config.js` holds only public URL + publishable key + Firebase web config.
