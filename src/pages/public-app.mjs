@@ -113,6 +113,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
       </div>
       <div class="app-side-foot">
         <a href="onboarding.html?edit=1">Edit setup</a>
+        <a href="account.html" data-nav="account">Account &amp; data</a>
         <a href="index.html">Public site</a>
         <button type="button" id="today-logout">Log out</button>
       </div>
@@ -551,5 +552,50 @@ export function buildInsights() {
       </div>`;
   return appShell({
     title: 'Insights', page: 'insights', heading: 'Insights', sub: 'Your week at a glance — study, habits, attendance, tasks and kharcha.', body, active: 'insights',
+  });
+}
+
+
+/* ---------- ACCOUNT & DATA (Step 8, DPDP) ---------- */
+export function buildAccount() {
+  const body = `
+      <div class="ac-grid">
+        <section class="lite-card ac-card">
+          <div class="app-card-head"><h3>Download my data</h3><span class="app-count">JSON</span></div>
+          <p class="ac-lead">Get everything this account holds — profile, timetable, tasks, study sessions, habits, attendance, budget and consents — in one JSON file you can keep.</p>
+          <ul class="ac-list">
+            <li><b>Profile</b> — name, DOB, course, goal, focus areas</li>
+            <li><b>Timetable, tasks, study sessions</b></li>
+            <li><b>Habits, attendance, budget expenses</b></li>
+            <li><b>Consents</b> — what you agreed to and when</li>
+          </ul>
+          <button class="auth2-submit" type="button" id="ac-export">Download my data (JSON)</button>
+          <p class="auth2-note" id="ac-export-msg" role="status" aria-live="polite" hidden></p>
+          <p class="auth2-fine" style="text-align:left">The file is created on your device from your own data — nothing is emailed anywhere.</p>
+        </section>
+
+        <section class="lite-card ac-card ac-danger">
+          <div class="app-card-head"><h3>Delete my account</h3><span class="app-count">Irreversible</span></div>
+          <p class="ac-lead">This deletes your account and every row of your data permanently. Download your data first if you want a copy.</p>
+          <ul class="ac-list">
+            <li>Profile, timetable, tasks, study sessions</li>
+            <li>Habits + their history, attendance, budget</li>
+            <li>Consents, settings and your sign-in account</li>
+          </ul>
+          <label class="ac-check" for="ac-confirm"><input type="checkbox" id="ac-confirm">
+            <span>I understand this is permanent and cannot be undone.</span></label>
+          <label class="in-lab" for="ac-type">Type <b>DELETE</b> to confirm</label>
+          <input class="auth2-input" id="ac-type" type="text" maxlength="10" placeholder="DELETE" autocomplete="off" autocapitalize="characters">
+          <button class="auth2-submit ac-del-btn" type="button" id="ac-delete" disabled>Delete my account permanently</button>
+          <p class="auth2-note" id="ac-del-msg" role="status" aria-live="polite" hidden></p>
+          <p class="auth2-fine" style="text-align:left">Takes effect immediately — no waiting for an email. You will be signed out and your data is gone.</p>
+        </section>
+      </div>
+
+      <section class="lite-card ac-card ac-foot">
+        <p>Prefer email? You can also use the <a href="data-requests.html">Data Requests</a> page for access, correction, erasure or to withdraw consent — we respond within the timelines under the DPDP Act, 2023.</p>
+      </section>`;
+  return appShell({
+    title: 'Account & data', page: 'account', heading: 'Account & data', sub: 'Take a copy of your data, or delete your account — your call, under DPDP.', body, active: 'account',
   });
 }

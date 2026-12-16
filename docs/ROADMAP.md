@@ -46,9 +46,10 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - `zefox_settings` row per user (week start, theme, enabled modules).
 - Small charts from the tables above (study minutes per day, habit streak, attendance trend).
 
-### Step 8. Data requests + account deletion (DPDP)
-- In-app "Download my data" (JSON export) and "Delete my account" (deletes all `zefox_*` rows + Firebase user via Edge Function).
-- Matches what `data-requests.html` promises.
+### Step 8. Data requests + account deletion (DPDP) — DONE
+- `account.html`: "Download my data" builds a JSON file on-device from the 11 `zefox_*` tables; "Delete my account" (checkbox + type DELETE, then browser confirm) calls Edge Function `account-delete` which deletes the uid's rows and the Firebase Auth user, clears local storage and signs out.
+- Edge Function `account-delete` (ACTIVE) reuses `FIREBASE_SERVICE_ACCOUNT` + runtime `SUPABASE_SERVICE_ROLE_KEY`.
+- Matches what `data-requests.html` promises (access, correction, erasure, consent withdrawal).
 
 ---
 

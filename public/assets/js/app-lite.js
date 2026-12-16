@@ -1001,6 +1001,88 @@
       return load;
     }
 
+
+    /* ---------- ACCOUNT & DATA (Step 8, DPDP): export JSON + delete account ---------- */
+    function initAccount() {
+      if (!$('#ac-export')) return;
+      const toastAc = (id, text, tone) => { const el = $(id); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || ''); clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 5000); };
+
+      const TABLES = [
+        ['zefox_profiles', 'id'],
+        ['zefox_timetable_blocks', 'user_id'],
+        ['zefox_tasks', 'user_id'],
+        ['zefox_study_sessions', 'user_id'],
+        ['zefox_habits', 'user_id'],
+        ['zefox_habit_logs', 'user_id'],
+        ['zefox_subjects', 'user_id'],
+        ['zefox_attendance', 'user_id'],
+        ['zefox_expenses', 'user_id'],
+        ['zefox_settings', 'user_id'],
+        ['zefox_consents', 'user_id'],
+      ];
+
+      const exportBtn = $('#ac-export');
+      if (exportBtn) exportBtn.addEventListener('click', async () => {
+        if (!currentUser) { toastAc('#ac-export-msg', 'Log in first to download your data.', 'err'); return; }
+        exportBtn.disabled = true; const old = exportBtn.textContent; exportBtn.textContent = 'Preparing your file…';
+        try {
+          const h = await headers(currentUser);
+          const out = {
+            exported_at: new Date().toISOString(),
+            app: 'Personal Life OS by Zefox',
+            account: { uid: currentUser.uid, email: currentUser.email || null, display_name: currentUser.displayName || null },
+            note: 'This file contains the personal data held for this account in the app database.',
+            data: {},
+          };
+          for (const [table, col] of TABLES) {
+            const res = await fetch(CFG.url + '/rest/v1/' + table + '?select=*&' + col + '=eq.' + encodeURIComponent(currentUser.uid) + '&limit=5000', { headers: h });
+            out.data[table] = res.ok ? await res.json() : [];
+          }
+          const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const d = new Date();
+          a.href = url;
+          a.download = 'zefox-my-data-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          const total = Object.values(out.data).reduce((n, rows) => n + (Array.isArray(rows) ? rows.length : 0), 0);
+          toastAc('#ac-export-msg', 'Downloaded — ' + total + ' rows across ' + Object.keys(out.data).length + ' tables.', 'ok');
+        } catch (err) { toastAc('#ac-export-msg', 'Could not build the file — check your internet and try again.', 'err'); }
+        exportBtn.disabled = false; exportBtn.textContent = old;
+      });
+
+      const confirm = $('#ac-confirm'), typeIn = $('#ac-type'), delBtn = $('#ac-delete');
+      const syncDel = () => { if (delBtn) delBtn.disabled = !(confirm && confirm.checked && typeIn && (typeIn.value || '').trim().toUpperCase() === 'DELETE'); };
+      if (confirm) confirm.addEventListener('change', syncDel);
+      if (typeIn) { typeIn.addEventListener('input', syncDel); typeIn.addEventListener('blur', () => { if (typeIn.value) typeIn.value = typeIn.value.trim().toUpperCase(); syncDel(); }); }
+      syncDel();
+
+      if (delBtn) delBtn.addEventListener('click', async () => {
+        if (!currentUser) return;
+        if (!(confirm.checked && (typeIn.value || '').trim().toUpperCase() === 'DELETE')) return;
+        if (!window.confirm('Last check — permanently delete your account and all your data? This cannot be undone.')) return;
+        delBtn.disabled = true; const old = delBtn.textContent; delBtn.textContent = 'Deleting your account…';
+        try {
+          const token = await currentUser.getIdToken();
+          const res = await fetch(CFG.url + '/functions/v1/account-delete', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' });
+          let body = {}; try { body = await res.json(); } catch (e) {}
+          if (!res.ok || !body.ok) throw new Error(body.error || ('http-' + res.status));
+          // clear local leftovers on this device
+          try { localStorage.removeItem('lifeos_profile_v1_' + currentUser.uid); localStorage.removeItem('zefox_budget_v1'); localStorage.removeItem('zefox_at_target_v1'); localStorage.removeItem('lifeos_onb_draft_v1'); } catch (e) {}
+          try { sessionStorage.removeItem('lifeos_study_timer_v1'); } catch (e) {}
+          try { if (window.firebase && firebase.auth) await firebase.auth().signOut(); } catch (e) {}
+          const n = Object.values(body.deleted || {}).reduce((x, y) => x + (Number(y) || 0), 0);
+          toastAc('#ac-del-msg', 'Account deleted — ' + n + ' rows removed. Signing you out…', 'ok');
+          setTimeout(() => { window.location.href = 'index.html'; }, 1400);
+          return;
+        } catch (err) {
+          toastAc('#ac-del-msg', 'Could not delete the account (' + String(err.message || err).slice(0, 40) + '). Try again or email us via the contact page.', 'err');
+        }
+        delBtn.disabled = false; delBtn.textContent = old;
+      });
+    }
+
     /* ---------- shared sidebar + header, then per-page loads ---------- */
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
@@ -1048,6 +1130,7 @@
       if ($('#at-list')) { const loadA = initAttendance(); if (loadA) await loadA(user); }
       if ($('#bg-form')) { const loadB = initBudget(); if (loadB) await loadB(user); }
       if ($('#in-sums')) { const loadI = initInsights(); if (loadI) await loadI(user); }
+      if ($('#ac-export')) initAccount();
     });
 
     $$('.app-nav a[data-soon]').forEach((lnk) => lnk.addEventListener('click', (e) => {

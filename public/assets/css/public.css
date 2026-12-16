@@ -1053,3 +1053,22 @@ body.app-mode .pnav-auth, body.app-mode .pnav-user { display: none !important; }
   #in-study-chart .in-bar-col .in-bar-lab, #in-study-chart .in-bar-col .in-bar-val { visibility: visible; }
   .in-sum > b { font-size: 1.15rem; }
 }
+
+/* ---------- Step 8: Account & data (DPDP) ---------- */
+.ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-bottom: 16px; }
+.ac-card { background: #fff; }
+.ac-danger { border-color: #c0392b; box-shadow: 4px 4px 0 #f3c7c2; }
+.ac-danger h3 { color: #a5281b; }
+.ac-lead { margin: 0 0 10px; font-size: .9rem; font-weight: 600; line-height: 1.5; }
+.ac-list { margin: 0 0 14px; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 4px; font-size: .86rem; }
+.ac-list li::marker { color: var(--ink-soft, #5b5b5b); }
+.ac-list b { font-weight: 700; }
+.ac-check { display: flex; align-items: flex-start; gap: 8px; font-size: .86rem; font-weight: 600; margin: 4px 0 10px; cursor: pointer; }
+.ac-check input { width: 17px; height: 17px; margin-top: 1px; accent-color: #141414; flex: 0 0 17px; }
+.ac-danger .auth2-input { margin-bottom: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.ac-del-btn { background: #a5281b !important; border-color: #a5281b !important; }
+.ac-del-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ac-foot { padding: 14px 16px; }
+.ac-foot p { margin: 0; font-size: .86rem; font-weight: 600; line-height: 1.5; }
+.ac-foot a { font-weight: 700; text-decoration: underline; }
+@media (max-width: 1020px) { .ac-grid { grid-template-columns: 1fr; } }
