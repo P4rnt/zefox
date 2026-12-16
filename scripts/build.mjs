@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { ROOT, DIST, readModules, write, copyPublic, shell, publicShell, esc, inlineIcon } from './lib/html.mjs';
 import { buildLanding, buildLogin, buildSignup } from '../src/pages/public-pages.mjs';
 import { buildFeatures, buildPricing, buildAbout, buildDownload, buildFaq } from '../src/pages/public-info.mjs';
-import { buildOnboarding, buildToday } from '../src/pages/public-app.mjs';
+import { buildOnboarding, buildToday, buildTimetable, buildTasks } from '../src/pages/public-app.mjs';
 import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildMinors, buildContact } from '../src/pages/public-auth.mjs';
 
 const modules = readModules();
@@ -46,6 +46,8 @@ write('reset-password.html', buildResetPassword());
 write('auth-done.html', buildAuthDone());
 write('onboarding.html', buildOnboarding());
 write('today.html', buildToday());
+write('timetable.html', buildTimetable());
+write('tasks.html', buildTasks());
 write('parental-consent.html', buildParentalConsent());
 write('privacy.html', buildPrivacy());
 write('terms.html', buildTerms());
