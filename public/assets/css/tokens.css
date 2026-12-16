@@ -1,0 +1,194 @@
+/* ==========================================================================
+   Personal Life OS — Design Tokens (v1.0)
+   Derived from the Canva "Yellow Beige Pastel Cute Weekly Planner" template
+   + blueprint section 5 "Design system and seven-page template preservation".
+
+   Palette source (sampled from the chosen free Canva template):
+   cream paper, butter yellow, blush pink, mint sage, peach, baby blue,
+   lavender, coral — plus editorial black ink and highlighter yellow strips.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Archivo Black';
+  src: url('../fonts/archivo-black-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../fonts/playfair-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../fonts/playfair-600-italic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../fonts/playfair-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caveat';
+  src: url('../fonts/caveat-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caveat';
+  src: url('../fonts/caveat-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---- Color · paper & ink ---- */
+  --paper: #fdf9f0;          /* warm cream canvas */
+  --paper-deep: #f6efdf;     /* slightly darker cream */
+  --grid-line: #e9e1d2;      /* thin rule grid on paper */
+  --ink: #141414;            /* editorial black */
+  --ink-soft: #3b3a37;
+  --ink-muted: #8a857c;
+  --line: #141414;           /* structural black rules */
+
+  /* ---- Color · pastel supporting blocks ---- */
+  --butter: #fbe9a6;
+  --butter-deep: #f6dc7a;
+  --blush: #f9d9e1;
+  --blush-deep: #f3c1cf;
+  --sage: #d7ecdc;
+  --sage-deep: #b9dfc6;
+  --peach: #fbe0c6;
+  --peach-deep: #f7cba4;
+  --sky: #dce9fb;
+  --sky-deep: #bcd6f5;
+  --lavender: #e5e0fb;
+  --lavender-deep: #cfc6f4;
+  --coral: #f9b8ae;
+  --coral-deep: #f39284;
+
+  /* ---- Color · semantic ---- */
+  --highlight: #fff06a;      /* yellow highlighter strip */
+  --success: #2f7d4f;
+  --warning: #b46a12;
+  --danger: #c2453b;
+  --focus: #2d5bd7;
+
+  /* ---- Type ---- */
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-body: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+
+  --fs-hero: clamp(2.6rem, 6vw, 4.6rem);
+  --fs-h1: clamp(1.9rem, 3.6vw, 2.9rem);
+  --fs-h2: clamp(1.35rem, 2.2vw, 1.75rem);
+  --fs-h3: 1.12rem;
+  --fs-body: 0.96rem;
+  --fs-small: 0.82rem;
+  --fs-micro: 0.7rem;
+
+  /* ---- Geometry ---- */
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --border-w: 1.5px;
+  --shadow-sticker: 0 3px 0 var(--ink);
+  --shadow-card: 0 1px 0 var(--ink), 0 8px 24px rgba(20, 20, 20, 0.06);
+
+  /* ---- Spacing ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+
+  /* ---- Layout ---- */
+  --sidebar-w: 256px;
+  --topbar-h: 64px;
+  --maxw: 1240px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  background-color: var(--paper);
+  /* graph-paper canvas + soft corner pastel glow, like the Canva reference */
+  background-image:
+    radial-gradient(900px 420px at 92% -8%, rgba(249, 217, 225, 0.55), transparent 62%),
+    radial-gradient(760px 380px at 4% 108%, rgba(215, 236, 220, 0.55), transparent 60%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+h1, h2, h3, h4 { margin: 0 0 var(--sp-2); line-height: 1.08; }
+p { margin: 0 0 var(--sp-3); }
+
+.mono { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+.hand { font-family: var(--font-hand); font-weight: 500; }
+.muted { color: var(--ink-muted); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

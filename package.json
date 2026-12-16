@@ -1,0 +1,17 @@
+{
+  "name": "personal-life-os",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal Life OS — 152-screen design system, template preview and page gallery (Canva-inspired editorial planner aesthetic).",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "gallery": "node scripts/gallery.mjs",
+    "screens:render": "node scripts/render-screens.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^131.0.0",
+    "playwright-core": "^1.49.0"
+  }
+}
