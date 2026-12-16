@@ -719,6 +719,133 @@
       return load;
     }
 
+
+    /* ---------- BUDGET (Step 6): light monthly expense tracker ---------- */
+    function initBudget() {
+      if (!$('#bg-form')) return;
+      const CATS = { food: 'Food', travel: 'Travel', stationery: 'Stationery', recharge: 'Recharge', fun: 'Fun', health: 'Health', other: 'Other' };
+      const BUDGET_KEY = 'zefox_budget_v1';
+      let rows = [];                 // expenses for the viewed month
+      let view = new Date(); view.setDate(1);
+      let cat = 'food';
+      const monthKey = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+      const rupee = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      const inr = (n) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      const toastB = (text, tone) => { const el = $('#bg-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || ''); clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 3800); };
+      const getBudget = () => { try { return JSON.parse(localStorage.getItem(BUDGET_KEY) || '{}'); } catch (e) { return {}; } };
+      const setBudget = (m) => { try { localStorage.setItem(BUDGET_KEY, JSON.stringify(m)); } catch (e) {} };
+      const monthLabel = (d) => d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      const todayStr = () => todayISO();
+
+      const render = () => {
+        const mk = monthKey(view);
+        const spent = rows.reduce((a, r) => a + Number(r.amount || 0), 0);
+        const $m = $('#bg-month'); if ($m) $m.textContent = monthLabel(view);
+        $('#bg-spent').textContent = rupee(spent);
+        const budget = Number(getBudget()[mk] || $('#bg-budget').value || 0);
+        const nav = $('#bg-budget');
+        if (nav && getBudget()[mk]) nav.value = getBudget()[mk];
+        const fill = $('#bg-meter-fill'); const line = $('#bg-budget-line');
+        if (fill) fill.style.width = budget ? Math.min(100, Math.round((spent * 100) / budget)) + '%' : '0%';
+        if (fill) fill.className = budget && spent > budget ? 'over' : (budget && spent > budget * 0.85 ? 'near' : '');
+        if (line) {
+          if (!budget) line.textContent = 'Set a monthly budget to see how much is left.';
+          else if (spent > budget) line.textContent = 'Over budget by ' + rupee(spent - budget) + ' — of ' + rupee(budget);
+          else line.textContent = 'Left this month: ' + rupee(budget - spent) + ' of ' + rupee(budget);
+        }
+        const now = new Date();
+        const isCur = mk === monthKey(now);
+        const days = isCur ? now.getDate() : new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+        $('#bg-avg') && ($('#bg-avg').textContent = rupee(days ? spent / days : 0));
+        $('#bg-count') && ($('#bg-count').textContent = rows.length);
+
+        // category breakdown
+        const byCat = {};
+        rows.forEach((r) => { byCat[r.category] = (byCat[r.category] || 0) + Number(r.amount || 0); });
+        const cats = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
+        const top = cats[0];
+        $('#bg-top-cat') && ($('#bg-top-cat').textContent = top ? (CATS[top] || 'Other') : '—');
+        const bars = $('#bg-bars');
+        if (bars) bars.innerHTML = cats.map((c) => `<li class="bg-bar-row"><span class="dot tint-${esc(c)}"></span><span class="bg-bar-nm">${esc(CATS[c] || 'Other')}</span><span class="bg-bar-track"><i class="tint-${esc(c)}" style="width:${spent ? Math.round((byCat[c] * 100) / spent) : 0}%"></i></span><b>${rupee(byCat[c])}</b></li>`).join('');
+        const be = $('#bg-bars-empty'); if (be) be.hidden = cats.length > 0;
+
+        // list
+        const list = $('#bg-list'); const empty = $('#bg-empty');
+        if (empty) empty.hidden = rows.length > 0;
+        if ($('#bg-list-count')) $('#bg-list-count').textContent = rows.length ? rows.length + ' entr' + (rows.length > 1 ? 'ies' : 'y') : '';
+        if (list) list.innerHTML = rows.map((r) => `<li class="bg-item" data-id="${r.id}">
+          <span class="dot tint-${esc(r.category)}"></span>
+          <span class="bg-item-main"><b>${esc(r.note || (CATS[r.category] || 'Expense'))}</b><em>${esc((CATS[r.category] || 'Other'))} · ${esc(fmtShortDate(r.spend_date))}</em></span>
+          <span class="bg-item-amt">${rupee(r.amount)}</span>
+          <button type="button" class="task-del" data-del-exp="${r.id}" aria-label="Delete expense">×</button>
+        </li>`).join('');
+      };
+
+      const fmtShortDate = (dstr) => {
+        try { const d = new Date(dstr + 'T00:00:00'); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); } catch (e) { return dstr || ''; }
+      };
+
+      async function load(user) {
+        try {
+          const h = await headers(user);
+          const first = monthKey(view) + '-01';
+          const nx = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+          const nextFirst = monthKey(nx) + '-01';
+          const q = '/rest/v1/zefox_expenses?select=id,amount,category,note,spend_date&spend_date=gte.' + first + '&spend_date=lt.' + nextFirst + '&order=spend_date.desc,created_at.desc&limit=300';
+          const res = await fetch(CFG.url + q, { headers: h });
+          rows = res.ok ? (await res.json()) : [];
+          render();
+        } catch (e) { /* offline */ }
+      }
+
+      const dateEl = $('#bg-date'); if (dateEl) dateEl.value = todayStr();
+      $$('#bg-cats button').forEach((b) => b.addEventListener('click', () => { cat = b.dataset.cat; $$('#bg-cats button').forEach((x) => x.classList.toggle('on', x === b)); }));
+
+      const form = $('#bg-form');
+      if (form) form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const amt = Number($('#bg-amt').value);
+        if (!currentUser) return;
+        if (!amt || amt <= 0) { $('#bg-amt').focus(); toastB('Enter an amount first.', 'err'); return; }
+        const spend_date = ($('#bg-date') && $('#bg-date').value) || todayStr();
+        const note = (($('#bg-note') && $('#bg-note').value) || '').trim().slice(0, 80) || null;
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          await rest('zefox_expenses', { method: 'POST', headers: h, body: JSON.stringify({ user_id: currentUser.uid, amount: Math.round(amt * 100) / 100, category: cat, note, spend_date }) });
+          $('#bg-amt').value = ''; if ($('#bg-note')) $('#bg-note').value = '';
+          // jump the view to the month of the added expense so the user sees it
+          const d = new Date(spend_date + 'T00:00:00');
+          if (!isNaN(d) && monthKey(d) !== monthKey(view)) { view = new Date(d.getFullYear(), d.getMonth(), 1); $('#bg-date').value = todayStr(); }
+          await load(currentUser); toastB('Added ' + rupee(amt) + ' — ' + (CATS[cat] || 'Other') + '.', 'ok');
+        } catch (err) { toastB('Could not add the expense — try again.', 'err'); }
+      });
+
+      const list = $('#bg-list');
+      if (list) list.addEventListener('click', async (e) => {
+        const del = e.target.closest('[data-del-exp]'); if (!del || !currentUser) return;
+        const id = del.getAttribute('data-del-exp');
+        try {
+          const h = await headers(currentUser, { Prefer: 'return=minimal' });
+          await rest('zefox_expenses?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: h });
+          await load(currentUser); toastB('Expense deleted.', 'ok');
+        } catch (err) { toastB('Could not delete — try again.', 'err'); }
+      });
+
+      const bform = $('#bg-budget-form');
+      if (bform) bform.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = Math.max(0, Math.round(Number($('#bg-budget').value) || 0));
+        const m = getBudget(); m[monthKey(view)] = v; setBudget(m); render();
+        toastB(v ? 'Monthly budget saved: ' + rupee(v) : 'Budget cleared for this month.', 'ok');
+      });
+
+      const prev = $('#bg-prev'), next = $('#bg-next');
+      if (prev) prev.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); const b = $('#bg-budget'); if (b) b.value = getBudget()[monthKey(view)] || ''; load(currentUser); });
+      if (next) next.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); const b = $('#bg-budget'); if (b) b.value = getBudget()[monthKey(view)] || ''; load(currentUser); });
+
+      return load;
+    }
+
     /* ---------- shared sidebar + header, then per-page loads ---------- */
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
@@ -764,6 +891,7 @@
       if ($('#today-study-total')) await loadTodayStudy(user);
       if ($('#hb-cal')) { const loadH = initHabits(); if (loadH) await loadH(user); }
       if ($('#at-list')) { const loadA = initAttendance(); if (loadA) await loadA(user); }
+      if ($('#bg-form')) { const loadB = initBudget(); if (loadB) await loadB(user); }
     });
 
     $$('.app-nav a[data-soon]').forEach((lnk) => lnk.addEventListener('click', (e) => {

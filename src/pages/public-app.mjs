@@ -108,7 +108,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <a href="study.html" data-nav="study" class="${active === 'study' ? 'on' : ''}">Study timer</a>
         <a href="habits.html" data-nav="habits" class="${active === 'habits' ? 'on' : ''}">Habits</a>
         <a href="attendance.html" data-nav="attendance" class="${active === 'attendance' ? 'on' : ''}">Attendance</a>
-        <a href="#" data-nav="budget" data-soon="1">Budget <em>soon</em></a>
+        <a href="budget.html" data-nav="budget" class="${active === 'budget' ? 'on' : ''}">Budget</a>
       </div>
       <div class="app-side-foot">
         <a href="onboarding.html?edit=1">Edit setup</a>
@@ -417,5 +417,72 @@ export function buildAttendance() {
       </div>`;
   return appShell({
     title: 'Attendance', page: 'attendance', heading: 'Attendance', sub: 'Present, absent or cancelled — with the percentage and how many classes you can miss.', body, active: 'attendance',
+  });
+}
+
+
+/* ---------- BUDGET (Step 6, light) ---------- */
+export function buildBudget() {
+  const cats = [
+    ['food', 'Food'], ['travel', 'Travel'], ['stationery', 'Stationery'], ['recharge', 'Recharge'],
+    ['fun', 'Fun'], ['health', 'Health'], ['other', 'Other'],
+  ];
+  const body = `
+      <div class="bg-top">
+        <section class="lite-card bg-card">
+          <div class="hb-cal-head">
+            <h3>This month</h3>
+            <div class="hb-cal-nav">
+              <button type="button" class="hb-cal-btn" id="bg-prev" aria-label="Previous month">←</button>
+              <span class="hb-cal-month" id="bg-month">—</span>
+              <button type="button" class="hb-cal-btn" id="bg-next" aria-label="Next month">→</button>
+            </div>
+          </div>
+          <div class="bg-total"><span class="bg-total-lab">Spent</span><span class="bg-total-amt" id="bg-spent">₹0</span></div>
+          <div class="bg-meter"><i id="bg-meter-fill"></i></div>
+          <p class="bg-meter-line" id="bg-budget-line">Set a monthly budget to see how much is left.</p>
+          <form class="app-add bg-budget-row" id="bg-budget-form" novalidate>
+            <input class="auth2-input" id="bg-budget" type="number" inputmode="numeric" min="0" step="1" placeholder="Monthly budget (₹)" aria-label="Monthly budget in rupees">
+            <button class="btn primary sm" type="submit">Save</button>
+          </form>
+          <div class="bg-stats">
+            <div><b id="bg-avg">₹0</b><span>daily average</span></div>
+            <div><b id="bg-count">0</b><span>entries</span></div>
+            <div><b id="bg-top-cat">—</b><span>top category</span></div>
+          </div>
+        </section>
+
+        <section class="lite-card bg-card">
+          <div class="app-card-head"><h3>Add an expense</h3></div>
+          <form id="bg-form" novalidate>
+            <div class="bg-form-row">
+              <label class="bg-amt-wrap"><span>₹</span><input id="bg-amt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0" aria-label="Amount in rupees" required></label>
+              <input class="auth2-input" id="bg-date" type="date" aria-label="Date">
+            </div>
+            <div class="bg-cats" id="bg-cats" role="radiogroup" aria-label="Category">
+              ${cats.map(([id, label], i) => `<button type="button" data-cat="${id}" class="bg-cat tint-${id}${i === 0 ? ' on' : ''}"><i class="dot tint-${id}"></i>${label}</button>`).join('')}
+            </div>
+            <input class="auth2-input" id="bg-note" type="text" maxlength="80" placeholder="Note (optional) — e.g. canteen lunch" aria-label="Note" autocomplete="off">
+            <button class="auth2-submit" type="submit">Add expense</button>
+          </form>
+          <p class="auth2-note" id="bg-msg" role="status" aria-live="polite" hidden></p>
+        </section>
+      </div>
+
+      <div class="bg-bottom">
+        <section class="lite-card bg-card">
+          <div class="app-card-head"><h3>Money out</h3><span class="app-count" id="bg-list-count"></span></div>
+          <ul class="bg-list" id="bg-list"></ul>
+          <p class="app-empty" id="bg-empty">No expenses in this month yet. Add your first one — even ₹20 chai counts.</p>
+        </section>
+
+        <section class="lite-card bg-card">
+          <div class="app-card-head"><h3>Where it went</h3></div>
+          <ul class="bg-bars" id="bg-bars"></ul>
+          <p class="app-empty" id="bg-bars-empty">No spending to break down yet.</p>
+        </section>
+      </div>`;
+  return appShell({
+    title: 'Budget', page: 'budget', heading: 'Budget', sub: 'Monthly kharcha, simple — where the money went, and what is left.', body, active: 'budget',
   });
 }
