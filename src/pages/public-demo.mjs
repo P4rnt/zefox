@@ -99,6 +99,26 @@ export function buildDemo() {
         <ul class="demo-att" id="demo-att"></ul>
         <p class="demo-note">Asli app me har lecture log karke percentage apne aap update hota hai.</p>
       </section>
+
+      <!-- SECOND BRAIN QUEST -->
+      <section class="demo-card" aria-labelledby="demo-q-t">
+        <div class="demo-card-head">
+          <h2 id="demo-q-t">Second Brain Quest <small>sample</small></h2>
+          <span class="demo-chip" id="demo-q-xp">Level 2 · 0 / 200 XP</span>
+        </div>
+        <p class="demo-note" style="margin-top:0">Aaj ke top 3 quests — ek tap me complete karo, XP live badhta hai. Sab sample hai, kuch save nahi hota.</p>
+        <ul class="task-list" id="demo-quests"></ul>
+        <div class="demo-q-meta" id="demo-q-meta"></div>
+        <div class="demo-q-wins">
+          <div class="demo-q-wins-head"><b>Wins jar</b><span id="demo-q-wins-count">0 wins saved</span></div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <input class="auth2-input" id="demo-q-win-in" type="text" maxlength="80" placeholder="Ek chhoti jeet likho…" aria-label="Sample win" autocomplete="off" style="flex:1;min-width:150px">
+            <button type="button" class="btn sm" id="demo-q-win-add">+ Save win</button>
+          </div>
+          <ul class="q-pill-list" id="demo-q-wins"></ul>
+        </div>
+        <p class="demo-note">Asli Quest me mission bonus, streak, badges, focus ring, brain dump aur 2027 vision board bhi — is browser me sample only.</p>
+      </section>
     </div>
 
     <div class="demo-cta">

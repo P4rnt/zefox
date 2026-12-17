@@ -129,7 +129,11 @@ async function audit(admin, action, target, detail) {
 const TABLES_FOR_DELETE = [
   ['zefox_habit_logs', 'user_id'], ['zefox_habits', 'user_id'], ['zefox_study_sessions', 'user_id'],
   ['zefox_tasks', 'user_id'], ['zefox_timetable_blocks', 'user_id'], ['zefox_subjects', 'user_id'],
-  ['zefox_attendance', 'user_id'], ['zefox_expenses', 'user_id'], ['zefox_settings', 'user_id'],
+  ['zefox_attendance', 'user_id'], ['zefox_expenses', 'user_id'],
+  ['zefox_xp_events', 'user_id'], ['zefox_focus_distractions', 'user_id'], ['zefox_focus_sessions', 'user_id'],
+  ['zefox_braindump', 'user_id'], ['zefox_wins', 'user_id'], ['zefox_reminders', 'user_id'], ['zefox_vision', 'user_id'],
+  ['zefox_checkins', 'user_id'], ['zefox_quests', 'user_id'],
+  ['zefox_settings', 'user_id'],
   ['zefox_consents', 'user_id'], ['zefox_guardians', 'child_uid'], ['zefox_user_flags', 'uid'], ['zefox_profiles', 'id'],
 ];
 async function deleteAllRows(uid) {

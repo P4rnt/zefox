@@ -203,6 +203,65 @@
     });
     if (resetBtn) resetBtn.addEventListener('click', () => resetTimer(preset));
 
+    /* ---- Second Brain Quest sample (local only, xp never leaves the browser) ---- */
+    const QUEST_SEED = [
+      { title: 'Thermo unit 3 — 1 page notes', energy: 'medium', done: false, xp: 20 },
+      { title: 'Physics lab record — finish graphs', energy: 'high', done: true, xp: 40 },
+      { title: 'Sleep by 11 tonight', energy: 'low', done: false, xp: 10 },
+    ];
+    const questList = $('#demo-quests');
+    const questXp = $('#demo-q-xp');
+    const questMeta = $('#demo-q-meta');
+    const winsUl = $('#demo-q-wins');
+    const winsCount = $('#demo-q-wins-count');
+    if (!Array.isArray(state.quests) || !state.quests.length) state.quests = QUEST_SEED.map((q) => ({ ...q }));
+    if (!Array.isArray(state.wins)) state.wins = ['Finished Physics record graphs'];
+    if (typeof state.xp !== 'number') state.xp = 60;
+
+    const LEVEL = (xp) => { // same rule as quest-core: level n spans 100*n XP
+      let level = 1, rest = xp;
+      while (rest >= 100 * level) { rest -= 100 * level; level++; }
+      return { level, into: rest, span: 100 * level };
+    };
+    const renderQuest = () => {
+      if (!questList) return;
+      questList.innerHTML = state.quests.map((q, i) => `
+        <li class="task-item ${q.done ? 'done' : ''}" data-qi="${i}">
+          <label><input type="checkbox" class="demo-q-check" ${q.done ? 'checked' : ''} aria-label="Mark ${esc(q.title)} done">
+            <span class="task-body"><span class="task-text">${esc(q.title)}</span></span>
+          </label>
+          <span class="demo-chip" style="margin-left:auto">+${q.xp} XP</span>
+          <span class="demo-chip">${q.energy === 'high' ? 'High' : q.energy === 'low' ? 'Low' : 'Med'}</span>
+        </li>`).join('');
+      const li = LEVEL(state.xp);
+      if (questXp) questXp.textContent = 'Level ' + li.level + ' · ' + li.into + ' / ' + li.span + ' XP';
+      const doneCount = state.quests.filter((q) => q.done).length;
+      if (questMeta) questMeta.textContent = doneCount + ' of ' + state.quests.length + ' quests done today · total ' + state.xp + ' XP';
+      if (winsUl) winsUl.innerHTML = state.wins.map((w, i) => `<li class="q-pill"><span>${esc(w)}</span><button type="button" class="task-del" data-demo-del-win="${i}" aria-label="Delete win">×</button></li>`).join('');
+      if (winsCount) winsCount.textContent = state.wins.length + ' wins saved';
+    };
+    renderQuest();
+    if (questList) questList.addEventListener('change', (e) => {
+      const cb = e.target.closest('.demo-q-check'); if (!cb) return;
+      const i = Number(cb.closest('.task-item').dataset.qi);
+      const q = state.quests[i]; if (!q) return;
+      if (cb.checked) { q.done = true; state.xp += q.xp; }
+      else { q.done = false; state.xp = Math.max(0, state.xp - q.xp); }
+      save(state); renderQuest();
+    });
+    const winIn = $('#demo-q-win-in'); const winAdd = $('#demo-q-win-add');
+    if (winAdd && winIn) winAdd.addEventListener('click', () => {
+      const txt = (winIn.value || '').trim(); if (!txt) { winIn.focus(); return; }
+      state.wins.unshift(txt.slice(0, 80)); if (state.wins.length > 12) state.wins.pop();
+      if (state.wins.length === 1) state.xp += 5;
+      winIn.value = ''; save(state); renderQuest();
+    });
+    if (winsUl) winsUl.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-demo-del-win]'); if (!del) return;
+      state.wins.splice(Number(del.getAttribute('data-demo-del-win')), 1);
+      save(state); renderQuest();
+    });
+
     /* ---- demo events for the beta funnel (anonymous, page-level only) ---- */
     try {
       const CFG = window.LIFEOS_SUPABASE || {};

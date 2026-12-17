@@ -4,21 +4,22 @@
    - Static assets: stale-while-revalidate (fast paint, refresh in background).
    - API calls (Supabase / Firebase / Edge Functions): never cached — network only.
    Bump CACHE whenever the precache list or strategy changes. */
-const CACHE = 'zefox-pwa-v2';
+const CACHE = 'zefox-pwa-v3';
 const OFFLINE = 'offline.html';
 
 /* App shell: public + signed-in pages that make sense to open offline. */
 const PRECACHE_PAGES = [
   'index.html', 'offline.html', 'download.html', 'demo.html', 'features.html', 'faq.html', 'pricing.html',
   'login.html', 'signup.html', 'privacy.html', 'terms.html', 'children-privacy.html',
-  'today.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html',
+  'today.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html',
+  'timetable.html', 'tasks.html', 'study.html', 'habits.html',
   'attendance.html', 'budget.html', 'insights.html', 'account.html', 'onboarding.html',
 ];
 const PRECACHE_ASSETS = [
   'assets/css/tokens.css', 'assets/css/main.css', 'assets/css/components.css',
-  'assets/css/public.css', 'assets/css/screen.css',
+  'assets/css/public.css', 'assets/css/quest.css', 'assets/css/screen.css',
   'assets/js/site-config.js', 'assets/js/monitor.js', 'assets/js/public.js',
-  'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/demo.js', 'assets/js/onboarding-v2.js', 'assets/js/site.js', 'assets/js/icons.js',
+  'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/demo.js', 'assets/js/onboarding-v2.js', 'assets/js/site.js', 'assets/js/icons.js',
   'assets/js/modules.js', 'assets/js/samples.js', 'assets/js/screen-render.js',
   'assets/img/favicon.svg', 'assets/img/pwa-192.png', 'assets/img/pwa-512.png',
   'assets/img/apple-touch-icon.png',
