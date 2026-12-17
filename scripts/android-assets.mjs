@@ -134,8 +134,26 @@ function expectedFiles() {
   return list;
 }
 
+/* Capacitor config guard: `server.appStartPath` is appended to the local URL WITHOUT a slash by
+   Capacitor 7 (Bridge.java: appUrl = localUrl; appUrl += appUrlPath), so a value like "index.html"
+   produces "https://localhostindex.html/" and the app opens on "Web page not available".
+   The WebView already serves index.html at "/", so appStartPath and server.url must stay unset. */
+function checkCapConfig() {
+  let bad = 0;
+  const cfgFile = resolve(ROOT, 'capacitor.config.json');
+  let cfg = null;
+  try { cfg = JSON.parse(readFileSync(cfgFile, 'utf8')); } catch (e) { console.log('capacitor.config.json is not valid JSON'); return 1; }
+  const server = cfg.server || {};
+  if (server.appStartPath) { console.log('capacitor.config.json: server.appStartPath is set ("' + server.appStartPath + '") — Capacitor 7 concatenates it without a slash and the app opens on "Web page not available". Remove it.'); bad++; }
+  if (server.url) { console.log('capacitor.config.json: server.url is set ("' + server.url + '") — the APK would load a remote page instead of the bundled dist/.'); bad++; }
+  if (cfg.webDir !== 'dist') { console.log('capacitor.config.json: webDir should be "dist" (found "' + cfg.webDir + '")'); bad++; }
+  if (cfg.appId !== 'io.zefox.lifeos') { console.log('capacitor.config.json: appId should be io.zefox.lifeos (found "' + cfg.appId + '")'); bad++; }
+  return bad;
+}
+
 function check() {
   let bad = 0;
+  bad += checkCapConfig();
   for (const [file, w, h] of expectedFiles()) {
     if (!existsSync(file)) { console.log('MISSING', file); bad++; continue; }
     const buf = readFileSync(file);
@@ -143,7 +161,7 @@ function check() {
     const pw = buf.readUInt32BE(16), ph = buf.readUInt32BE(20);
     if (pw !== w || ph !== h) { console.log(`WRONG SIZE ${file} → ${pw}×${ph} (expected ${w}×${h})`); bad++; }
   }
-  console.log(bad ? `\n${bad} android asset(s) out of ratio — run: node scripts/android-assets.mjs` : `\nAll ${expectedFiles().length} android assets are on the fixed ratio ✓`);
+  console.log(bad ? `\n${bad} android check(s) failed — run: node scripts/android-assets.mjs` : `\nAll ${expectedFiles().length} android assets are on the fixed ratio ✓ (capacitor.config.json OK)`);
   process.exit(bad ? 1 : 0);
 }
 
