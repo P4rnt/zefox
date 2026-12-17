@@ -181,6 +181,72 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
   await ctx.close();
 }
 
+/* ---------- 6b. site map (Step 24): every page mapped, links resolve, filter works ---------- */
+{
+  const { readdirSync, statSync } = await import('node:fs');
+  const pages = readdirSync(DIST).filter((f) => f.endsWith('.html'));
+  const xml = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+  const mapHtml = readFileSync(join(DIST, 'sitemap.html'), 'utf8');
+  const mapped = [...mapHtml.matchAll(/class="smap-path">([^<]+)</g)].map((m) => m[1]);
+  const missing = pages.filter((p) => p !== 'admin.html' && !mapped.includes(p));
+  check('sitemap.html maps every built page except the private admin page', missing.length === 0, missing.slice(0, 4).join(', ') || `${mapped.length} mapped / ${pages.length} built`);
+  check('site map has no duplicate links', new Set(mapped).size === mapped.length, `${mapped.length} links`);
+  const broken = mapped.filter((h) => !existsSync(join(DIST, h)));
+  check('every site map link points at a real file in dist', broken.length === 0, broken.slice(0, 4).join(', '));
+  check('sitemap.xml has one <url> per indexable page and no admin.html', /<urlset/.test(xml) && !/admin\.html/.test(xml) && (xml.match(/<url>/g) || []).length >= 60, `${(xml.match(/<url>/g) || []).length} urls`);
+  check('robots.txt points at sitemap.xml and disallows admin.html + auth-done.html', /Disallow: \/admin\.html/.test(readFileSync(join(DIST, 'robots.txt'), 'utf8')) && /Sitemap: https:\/\/p4rnt\.github\.io\/zefox\/sitemap\.xml/.test(readFileSync(join(DIST, 'robots.txt'), 'utf8')));
+  // Public pages carry the footer link in the HTML; the internal design-space shell renders its footer from site.js (also links the site map).
+  const footerOk = pages.filter((p) => { const s = readFileSync(join(DIST, p), 'utf8'); return s.includes('href="sitemap.html"') || s.includes('src="assets/js/site.js"'); }).length;
+  const siteJsHasMap = readFileSync(join(DIST, 'assets/js/site.js'), 'utf8').includes('href="sitemap.html"');
+  check('site map is linked from the footer of every page (HTML footer or the site.js footer)', footerOk === pages.length && siteJsHasMap, `${footerOk}/${pages.length}`);
+  const { ctx, page } = await open('sitemap.html');
+  const info = await page.evaluate(() => ({
+    total: document.querySelectorAll('[data-smap-item]').length,
+    sections: document.querySelectorAll('[data-smap-section]').length,
+    chips: document.querySelectorAll('.smap-chip').length,
+    icons: document.querySelectorAll('[data-smap-icon] svg').length,
+    h1: document.querySelectorAll('h1').length,
+    found: (document.getElementById('smap-found') || {}).textContent || '',
+  }));
+  check('site map renders all 82 cards in 9 sections', info.total === 82 && info.sections === 9 && info.chips === 9, `${info.total} cards / ${info.sections} sections`);
+  check('site map module icons are drawn and there is one h1', info.icons === 21 && info.h1 === 1, `${info.icons} icons`);
+  await page.fill('#smap-filter', 'quest');
+  await page.waitForTimeout(250);
+  const filtered = await page.evaluate(() => ({
+    shown: [...document.querySelectorAll('[data-smap-item]')].filter((li) => !li.hidden).length,
+    secs: [...document.querySelectorAll('[data-smap-section]')].filter((s) => !s.hidden).length,
+    found: (document.getElementById('smap-found') || {}).textContent || '',
+  }));
+  check('site map filter narrows cards + sections and reports the count', filtered.shown > 0 && filtered.shown < 82 && filtered.secs >= 1 && /\d+ of 82/.test(filtered.found), `${filtered.shown} shown · ${filtered.found}`);
+  await page.fill('#smap-filter', 'zzzz-no-such-page');
+  await page.waitForTimeout(250);
+  const none = await page.evaluate(() => ({
+    shown: [...document.querySelectorAll('[data-smap-item]')].filter((li) => !li.hidden).length,
+    empty: !document.getElementById('smap-empty').hidden,
+  }));
+  check('site map shows the empty state when nothing matches', none.shown === 0 && none.empty);
+  await page.click('#smap-clear');
+  await page.waitForTimeout(250);
+  const back = await page.evaluate(() => [...document.querySelectorAll('[data-smap-item]')].filter((li) => !li.hidden).length);
+  check('Clear filter restores every card', back === 82, back + ' cards');
+  const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  check('site map has no horizontal overflow (browser design)', noOverflow);
+  await ctx.close();
+  const shell = await open('app.html');
+  const shellFooter = await shell.page.evaluate(() => !!(document.querySelector('#site-footer a[href="sitemap.html"]')));
+  check('internal shell footer (site.js) renders the Site map link', shellFooter);
+  await shell.ctx.close();
+  const and = await open('sitemap.html?design=android', { width: 390, height: 844 });
+  const andInfo = await and.page.evaluate(() => ({
+    d: document.documentElement.getAttribute('data-design'),
+    nav: !!document.querySelector('.and-bottomnav'),
+    overflow: document.documentElement.scrollWidth <= window.innerWidth,
+    cols: getComputedStyle(document.querySelector('.smap-grid')).gridTemplateColumns.split(' ').length,
+  }));
+  check('site map renders in the Android design (one-column list, bottom nav, no overflow)', andInfo.d === 'android' && andInfo.nav && andInfo.overflow && andInfo.cols === 1, JSON.stringify(andInfo));
+  await and.ctx.close();
+}
+
 /* ---------- 7. every page parses in both designs ---------- */
 {
   for (const design of ['browser', 'android']) {

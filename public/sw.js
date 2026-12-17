@@ -4,7 +4,7 @@
    - Static assets: stale-while-revalidate (fast paint, refresh in background).
    - API calls (Supabase / Firebase / Edge Functions): never cached — network only.
    Bump CACHE whenever the precache list or strategy changes. */
-const CACHE = 'zefox-pwa-v7';
+const CACHE = 'zefox-pwa-v8';
 const OFFLINE = 'offline.html';
 
 /* App shell: public + signed-in pages that make sense to open offline. */
@@ -16,14 +16,14 @@ const PRECACHE_PAGES = [
   'attendance.html', 'budget.html', 'insights.html', 'account.html', 'onboarding.html',
   'calendar.html', 'goals.html', 'vision.html', 'meals.html', 'routines.html', 'journal.html',
   'cleaning.html', 'selfcare.html', 'toolkit.html', 'reminders.html', 'customize.html',
-  'community.html', 'share.html',
+  'community.html', 'share.html', 'sitemap.html',
 ];
 const PRECACHE_ASSETS = [
   'assets/css/tokens.css', 'assets/css/main.css', 'assets/css/components.css',
-  'assets/css/public.css', 'assets/css/quest.css', 'assets/css/quest2.css', 'assets/css/screen.css', 'assets/css/community.css', 'assets/css/public-android.css', 'assets/css/android.css',
+  'assets/css/public.css', 'assets/css/quest.css', 'assets/css/quest2.css', 'assets/css/screen.css', 'assets/css/community.css', 'assets/css/public-android.css', 'assets/css/android.css', 'assets/css/sitemap.css',
   'assets/js/site-config.js', 'assets/js/monitor.js', 'assets/js/public.js',
   'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/quest2.js', 'assets/js/quest-modules.js', 'assets/js/demo.js', 'assets/js/onboarding-v2.js', 'assets/js/site.js', 'assets/js/icons.js',
-  'assets/js/community-core.js', 'assets/js/community.js', 'assets/js/design.js',
+  'assets/js/community-core.js', 'assets/js/community.js', 'assets/js/design.js', 'assets/js/sitemap.js',
   'assets/js/modules.js', 'assets/js/samples.js', 'assets/js/screen-render.js',
   'assets/img/favicon.svg', 'assets/img/logo-mark.svg', 'assets/img/pwa-192.png', 'assets/img/pwa-512.png',
   'assets/img/apple-touch-icon.png', 'assets/img/android/android-icon-192.png', 'assets/img/android/android-mark-512.png',

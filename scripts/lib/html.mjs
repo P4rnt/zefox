@@ -272,6 +272,7 @@ ${main}
       <a href="about.html">About Zefox</a>
       <a href="pricing.html">Pricing</a>
       <a href="faq.html">FAQ</a>
+      <a href="sitemap.html">Site map</a>
       <a href="contact.html">Contact</a>
       <a href="data-requests.html">Data requests</a>
     </div>
@@ -279,7 +280,7 @@ ${main}
   <div class="pfooter-base">
     <span>© 2026 Personal Life OS · Data Fiduciary: <b>Zefox</b> · Made in India</span>
     <span class="pfooter-legal">
-      <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="children-privacy.html">Children</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a>
+      <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="children-privacy.html">Children</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a> · <a href="sitemap.html">Site map</a>
     </span>
   </div>
 </footer>

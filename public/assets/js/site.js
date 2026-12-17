@@ -59,6 +59,7 @@
         </div>
         <div><h4>This site</h4>
           <a href="docs.html">Docs &amp; setup</a>
+          <a href="sitemap.html">Site map</a>
           <a href="docs.html#pages">GitHub Pages hosting</a>
           <a href="https://github.com/P4rnt/zefox" target="_blank" rel="noopener">GitHub repository ↗</a>
           <a href="README.md">README.md</a>

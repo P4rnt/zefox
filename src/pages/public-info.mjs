@@ -414,6 +414,7 @@ const FAQS = [
   ['How does sharing work?', 'Open the Share page: the WhatsApp button opens WhatsApp with the app link and message ready to send. Attach the small animated intro video (7 seconds, ships with the app) using “Share video…” on a phone, or download it and drag it into the chat on a laptop. wa.me links cannot attach files themselves, so the page is honest about that and gives you the one extra tap.'],
   ['Is there an Android app?', 'Yes — a real APK built from the same codebase with Capacitor. Download it from download.html#android; it installs like any app (Android 6.0+), runs its own Android design, and the icons are locked to a fixed 1:1 Android ratio at every density. Updates ship with each website release.'],
   ['Where is the website hosted?', 'The public website is hosted on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and app data lives in Supabase (PostgreSQL). Both are HTTPS-only services; we do not claim any extra encryption beyond what the providers offer by default.'],
+  ['Is there a site map?', 'Yes — sitemap.html lists every page on the website in 9 sections (82 pages) with a live search box. It is linked from the footer of every page, and the same list generates sitemap.xml for search engines.'],
   ['How do I contact you or raise a grievance?', 'Use the contact page (opens your mail app) or the Grievance Redressal page.'],
 ];
 

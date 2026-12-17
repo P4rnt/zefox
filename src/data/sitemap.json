@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "siteUrl": "https://p4rnt.github.io/zefox/",
+  "sections": [
+    {
+      "id": "start",
+      "label": "Start here",
+      "kicker": "Public website",
+      "desc": "The public pages anyone can open — no account needed.",
+      "tint": "butter",
+      "priority": "0.8",
+      "changefreq": "weekly",
+      "items": [
+        { "href": "index.html", "label": "Home", "desc": "What Personal Life OS is, what's inside, how it works and the Android app.", "priority": "1.0" },
+        { "href": "features.html", "label": "Features", "desc": "Everything the app does — planner, Second Brain Quest, communities and the Android build." },
+        { "href": "download.html", "label": "Download app", "desc": "Android APK direct download, PWA install for iPhone and desktop, and how to install.", "priority": "0.9" },
+        { "href": "pricing.html", "label": "Pricing", "desc": "What is free today and what the planned Plus plan will cost." },
+        { "href": "about.html", "label": "About Zefox", "desc": "Why we are building it, and how your data is handled." },
+        { "href": "faq.html", "label": "FAQ", "desc": "Answers on accounts, offline use, DPDP age safety, data and devices." },
+        { "href": "contact.html", "label": "Contact", "desc": "Reach us for support, feedback, press or data requests." },
+        { "href": "demo.html", "label": "Try demo", "desc": "A small sample space — timetable, timer, habits and quests, no account needed." }
+      ]
+    },
+    {
+      "id": "community",
+      "label": "Community & sharing",
+      "kicker": "Study together",
+      "desc": "Local-first study groups and the share kit — works offline, no cloud account.",
+      "tint": "blush",
+      "priority": "0.8",
+      "changefreq": "weekly",
+      "items": [
+        { "href": "community.html", "label": "Study Communities", "desc": "Create or join a community with an invite code, add friends, see the study-hours leaderboard and post a study status." },
+        { "href": "share.html", "label": "Share the app", "desc": "Share on WhatsApp with the app link and the 7-second animated video." }
+      ]
+    },
+    {
+      "id": "planner",
+      "label": "Planner app",
+      "kicker": "Your space",
+      "desc": "The core daily planner. These pages live in the signed-in app shell (and inside the Android app).",
+      "tint": "sage",
+      "badge": "Signed in",
+      "priority": "0.5",
+      "changefreq": "weekly",
+      "items": [
+        { "href": "today.html", "label": "Today", "desc": "Daily command centre — today's classes, tasks, habits and a quick quest strip." },
+        { "href": "timetable.html", "label": "Weekly timetable", "desc": "Weekly class timetable builder with today's blocks." },
+        { "href": "tasks.html", "label": "Tasks", "desc": "All tasks — priorities, deadlines and recurring items." },
+        { "href": "study.html", "label": "Study timer", "desc": "Focus timer with subjects and weekly study totals." },
+        { "href": "habits.html", "label": "Habits", "desc": "Habit streaks, a 14-day grid and a month heat map." },
+        { "href": "attendance.html", "label": "Attendance", "desc": "Subject-wise attendance percentage and how many classes you can still miss." },
+        { "href": "budget.html", "label": "Budget", "desc": "Expenses, monthly budget and category totals in ₹." },
+        { "href": "insights.html", "label": "Insights", "desc": "Charts for study minutes, habits and attendance trends." },
+        { "href": "account.html", "label": "Account & data", "desc": "Download your data as JSON or delete your account." }
+      ]
+    },
+    {
+      "id": "quest",
+      "label": "Second Brain Quest",
+      "kicker": "17 quest modules",
+      "desc": "Top-3 quests, focus timer, check-ins, wins jar and the calming toolkit — all on one XP and streak system.",
+      "tint": "lavender",
+      "badge": "Signed in",
+      "priority": "0.5",
+      "changefreq": "weekly",
+      "items": [
+        { "href": "quest.html", "label": "Quest home", "desc": "Today's top-3 quests, XP, streak and level." },
+        { "href": "quests.html", "label": "Quests", "desc": "Day timeline and open quests sorted by energy." },
+        { "href": "focus.html", "label": "Focus timer", "desc": "25-minute focus ring with a distraction parking lot and weekly bars." },
+        { "href": "progress.html", "label": "Progress", "desc": "XP, streaks, badges and 14-day progress." },
+        { "href": "calendar.html", "label": "Calendar", "desc": "Your month at a glance — quests, goals and reminders together." },
+        { "href": "goals.html", "label": "Goals", "desc": "Long-term goals broken into small steps with progress." },
+        { "href": "vision.html", "label": "Vision board", "desc": "A 2027 vision board — what you want to see every day." },
+        { "href": "meals.html", "label": "Meals", "desc": "Weekly meal plan and an automatic grocery list." },
+        { "href": "routines.html", "label": "Routines", "desc": "Small repeatable steps for morning and night." },
+        { "href": "journal.html", "label": "Journal", "desc": "Three good things, one win and one thing to do better." },
+        { "href": "cleaning.html", "label": "Cleaning", "desc": "Home chores split into zones so nothing piles up." },
+        { "href": "selfcare.html", "label": "Self-care", "desc": "Water, movement and care reminders for the day." },
+        { "href": "toolkit.html", "label": "Toolkit", "desc": "Emergency reset, task breakdown, message scripts, break wheel and reward shop." },
+        { "href": "reminders.html", "label": "Reminders", "desc": "Bills, fees and appointments with due dates." },
+        { "href": "customize.html", "label": "Customize", "desc": "Theme, colours, fonts and which sections show." }
+      ]
+    },
+    {
+      "id": "modules",
+      "label": "Modules · 21",
+      "kicker": "Life areas",
+      "desc": "One page per module — every screen it contains and the blueprint behind it. 152 screens in total.",
+      "tint": "sky",
+      "dynamic": "modules",
+      "priority": "0.7",
+      "changefreq": "monthly",
+      "items": []
+    },
+    {
+      "id": "account",
+      "label": "Account & setup",
+      "kicker": "Sign up · log in · consent",
+      "desc": "Create an account, verify your email, finish setup and handle parental consent (under 18, DPDP Rule 10).",
+      "tint": "peach",
+      "priority": "0.4",
+      "changefreq": "monthly",
+      "items": [
+        { "href": "signup.html", "label": "Create account", "desc": "Free signup with a DPDP-safe date-of-birth age check." },
+        { "href": "login.html", "label": "Log in", "desc": "Open your space on phone and laptop with the same account." },
+        { "href": "verify.html", "label": "Verify email", "desc": "Confirm your email address to activate the account.", "noindex": true },
+        { "href": "forgot-password.html", "label": "Forgot password", "desc": "Get a one-time password-reset link by email." },
+        { "href": "reset-password.html", "label": "Reset password", "desc": "Choose a new password from the email link.", "noindex": true },
+        { "href": "onboarding.html", "label": "Onboarding", "desc": "One quick goal setup — timetable, study timer, habits or tasks." },
+        { "href": "onboarding-classic.html", "label": "Classic setup", "desc": "The full setup — name, course, goal and the life areas you want." },
+        { "href": "parental-consent.html", "label": "Parent consent", "desc": "Under 18? Send a parent or guardian a consent request." },
+        { "href": "guardian-consent.html", "label": "Guardian consent", "desc": "A parent or guardian confirms consent with a 6-digit code.", "noindex": true },
+        { "href": "auth-done.html", "label": "Sign-in done", "desc": "Confirms the session after login or email verification.", "noindex": true }
+      ]
+    },
+    {
+      "id": "design",
+      "label": "Design & docs",
+      "kicker": "How it is built",
+      "desc": "The template, the 152-screen gallery, the database blueprint and build docs — the workspace behind the site.",
+      "tint": "sky",
+      "priority": "0.6",
+      "changefreq": "monthly",
+      "items": [
+        { "href": "template.html", "label": "Template & design system", "desc": "The Canva-style template, palette, typography and components behind every screen." },
+        { "href": "gallery.html", "label": "152-screen gallery", "desc": "All 152 screen designs across 21 modules — open any screen." },
+        { "href": "app.html", "label": "App design space", "desc": "Every module and screen with its blueprint preview." },
+        { "href": "database.html", "label": "Database blueprint", "desc": "Tables, relationships, row-level security and the offline sync plan." },
+        { "href": "docs.html", "label": "Docs & setup", "desc": "How this site is built and hosted — GitHub Pages, Vercel and the pipeline." },
+        { "href": "sitemap.html", "label": "Site map", "desc": "This page — every page on the site in one map." }
+      ]
+    },
+    {
+      "id": "legal",
+      "label": "Legal & trust",
+      "kicker": "DPDP-ready",
+      "desc": "Policies, your data rights, security notes and how to raise a grievance.",
+      "tint": "coral",
+      "priority": "0.4",
+      "changefreq": "monthly",
+      "items": [
+        { "href": "privacy.html", "label": "Privacy Policy", "desc": "What Zefox collects, why, and how it is protected." },
+        { "href": "terms.html", "label": "Terms of Service", "desc": "Eligibility, accounts, acceptable use and beta terms." },
+        { "href": "cookies.html", "label": "Cookie & Storage Policy", "desc": "The minimal cookies and local storage this site uses." },
+        { "href": "children-privacy.html", "label": "Children’s Privacy", "desc": "How users under 18 are protected under the DPDP Act 2023." },
+        { "href": "minors.html", "label": "Under-18 Declaration", "desc": "What a minor confirms before using the app." },
+        { "href": "data-requests.html", "label": "Data Requests", "desc": "Access, correct, export or erase your data — and the timelines." },
+        { "href": "security.html", "label": "Security", "desc": "Encryption in transit, row-level security and how we handle incidents." },
+        { "href": "grievance.html", "label": "Grievance Redressal", "desc": "How to reach the Grievance Officer and what happens next." },
+        { "href": "disclaimer.html", "label": "Disclaimer", "desc": "Beta software notice — what the app is and is not." }
+      ]
+    },
+    {
+      "id": "system",
+      "label": "System pages",
+      "kicker": "When things go wrong",
+      "desc": "Offline fallback and the not-found page. Not indexed by search engines.",
+      "tint": "butter",
+      "xml": false,
+      "items": [
+        { "href": "offline.html", "label": "Offline", "desc": "Shown when there is no connection — your saved pages still open.", "noindex": true },
+        { "href": "404.html", "label": "Page not found", "desc": "A friendly 404 with links back to home, the gallery and the modules.", "noindex": true }
+      ]
+    }
+  ],
+  "private": ["admin.html"]
+}

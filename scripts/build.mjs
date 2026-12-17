@@ -11,6 +11,7 @@ import { buildOnboardingClassic, buildToday, buildTimetable, buildTasks, buildSt
 import { buildQuest, buildQuests, buildFocus, buildProgress } from '../src/pages/public-quest.mjs';
 import { buildCalendar, buildGoals, buildVision, buildMeals, buildRoutines, buildJournal, buildCleaning, buildSelfcare, buildToolkit, buildReminders, buildCustomize } from '../src/pages/public-quest2.mjs';
 import { buildCommunity, buildShare } from '../src/pages/public-community.mjs';
+import { buildSitemapData, buildSitemapPage, buildSitemapXml } from '../src/pages/public-sitemap.mjs';
 import { buildOnboarding } from '../src/pages/public-onboarding.mjs';
 import { buildDemo } from '../src/pages/public-demo.mjs';
 import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildMinors, buildContact, buildGuardianConsent } from '../src/pages/public-auth.mjs';
@@ -569,7 +570,7 @@ jobs:
       <div class="section-head"><div class="left"><div class="kicker">Build pipeline</div><h2>What <span class="mono">npm run build</span> does</h2></div></div>
       <div class="timeline">
         <div class="tl-item"><div class="tl-time">1 · data</div><div class="tl-title">Reads src/data/modules.json</div><div class="tl-sub">21 modules · 152 screens · slugs + tints + icons</div></div>
-        <div class="tl-item"><div class="tl-time">2 · pages</div><div class="tl-title">Generates index, template, gallery, database, docs + 21 module pages</div><div class="tl-sub">Pure Node string templates — zero dependencies</div></div>
+        <div class="tl-item"><div class="tl-time">2 · pages</div><div class="tl-title">Generates index, template, gallery, database, docs, site map + 21 module pages</div><div class="tl-sub">Pure Node string templates — zero dependencies</div></div>
         <div class="tl-item"><div class="tl-time">3 · assets</div><div class="tl-title">Copies public/ (CSS tokens, fonts, JS, images)</div><div class="tl-sub">Fonts: Archivo Black, Playfair Display, Space Grotesk, Caveat</div></div>
         <div class="tl-item"><div class="tl-time">4 · gallery</div><div class="tl-title">npm run gallery renders all 152 screen previews</div><div class="tl-sub">Headless Chromium → public/gallery/&lt;SCREEN-ID&gt;.png</div></div>
       </div>
@@ -602,22 +603,15 @@ write('404.html', publicShell({
 }));
 
 /* ====================================================================== */
-/* 8. SEO: sitemap.xml + robots.txt + manifest.json                        */
+/* 8. SEO: sitemap.html + sitemap.xml + robots.txt + manifest.json           */
 /* ====================================================================== */
-const SITE = 'https://p4rnt.github.io/zefox';
+/* One registry (src/data/sitemap.json + modules.json) drives BOTH the human site map
+   page and the machine sitemap.xml — a page can never be in one and missing from the other. */
+const SITEMAP = buildSitemapData();
 const TODAY = '2026-12-16';
-const publicPages = ['', 'features.html', 'pricing.html', 'about.html', 'download.html', 'faq.html', 'contact.html',
-  'signup.html', 'login.html', 'verify.html', 'forgot-password.html', 'parental-consent.html', 'offline.html', 'demo.html',
-  'community.html', 'share.html',
-  'privacy.html', 'terms.html', 'cookies.html', 'children-privacy.html', 'data-requests.html', 'security.html', 'grievance.html', 'disclaimer.html',
-  'template.html', 'gallery.html', 'database.html', 'docs.html', 'app.html',
-  ...modules.map((m) => `module-${m.slug}.html`)];
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${publicPages.map((p) => `  <url><loc>${SITE}/${p}</loc><lastmod>${TODAY}</lastmod><priority>${p === '' ? '1.0' : (p.endsWith('gallery.html') || p.startsWith('module-') ? '0.7' : '0.6')}</priority></url>`).join('\n')}
-</urlset>
-`);
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: ${SITE}/sitemap.xml\n`);
+write('sitemap.html', buildSitemapPage(SITEMAP));
+write('sitemap.xml', buildSitemapXml(SITEMAP, TODAY));
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /auth-done.html\n\nSitemap: ${SITEMAP.siteUrl}sitemap.xml\n`);
 write('manifest.json', JSON.stringify({
   id: './',
   name: 'Personal Life OS — by Zefox',
