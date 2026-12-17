@@ -7,10 +7,6 @@
     "backgroundColor": "#fdf9f0",
     "allowMixedContent": false
   },
-  "server": {
-    "androidScheme": "https",
-    "appStartPath": "index.html"
-  },
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,

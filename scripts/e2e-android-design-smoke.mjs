@@ -78,6 +78,18 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
   await ctx.close();
 }
 
+/* ---------- 1b. Capacitor config: no server.appStartPath / server.url (breaks the APK) ---------- */
+{
+  const cfg = JSON.parse(readFileSync(join(ROOT, 'capacitor.config.json'), 'utf8'));
+  const baked = JSON.parse(readFileSync(join(ROOT, 'android/app/src/main/assets/capacitor.config.json'), 'utf8'));
+  check('capacitor.config.json has no server.appStartPath (Capacitor 7 appends it without a slash)', !(cfg.server && cfg.server.appStartPath), JSON.stringify(cfg.server || {}));
+  check('capacitor.config.json has no server.url (APK must load the bundled dist/)', !(cfg.server && cfg.server.url));
+  check('baked android/app/src/main/assets/capacitor.config.json matches (no appStartPath)', !(baked.server && baked.server.appStartPath));
+  check('baked android/assets/public/index.html is the built site', existsSync(join(ROOT, 'android/app/src/main/assets/public/index.html')));
+  const site = readFileSync(join(DIST, 'assets/js/site-config.js'), 'utf8');
+  check('siteConfig sends localhost/app links to the public site', /hostname === 'localhost'/.test(site) && /p4rnt\.github\.io\/zefox\//.test(site));
+}
+
 /* ---------- 2. ?design=android switches to the Android design ---------- */
 {
   const { ctx, page } = await open('index.html?design=android', { width: 390, height: 844 });

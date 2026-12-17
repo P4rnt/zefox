@@ -48,7 +48,7 @@ and `window.icon('app', 48)` emits the butter fox plate at any square size.
 ## 3. Android APK
 
 - **Capacitor 7.4.3** (AGP 8.7.2, Gradle 8.11.1, compileSdk/targetSdk 35, minSdk 23, Java 21) — project at `android/`
-- `capacitor.config.json`: appId `io.zefox.lifeos`, appName "Personal Life OS", `webDir: dist`, `androidScheme: https`, `backgroundColor #fdf9f0`, `server.appStartPath: index.html`
+- `capacitor.config.json`: appId `io.zefox.lifeos`, appName "Personal Life OS", `webDir: dist`, `androidScheme: https`, `backgroundColor #fdf9f0`. **No `server.appStartPath` / `server.url`** — Capacitor 7 appends `appStartPath` to the local URL without a slash (`https://localhost` + `index.html` = `https://localhostindex.html/` → "Web page not available"), and the WebView already serves `index.html` at `/`. `node scripts/android-assets.mjs --check` guards against re-adding it.
 - Native project customised: package `io.zefox.lifeos` (`MainActivity.java`), app name, version `2.3.0` (versionCode 23), butter/paper theme + light status bar, adaptive icon (butter background), splash canvases from the fox plate, `ACCESS_NETWORK_STATE` for offline hint
 - Chrome-style APK build: `.github/workflows/pages.yml` runs `npm ci → npm run build → npm run gallery → node scripts/android-assets.mjs --check → npx cap sync android → ./gradlew assembleDebug`, copies the APK into `dist/downloads/personal-life-os-android.apk` (+ `.sha256`) and publishes `dist/` to gh-pages — the website and the APK therefore always ship from the same commit
 - Served at: `https://p4rnt.github.io/zefox/downloads/personal-life-os-android.apk`

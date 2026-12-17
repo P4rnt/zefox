@@ -13,9 +13,14 @@
   const SS_USER = 'zefox_community_user_v1';
   const SS_ME = 'zefox_community_me_v1';
   const VID = 'assets/media/share-video.mp4';
-  const APP_LINK = (window.ZefoxQ2 && window.ZefoxQ2.CFG && typeof location !== 'undefined')
-    ? (location.hostname === 'github.io' ? location.origin + '/zefox/' : location.origin + '/')
-    : (CORE.APP_LINK || 'https://p4rnt.github.io/zefox/');
+  /* The public site URL for shared invite/status links. Inside the Android app the page lives at
+     https://localhost/ (only on that phone), so shared links must use the real public site. */
+  const PUBLIC_SITE = 'https://p4rnt.github.io/zefox/';
+  const APP_LINK = (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || window.androidBridge))
+    ? PUBLIC_SITE
+    : ((window.ZefoxQ2 && window.ZefoxQ2.CFG && typeof location !== 'undefined')
+      ? (location.hostname === 'github.io' ? location.origin + '/zefox/' : location.origin + '/')
+      : (CORE.APP_LINK || PUBLIC_SITE));
   const API_BASE = '/api/community';
 
   /* ---------- local state store (localStorage + optional local JSON API) ---------- */
