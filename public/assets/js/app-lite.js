@@ -1266,6 +1266,17 @@
       currentUser = user;
       if (await checkSuspended(user)) return;
       initBanner();
+      // Admin link in the sidebar: show only if this account is in zefox_admins (RLS lets you read your own row)
+      (async () => {
+        const side = $('#side-admin');
+        if (!side || document.body.dataset.page === 'admin') return;
+        try {
+          const h = await headers(user);
+          const res = await fetch(CFG.url + '/rest/v1/zefox_admins?select=user_id&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', { headers: h });
+          const rows = res.ok ? await res.json() : [];
+          if (Array.isArray(rows) && rows.length) side.hidden = false;
+        } catch (e) { /* not an admin or offline */ }
+      })();
       const prof = await loadProfile(user);
       const draft = loadDraft(user.uid);
       const name = (prof && prof.full_name) || user.displayName || draft.full_name || '';
