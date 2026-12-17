@@ -38,7 +38,7 @@ export function buildQuest() {
         <div class="q-xp-bar" id="q-xp-bar" role="progressbar" aria-label="XP progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="q-xp-fill"></i></div>
         <div class="q-xp-foot">
           <p class="q-xp-line" id="q-xp-line">Loading your progress…</p>
-          <button type="button" class="btn sm" id="q-reset">Emergency reset</button>
+          <button type="button" class="btn sm" id="q-reset" title="30-second breathing pause — does not delete any data">Calm pause (30s)</button>
         </div>
         <p class="q-tiny">XP, coins, streaks aur badges sirf motivation ke liye hain — inki koi money value nahi hai.</p>
       </section>
@@ -99,7 +99,7 @@ export function buildQuest() {
               <button type="button" class="chip-pick" data-kind="idea" role="radio" aria-checked="false">Idea</button>
               <button type="button" class="chip-pick" data-kind="worry" role="radio" aria-checked="false">Worry</button>
               <button type="button" class="chip-pick" data-kind="todo" role="radio" aria-checked="false">To-do</button>
-              <button type="button" class="chip-pick" data-kind="cancel" role="radio" aria-checked="false">Cancel</button>
+              <button type="button" class="chip-pick" data-kind="cancel" role="radio" aria-checked="false" title="Something to drop or not worry about">Let go</button>
             </div>
             <div class="app-add">
               <input class="auth2-input" id="q-brain-input" type="text" maxlength="240" placeholder="e.g. Idea: weekly meal-prep Sunday" aria-label="Brain dump note" autocomplete="off">
@@ -122,7 +122,7 @@ export function buildQuest() {
         </section>
 
         <section class="lite-card q-card" id="q-plan-card" data-sec="home_plan">
-          <div class="app-card-head"><h3>Today's plan</h3><span class="app-count" id="q-plan-count"></span></div>
+          <div class="app-card-head"><h3>Today's plan</h3><div class="row" style="gap:10px;align-items:baseline"><span class="app-count" id="q-plan-count"></span><a class="app-count link" href="timetable.html">Timetable →</a></div></div>
           <ul class="q-plan-list" id="q-plan-list"></ul>
           <p class="app-empty" id="q-plan-empty">Aaj kuch schedule nahi — Top 3 me time add karo ya timetable bharo.</p>
         </section>

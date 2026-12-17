@@ -9,6 +9,10 @@
 
   function authApi() {
     try {
+      if (typeof window.LIFEOS_GET_AUTH === 'function') {
+        const shared = window.LIFEOS_GET_AUTH();
+        if (shared) return shared;
+      }
       if (!window.firebase || !(window.firebase.apps && window.firebase.apps.length)) return null;
       return window.firebase.auth();
     } catch (e) { return null; }
@@ -279,8 +283,12 @@
       (async () => {
         try {
           const token = await u.getIdToken();
-          const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(u.uid) + '&select=onboarding_completed_at,life_areas', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + token } });
+          const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(u.uid) + '&select=onboarding_completed_at,life_areas,age_band', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + token } });
           const row = res.ok ? (await res.json())[0] : null;
+          const isGoogle = Array.isArray(u.providerData) && u.providerData.some((p) => p && p.providerId === 'google.com');
+          if (res.ok && isGoogle && !(row && row.age_band)) {
+            window.location.replace('onboarding-classic.html?complete=1'); return;
+          }
               if (row && row.onboarding_completed_at && !new URLSearchParams(location.search).get('redo') && !sessionStorage.getItem('zefox_onb2_force')) {
             // already onboarded (or come back from the success screen) → Today
             window.location.replace('today.html'); return;

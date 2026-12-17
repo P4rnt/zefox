@@ -1,13 +1,15 @@
-name: Build, package the Android APK & deploy Personal Life OS
+name: Build, package Android Beta APK & deploy Personal Life OS
 
-# Step 23: one pipeline builds the static site, wraps it in the Capacitor Android
-# project, compiles a real installable APK (debug-signed), puts the APK inside
-# dist/downloads/ and publishes dist/ to gh-pages — so the website and the Android
-# download always ship from the same commit and never race on the branch.
-#
-# The APK lands at: https://p4rnt.github.io/zefox/downloads/personal-life-os-android.apk
-# The Android build steps are allowed to fail without blocking the website deploy;
-# the download page checks for the file and shows a "building" state until it exists.
+# Step 23 + Step 5 (ZF-010):
+#   1. build-web              — builds static site, renders gallery, runs asset/hardening
+#                               audit + unit tests (strict; blocks publish on failure).
+#   2. build-android-beta-apk — separate visible CI job with NO continue-on-error, so any
+#                               Android build failure is clearly red instead of silent.
+#   3. publish                — ships the website whenever build-web succeeds; bundles the
+#                               Beta APK + SHA-256 + apk-status.json ("live") on APK
+#                               success, or apk-status.json ("failed") on APK failure so
+#                               download.html stays honest instead of stuck on "building".
+#   4. deploy                 — GitHub Actions Pages deployment when Pages source is Actions.
 
 on:
   push:
@@ -15,17 +17,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-web:
+    name: Build & audit web
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,64 +42,236 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build the site (home, template, gallery, 21 module pages, docs, app pages)
+      - name: Build the site (landing, module pages, gallery, docs, app pages)
         run: npm run build
 
       - name: Render the 152-screen gallery previews
         run: npm run gallery
 
-      - name: Check the Android asset ratios (icons, launcher, splash)
-        run: node scripts/android-assets.mjs --check
+      - name: Check Android asset ratios (icons, launcher, splash)
+        run: npm run android:check
 
-      - name: Hardening audit (fails the build if any check regresses)
-        run: node scripts/hardening-audit.mjs
+      - name: Hardening audit (100/100 gate)
+        run: npm run audit
 
-      # ---------- Android APK (Capacitor 7 → Gradle 8.11.1 → AGP 8.7.2 → JDK 21) ----------
-      - name: Sync web assets into the Android project
+      - name: Run core unit tests
+        run: |
+          npm run test:quest
+          npm run test:community
+          npm run test:assistant
+          npm run test:offline
+
+      - name: Upload built site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 7
+
+  build-android-beta-apk:
+    name: Build Android APK / AAB
+    needs: build-web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.signing.outputs.mode }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download built site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Sync web assets into Capacitor Android project
         run: npx cap sync android
-        continue-on-error: true
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-        continue-on-error: true
 
       - name: Setup Android SDK (platform 35 + build-tools 35)
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-        continue-on-error: true
 
-      - name: Build the Android APK
-        id: apk
+      - name: Detect optional release signing secrets
+        id: signing
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ] && [ -n "$KS_KEY_PASS" ]; then
+            printf '%s' "$KS_B64" | tr -d '\r\n' | base64 --decode > "${RUNNER_TEMP}/zefox-release.jks"
+            test -s "${RUNNER_TEMP}/zefox-release.jks"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets detected — building signed release APK and Play Store AAB."
+          else
+            echo "mode=beta" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets not configured — building debug-signed Beta APK."
+          fi
+
+      - name: Build Android Release APK & Play Store AAB (signed)
+        if: steps.signing.outputs.mode == 'release'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/zefox-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Build Android Beta APK (debug-signed preview)
+        if: steps.signing.outputs.mode != 'release'
         working-directory: android
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
-        continue-on-error: true
 
-      - name: Put the APK into dist/downloads/
-        if: steps.apk.outcome == 'success'
+      - name: Clean up temporary signing keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/zefox-release.jks"
+
+      - name: Package APK, SHA-256 & status manifest
+        env:
+          MODE: ${{ steps.signing.outputs.mode }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
-          mkdir -p dist/downloads
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/downloads/personal-life-os-android.apk
-          sha256sum dist/downloads/personal-life-os-android.apk | awk '{print $1}' > dist/downloads/personal-life-os-android.apk.sha256
-          ls -lh dist/downloads/
-          cat dist/downloads/personal-life-os-android.apk.sha256
+          mkdir -p apk-out
+          if [ "$MODE" = "release" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk apk-out/personal-life-os-android.apk
+            mkdir -p aab-out
+            cp android/app/build/outputs/bundle/release/app-release.aab aab-out/personal-life-os-android.aab
+            CHANNEL="release"
+            SIGNING="release"
+            HAS_AAB="true"
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/personal-life-os-android.apk
+            CHANNEL="beta"
+            SIGNING="debug-beta"
+            HAS_AAB="false"
+          fi
+          SHA=$(sha256sum apk-out/personal-life-os-android.apk | awk '{print $1}')
+          BYTES=$(stat -c%s apk-out/personal-life-os-android.apk)
+          VER=$(node -p "require('./src/data/android.json').versionName")
+          BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          printf '%s\n' "$SHA" > apk-out/personal-life-os-android.apk.sha256
+          VER="$VER" SHA="$SHA" BYTES="$BYTES" BUILT_AT="$BUILT_AT" CHANNEL="$CHANNEL" SIGNING="$SIGNING" HAS_AAB="$HAS_AAB" node -e '
+            const fs = require("fs");
+            fs.writeFileSync("apk-out/apk-status.json", JSON.stringify({
+              status: "live",
+              channel: process.env.CHANNEL,
+              signing: process.env.SIGNING,
+              has_aab: process.env.HAS_AAB === "true",
+              version: process.env.VER,
+              sha256: process.env.SHA,
+              size_bytes: Number(process.env.BYTES),
+              commit: process.env.COMMIT_SHA.slice(0, 7),
+              built_at: process.env.BUILT_AT,
+              run_url: process.env.RUN_URL
+            }, null, 2) + "\n");
+          '
+          ls -lh apk-out/
+          {
+            echo "### Android APK built (${CHANNEL})"
+            echo "- **Version:** \`${VER} (${CHANNEL}, ${SIGNING})\`"
+            echo "- **Size:** \`${BYTES}\` bytes"
+            echo "- **SHA-256:** \`${SHA}\`"
+            echo "- **Play Store AAB:** \`${HAS_AAB}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload APK as a workflow artifact (kept even if the deploy step fails)
-        if: steps.apk.outcome == 'success'
+      - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: personal-life-os-android-apk
-          path: |
-            dist/downloads/personal-life-os-android.apk
-            dist/downloads/personal-life-os-android.apk.sha256
+          name: personal-life-os-android-beta-apk
+          path: apk-out
           retention-days: 90
 
-      - name: Publish site + APK to the gh-pages branch
+      - name: Upload Play Store AAB workflow artifact (release only)
+        if: steps.signing.outputs.mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-life-os-android-release-aab
+          path: aab-out
+          retention-days: 90
+
+  publish:
+    name: Publish site to GitHub Pages
+    needs: [build-web, build-android-beta-apk]
+    if: ${{ !cancelled() && needs.build-web.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - name: Download built site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Attach Android Beta APK (when build succeeded)
+        if: needs.build-android-beta-apk.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: personal-life-os-android-beta-apk
+          path: dist/downloads
+
+      - name: Write honest failure status manifest (when APK build failed)
+        if: needs.build-android-beta-apk.result != 'success'
+        env:
+          APK_RESULT: ${{ needs.build-android-beta-apk.result }}
+          APK_MODE: ${{ needs.build-android-beta-apk.outputs.mode || 'beta' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p dist/downloads
+          UPDATED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          UPDATED_AT="$UPDATED_AT" node -e '
+            const fs = require("fs");
+            fs.writeFileSync("dist/downloads/apk-status.json", JSON.stringify({
+              status: "failed",
+              job_result: process.env.APK_RESULT,
+              channel: process.env.APK_MODE || "beta",
+              commit: process.env.COMMIT_SHA.slice(0, 7),
+              updated_at: process.env.UPDATED_AT,
+              run_url: process.env.RUN_URL
+            }, null, 2) + "\n");
+          '
+          echo "::warning::Android Beta APK job ended with '${APK_RESULT}'. Website will still publish; download.html will display the unavailable status."
+
+      - name: Write publish summary
+        env:
+          APK_RESULT: ${{ needs.build-android-beta-apk.result }}
+        run: |
+          {
+            echo "### Publish summary"
+            echo "- **Web build:** success (published)"
+            echo "- **Android Beta APK:** \`${APK_RESULT}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish site (and Beta APK if built) to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -133,12 +308,17 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    name: Deploy Pages artifact
+    needs: publish
+    if: needs.publish.result == 'success'
     runs-on: ubuntu-latest
     # Only runs when the repository's Pages source is 'GitHub Actions'.
     # If Pages publishes from the gh-pages branch instead, this job is a no-op failure
     # and the gh-pages publish above already served the site.
     continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

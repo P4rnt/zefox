@@ -35,32 +35,39 @@
 
   function initDemo() {
     if (!$('.demo-page')) return;
-    const state = load() || {
+    let raw = load();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = null;
+    const state = raw || {
       habits: SAMPLE_HABITS.map((h) => ({ ...h, done: false })),
       tasks: SAMPLE_TASKS.map((t) => ({ ...t })),
       picked: [],
     };
-    if (!Array.isArray(state.habits)) state.habits = [];
-    if (!Array.isArray(state.tasks)) state.tasks = [];
+    if (!Array.isArray(state.habits)) state.habits = SAMPLE_HABITS.map((h) => ({ ...h, done: false }));
+    if (!Array.isArray(state.tasks)) state.tasks = SAMPLE_TASKS.map((t) => ({ ...t }));
     if (!Array.isArray(state.picked)) state.picked = [];
 
     /* ---- today's sample timetable (real weekday, so it feels like your day) ---- */
-    const dow = new Date().getDay(); // 0=Sun
-    const dayIdx = dow === 0 ? 7 : dow;
-    const dayEl = $('#demo-day');
-    const names = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    if (dayEl) dayEl.textContent = names[dayIdx] + ' · sample';
-    const blocks = SAMPLE_BLOCKS[dayIdx] || [];
     const blockList = $('#demo-blocks');
-    if (blockList) {
-      const fmt = (t) => { const [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + ap; };
-      blockList.innerHTML = blocks.length ? blocks.map((b) => `
-        <li class="block-item tint-${b[4]}">
-          <span class="block-time">${esc(fmt(b[0]))}–${esc(fmt(b[1]))}</span>
-          <span class="block-title">${esc(b[2])} <small>${esc(b[3])}</small></span>
-        </li>`).join('') : '<li class="block-item tint-paper"><span class="block-title">Aaj koi class nahi — Sunday sample.</span></li>';
-      const empty = $('#demo-blocks-empty');
-      if (empty) empty.hidden = true;
+    const blockEmpty = $('#demo-blocks-empty');
+    try {
+      const dow = new Date().getDay(); // 0=Sun
+      const dayIdx = dow === 0 ? 7 : dow;
+      const dayEl = $('#demo-day');
+      const names = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      if (dayEl) dayEl.textContent = names[dayIdx] + ' · sample';
+      const blocks = SAMPLE_BLOCKS[dayIdx] || [];
+      if (blockList) {
+        const fmt = (t) => { const [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+        blockList.innerHTML = blocks.length ? blocks.map((b) => `
+          <li class="block-item tint-${b[4]}">
+            <span class="block-time">${esc(fmt(b[0]))}–${esc(fmt(b[1]))}</span>
+            <span class="block-title">${esc(b[2])} <small>${esc(b[3])}</small></span>
+          </li>`).join('') : '<li class="block-item tint-paper"><span class="block-title">Aaj koi class nahi — Sunday sample.</span></li>';
+        if (blockEmpty) blockEmpty.hidden = true;
+      }
+    } catch (err) {
+      if (blockList) blockList.innerHTML = '';
+      if (blockEmpty) blockEmpty.hidden = false;
     }
 
     /* ---- sample habit tracker ---- */
@@ -276,5 +283,12 @@
     } catch (e) {}
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDemo); else initDemo();
+  function safeBoot() {
+    try { initDemo(); }
+    catch (err) {
+      try { localStorage.removeItem(KEY); initDemo(); }
+      catch (e2) { const em = $('#demo-blocks-empty'); if (em) em.hidden = false; }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeBoot, { once: true }); else safeBoot();
 })();

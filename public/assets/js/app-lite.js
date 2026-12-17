@@ -9,7 +9,19 @@
 
   function auth() {
     try {
-      if (!window.firebase || !(window.firebase.apps && window.firebase.apps.length)) return null;
+      if (typeof window.LIFEOS_GET_AUTH === 'function') {
+        const shared = window.LIFEOS_GET_AUTH();
+        if (shared) return shared;
+      }
+      if (!window.firebase) return null;
+      if (!(window.firebase.apps && window.firebase.apps.length)) {
+        const FB = CFG.firebase || {};
+        if (!(FB.apiKey && FB.projectId)) return null;
+        window.firebase.initializeApp({
+          apiKey: FB.apiKey, authDomain: FB.authDomain, projectId: FB.projectId,
+          storageBucket: FB.storageBucket, messagingSenderId: FB.messagingSenderId, appId: FB.appId,
+        });
+      }
       return window.firebase.auth();
     } catch (e) { return null; }
   }
@@ -180,7 +192,7 @@
                 <span class="tt-name">${esc(b.title)}${b.subject ? `<small>${esc(b.subject)}</small>` : ''}</span>
               </button>
               <button type="button" class="tt-del" data-del-block="${b.id}" aria-label="Delete ${esc(b.title)}">×</button>
-            </li>`).join('')}</ul>` : '<p class="tt-rest">Rest day — no classes<div class="tt-rest-note">Nothing planned. Tap “+ Add” if you want a study block.</div></p>'}
+            </li>`).join('')}</ul>` : '<div class="tt-rest"><strong>Rest day — no classes</strong><p class="tt-rest-note">Nothing planned. Tap “+ Add” if you want a study block.</p></div>'}
         </section>`;
       }
       week.innerHTML = html;
@@ -994,7 +1006,7 @@
           const h = await headers(user);
           const j = (path, fallback) => fetch(CFG.url + path, { headers: h }).then((r) => r.ok ? r.json() : fallback).catch(() => fallback);
           const [settings, tasks, sessions, habits, habitLogs, subjects, attendance, expenses] = await Promise.all([
-            j('/rest/v1/zefox_settings?select=week_start&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', []),
+            j('/rest/v1/zefox_settings?select=week_start,enabled_modules&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', []),
             j('/rest/v1/zefox_tasks?select=id,title,done,completed_at,due_date&limit=500', []),
             j('/rest/v1/zefox_study_sessions?select=minutes,started_at,completed&order=started_at.desc&limit=2000', []),
             j('/rest/v1/zefox_habits?select=id,name,tint&archived=eq.false&order=created_at.asc&limit=60', []),
@@ -1003,8 +1015,12 @@
             j('/rest/v1/zefox_attendance?select=subject,attend_date,status&order=attend_date.desc&limit=3000', []),
             j('/rest/v1/zefox_expenses?select=amount,category,spend_date&order=spend_date.desc&limit=1000', []),
           ]);
-          weekStart = Number((settings[0] && settings[0].week_start) || 1);
+          weekStart = Number((settings[0] && settings[0].week_start) != null ? settings[0].week_start : 1);
           const ws = $('#in-weekstart'); if (ws) ws.value = String(weekStart);
+          if (settings[0] && Array.isArray(settings[0].enabled_modules)) {
+            const on = new Set(settings[0].enabled_modules);
+            $$('#in-mods input[type=checkbox]').forEach((x) => { x.checked = on.has(x.value); });
+          }
           cache = { tasks: tasks || [], sessions: sessions || [], habits: habits || [], habitLogs: habitLogs || [], subjects: subjects || [], attendance: attendance || [], expenses: expenses || [] };
           render();
         } catch (e) { /* offline */ }
@@ -1019,7 +1035,7 @@
         try {
           const h = await headers(currentUser, { Prefer: 'resolution=merge-duplicates,return=minimal' });
           await rest('zefox_settings?on_conflict=user_id', { method: 'POST', headers: h, body: JSON.stringify({ user_id: currentUser.uid, week_start: ws, enabled_modules: mods, updated_at: new Date().toISOString() }) });
-          weekStart = ws; render(); toastI('Settings saved.', 'ok');
+          weekStart = ws; render(); toastI('Preferences saved.', 'ok');
         } catch (err) { toastI('Could not save settings — try again.', 'err'); }
       });
 
@@ -1076,6 +1092,13 @@
         ['zefox_budget_income', 'user_id'],
         ['zefox_theme_settings', 'user_id'],
         ['zefox_home_banner', 'user_id'],
+        ['zefox_notes', 'user_id'],
+        ['zefox_exams', 'user_id'],
+        ['zefox_exam_topics', 'user_id'],
+        ['zefox_projects', 'user_id'],
+        ['zefox_project_steps', 'user_id'],
+        ['zefox_trips', 'user_id'],
+        ['zefox_trip_items', 'user_id'],
       ];
 
       const exportBtn = $('#ac-export');
@@ -1129,6 +1152,7 @@
           try { localStorage.removeItem('lifeos_profile_v1_' + currentUser.uid); localStorage.removeItem('zefox_budget_v1'); localStorage.removeItem('zefox_at_target_v1'); localStorage.removeItem('lifeos_onb_draft_v1'); } catch (e) {}
           try { sessionStorage.removeItem('lifeos_study_timer_v1'); } catch (e) {}
           try { localStorage.removeItem('zefox_demo_v1'); } catch (e) {}
+          try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {}
           try { if (window.firebase && firebase.auth) await firebase.auth().signOut(); } catch (e) {}
           const n = Object.values(body.deleted || {}).reduce((x, y) => x + (Number(y) || 0), 0);
           toastAc('#ac-del-msg', 'Account deleted — ' + n + ' rows removed. Signing you out…', 'ok');
@@ -1186,7 +1210,7 @@
         const wrap = $('.app-wrap');
         if (wrap) {
           wrap.innerHTML = '<main class="app-main" id="main" style="max-width:560px;margin:0 auto"><section class="lite-card"><span class="sticker-burst" style="margin-bottom:8px">Account paused</span><h3>Ye account temporarily paused hai.</h3><p class="muted" style="font-size:.88rem">Reason: ' + esc(f.suspended_reason || 'safety review') + '. Apna data export karna ho ya sawaal ho to <a href="contact.html">contact page</a> se likho — hum 7 din me jawab dete hain.</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn primary sm" href="contact.html">Contact us</a><button type="button" class="btn sm ghost" id="susp-out">Log out</button></div></section></main>';
-          const so = $('#susp-out'); if (so) so.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
+          const so = $('#susp-out'); if (so) so.addEventListener('click', async () => { try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {} try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
         }
         return true;
       } catch (e) { return false; }
@@ -1203,11 +1227,15 @@
         <span class="sticker-burst" style="margin-bottom:8px">shuru karo</span>
         <h3>Yahan tumhari aaj ki classes aur priorities dikhengi.</h3>
         <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Shuru karne ke liye ek class add karo ya 25-minute study timer chalao — baaki sab baad me.</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn primary sm" data-te-go="timetable">Apna pehla class add karo</button>
-          <button type="button" class="btn butter sm" data-te-go="study">25-minute session start karo</button>
-          <button type="button" class="btn sm" data-te-go="habits">Ek habit add karo</button>
-          <button type="button" class="btn sm ghost" data-te-go="tasks">Task likho</button>
+        <div class="today-empty-actions">
+          <div class="today-empty-primary">
+            <button type="button" class="btn primary sm" data-te-go="timetable">Add first class</button>
+            <button type="button" class="btn butter sm" data-te-go="study">Start 25-min timer</button>
+          </div>
+          <div class="today-empty-secondary">
+            <button type="button" class="today-empty-link" data-te-go="habits">+ Add a habit</button>
+            <button type="button" class="today-empty-link" data-te-go="tasks">+ Write a task</button>
+          </div>
         </div>`;
       host.parentNode.insertBefore(box, host);
       box.addEventListener('click', (e) => {
@@ -1309,10 +1337,31 @@
     }
 
     /* ---------- shared sidebar + header, then per-page loads ---------- */
+    const wrapEl = $('.app-wrap');
+    if (wrapEl) wrapEl.classList.add('is-loading');
+    const curFile = (location.pathname.split('/').pop() || 'today.html');
+    const bootTimer = setTimeout(() => {
+      if (currentUser) return;
+      if (wrapEl) wrapEl.classList.remove('is-loading');
+      const host = $('.app-main'); if (!host || $('#app-boot-err')) return;
+      const bar = document.createElement('div');
+      bar.id = 'app-boot-err';
+      bar.className = 'app-net-err';
+      bar.setAttribute('role', 'alert');
+      bar.innerHTML = `<span>Account load hone me time lag raha hai — internet check karke reload karo ya dubara login karo.</span><div class="row" style="gap:6px"><button type="button" class="btn sm" id="app-boot-reload">Reload</button><a class="btn sm primary" href="login.html?next=${encodeURIComponent(curFile)}">Log in</a></div>`;
+      host.insertBefore(bar, host.firstChild);
+      const rb = $('#app-boot-reload', bar); if (rb) rb.onclick = () => location.reload();
+    }, 8000);
+
+    let bootedUid = null;
     a.onAuthStateChanged(async (user) => {
-      if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
+      clearTimeout(bootTimer);
+      const bootErr = $('#app-boot-err'); if (bootErr) bootErr.remove();
+      if (!user) { window.location.replace('login.html?next=' + encodeURIComponent(curFile + (location.search || ''))); return; }
+      if (bootedUid === user.uid) return;
+      bootedUid = user.uid;
       currentUser = user;
-      if (await checkSuspended(user)) return;
+      if (await checkSuspended(user)) { if (wrapEl) wrapEl.classList.remove('is-loading'); return; }
       initBanner();
       // Admin link in the sidebar: show only if this account is in zefox_admins (RLS lets you read your own row)
       (async () => {
@@ -1341,9 +1390,11 @@
       if (sn) sn.textContent = name || 'You';
       if (se) se.textContent = user.email || '';
       if (sa) sa.textContent = initials(name || 'OS');
+      const aav = $('#and-appbar-av'); if (aav) aav.textContent = initials(name || 'OS');
+      if (wrapEl) wrapEl.classList.remove('is-loading');
 
-      // Today page specifics
-      const set = (id, v) => { const el = $('#' + id); if (el && !el.textContent.trim()) el.textContent = v || '—'; };
+      // Today page specifics (HTML defaults to '—' placeholder, so overwrite it cleanly)
+      const set = (id, v) => { const el = $('#' + id); if (el) el.textContent = (v && String(v).trim()) ? String(v).trim() : '—'; };
       if ($('#today-name')) {
         set('today-name', (prof && prof.full_name) || name); set('today-email', user.email);
         set('today-course', (prof && prof.course) || draft.course); set('today-goal', (prof && prof.exam_goal) || draft.exam_goal);
@@ -1378,8 +1429,8 @@
       toast((lnk.textContent || '').replace('soon', '').trim() + ' arrives in a coming step — Today, Timetable and Tasks are live now.', 'ok');
     }));
     const lo = $('#today-logout');
-    if (lo) lo.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
+    if (lo) lo.addEventListener('click', async () => { try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {} try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();

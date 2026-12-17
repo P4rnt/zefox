@@ -3,6 +3,8 @@
   "appName": "Personal Life OS",
   "versionName": "2.3.0",
   "versionCode": 23,
+  "channel": "beta",
+  "signing": "debug-beta",
   "minSdk": 23,
   "minAndroid": "6.0",
   "compileSdk": 35,
@@ -10,10 +12,12 @@
   "capacitor": "7.4.3",
   "apkPath": "downloads/personal-life-os-android.apk",
   "apkFile": "personal-life-os-android.apk",
+  "aabFile": "personal-life-os-android.aab",
   "sha256Path": "downloads/personal-life-os-android.apk.sha256",
+  "statusPath": "downloads/apk-status.json",
   "downloadPage": "download.html#android",
   "iconRatio": "1:1",
-  "iconRatioNote": "Every Android bitmap is 1:1 (square). Adaptive foreground = 108dp plate with a 66dp safe circle; legacy launcher = 48dp; maskable = 80% safe zone.",
+  "iconRatioNote": "Square app icon exported for every Android screen size so the Zefox fox mark stays sharp and never crops awkwardly.",
   "icons": {
     "mark1024": "assets/img/android/android-mark-1024.png",
     "mark512": "assets/img/android/android-mark-512.png",
@@ -23,6 +27,6 @@
   },
   "features": [
     "Today", "Timetable", "Tasks", "Study timer", "Habits", "Attendance", "Budget", "Insights",
-    "Second Brain Quest (17 modules)", "Study Communities", "Share + invite", "Offline shell"
+    "Second Brain Quest", "Study Communities", "Share + invite", "Offline shell"
   ]
 }

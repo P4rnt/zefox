@@ -47,7 +47,7 @@
       case 'dashboard-today':
         return Object.assign(base, {
           type: 'today',
-          greet: 'Good morning, Prashant',
+          greet: 'Good morning, Aarav',
           date: 'Wednesday · 16 December 2026',
           focus: ['Finish Thermodynamics unit 3', 'Physics record submission'],
           habits: [['Wake up 6:00', true], ['Read 20 pages', true], ['Workout 30 min', false], ['No phone after 11', false]],
@@ -160,7 +160,7 @@
       case 'settings-personalization':
         return Object.assign(base, {
           type: 'settings',
-          rows: [['Profile & Account', 'Prashant Kumar'], ['Appearance', 'Cream paper · Light'], ['Language & Region', 'English · Asia/Kolkata'], ['Privacy & Permissions', '3 permissions on'], ['Security', 'Passkey + password'], ['Integration Management', 'Google Calendar on']],
+          rows: [['Profile & Account', 'Aarav Sharma'], ['Appearance', 'Cream paper · Light'], ['Language & Region', 'English · Asia/Kolkata'], ['Privacy & Permissions', '3 permissions on'], ['Security', 'Passkey + password'], ['Integration Management', 'Google Calendar on']],
         });
       case 'backup-synchronization':
         return Object.assign(base, {

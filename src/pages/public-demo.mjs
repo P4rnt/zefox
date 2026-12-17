@@ -12,16 +12,17 @@ const ico = (d, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 export function buildDemo() {
   const main = `
   <main class="demo-page" id="main">
+    <noscript><div class="demo-banner" role="alert"><b>JavaScript band hai.</b> Interactive demo (timetable, timer, habits) chalane ke liye browser me JavaScript ON karo.</div></noscript>
     <div class="demo-banner" role="note">
       <span class="tag butter">Sample data</span>
-      <b>Yeh aapka personal account nahi hai.</b> Yahan sab kuch sample hai — koi cheez save nahi hoti. Apna data save karna ho to account banao.
+      <b>Yeh aapka personal account nahi hai.</b> Aapki changes sirf is device ke browser me locally save hoti hain (cloud par kuch nahi jata). Account banane par sirf aapki sample habits (max 5) transfer ho sakti hain.
     </div>
 
     <header class="demo-head">
       <div>
         <div class="kicker">Try demo · no account needed</div>
         <h1>Ek chhota <em>sample space</em>.</h1>
-        <p>Ye wahi Today page hai jo account banane ke baad milta hai — sample timetable, ek focus timer, aur habit tracker. Khul ke try karo, kuch bhi save nahi hota.</p>
+        <p>Ye wahi Today page hai jo account banane ke baad milta hai — sample timetable, ek focus timer, aur habit tracker. Khul ke try karo; saari changes sirf is browser me local rehti hain.</p>
       </div>
       <div class="demo-head-actions">
         <a class="btn primary sm" href="signup.html?from=demo">Create free account</a>
@@ -106,7 +107,7 @@ export function buildDemo() {
           <h2 id="demo-q-t">Second Brain Quest <small>sample</small></h2>
           <span class="demo-chip" id="demo-q-xp">Level 2 · 0 / 200 XP</span>
         </div>
-        <p class="demo-note" style="margin-top:0">Aaj ke top 3 quests — ek tap me complete karo, XP live badhta hai. Sab sample hai, kuch save nahi hota.</p>
+        <p class="demo-note" style="margin-top:0">Aaj ke top 3 quests — ek tap me complete karo, XP live badhta hai. Sab sample hai — sirf is browser me local rehta hai (cloud me save nahi hota).</p>
         <ul class="task-list" id="demo-quests"></ul>
         <div class="demo-q-meta" id="demo-q-meta"></div>
         <div class="demo-q-wins">
@@ -124,7 +125,7 @@ export function buildDemo() {
     <div class="demo-cta">
       <div>
         <h2>Maza aaya? Apna space banāo — 2 minute me.</h2>
-        <p>Email + DOB (age check ke liye), phir pehla class ya timer. Yahi sample data account me aa sakta hai.</p>
+        <p>Email + DOB (age check ke liye), phir pehla class ya timer. Demo ki sirf sample habits (max 5) account me transfer ho sakti hain — timetable, timer aur tasks transfer nahi hote.</p>
       </div>
       <div class="row">
         <a class="btn primary pill-lg" href="signup.html?from=demo">Create free account</a>

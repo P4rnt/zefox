@@ -305,32 +305,33 @@ export function buildDownload() {
     <section class="pinfo-body">
       <!-- ============ ANDROID APK (Step 23) ============ -->
       <div class="psec-head reveal" id="android" style="max-width:none;margin-bottom:14px;scroll-margin-top:90px">
-        <div class="psec-kicker">Android app · direct APK</div>
+        <div class="psec-kicker">Android app · Free Beta</div>
         <h2 class="psec-title" style="font-size:clamp(1.6rem,3.2vw,2.2rem)">The Android build, <em>one tap away</em>.</h2>
-        <p class="psec-sub">Built from the same codebase with Capacitor, signed with the standard Android debug key and published on every release. Download the APK from your phone browser, open it, allow “Install unknown apps” once, and the fox icon lands in your app drawer.</p>
+        <p class="psec-sub">Download the Beta APK from your phone browser, open it, allow “Install unknown apps” once, and the Zefox fox icon lands right in your app drawer.</p>
       </div>
       ${androidDownloadCard()}
-      <div class="and-ratio-note reveal">
-        <b>Fixed Android icon ratio (${ANDROID.iconRatio}).</b> ${ANDROID.iconRatioNote} Every launcher density (mdpi 48dp → xxxhdpi 192dp) is generated from one square master, so the fox mark never looks squashed or cropped. <a href="assets/img/android/android-mark-1024.png" target="_blank" rel="noopener">Open the 1024px master</a>.
+      <div class="and-iconrow reveal" style="margin-top:14px" aria-label="Android app icon previews">
+        <figure><img src="assets/img/android/android-icon-192.png" alt="Android app icon" width="64" height="64" loading="lazy" decoding="async"><figcaption>App icon</figcaption></figure>
+        <figure><img src="assets/img/android/android-maskable-192.png" alt="Rounded Android app icon" width="64" height="64" loading="lazy" decoding="async"><figcaption>Rounded</figcaption></figure>
+        <figure><img src="assets/img/android/android-maskable-512.png" alt="Adaptive Android app icon" width="64" height="64" loading="lazy" decoding="async"><figcaption>Adaptive</figcaption></figure>
+        <figure><img src="assets/img/android/android-mark-512.png" alt="Zefox fox mark" width="64" height="64" loading="lazy" decoding="async"><figcaption>Fox mark</figcaption></figure>
       </div>
-      <div class="and-iconrow reveal" style="margin-top:14px" aria-label="Android icon set, all 1:1">
-        <figure><img src="assets/img/android/android-icon-192.png" alt="Android launcher icon 192 pixels" width="64" height="64" loading="lazy" decoding="async"><figcaption>Launcher · 48dp</figcaption></figure>
-        <figure><img src="assets/img/android/android-maskable-192.png" alt="Android maskable icon 192 pixels" width="64" height="64" loading="lazy" decoding="async"><figcaption>Maskable · 80%</figcaption></figure>
-        <figure><img src="assets/img/android/android-maskable-512.png" alt="Android maskable icon 512 pixels" width="64" height="64" loading="lazy" decoding="async"><figcaption>Adaptive · 108dp</figcaption></figure>
-        <figure><img src="assets/img/android/android-mark-512.png" alt="Android mark on transparent square" width="64" height="64" loading="lazy" decoding="async"><figcaption>Mark · 1:1</figcaption></figure>
-      </div>
+      <details class="and-tech-details reveal">
+        <summary>Technical details &amp; checksum (for reviewers)</summary>
+        <p>${ANDROID.iconRatioNote} Package: <code>${ANDROID.appId}</code> · Version ${ANDROID.versionName} (debug-signed Beta preview unless release signing secrets are configured in CI, which produces a signed release APK + Play Store AAB). Minimum Android ${ANDROID.minAndroid}. File: <code>${ANDROID.apkFile}</code> · <a href="${ANDROID.sha256Path}">SHA-256 checksum</a> · <a href="assets/img/android/android-mark-1024.png" target="_blank" rel="noopener">1024px icon master</a>.</p>
+      </details>
 
       <div class="pwa-device-grid" style="margin-top:24px">
         <div class="pdownload-card reveal">
           <span class="tag sage">Android</span>
-          <h3>Install the APK</h3>
+          <h3>Install the Beta APK</h3>
           <ol class="pwa-steps">
-            <li>Tap <b>Download APK</b> above on your Android phone (Chrome, Firefox, Edge or Samsung Internet).</li>
-            <li>Open the downloaded <span class="mono">${ANDROID.apkFile}</span> from the notification or <b>Files → Downloads</b>.</li>
-            <li>Android asks to allow installs from this app once → <b>Allow</b> → <b>Install</b>.</li>
-            <li>Open <b>Personal Life OS</b> — it runs its own Android design and works offline for everything stored on your device.</li>
+            <li>Tap <b>Download Beta APK</b> above on your Android phone (Chrome, Firefox, Edge or Samsung Internet).</li>
+            <li>Open the downloaded file from the notification or <b>Files → Downloads</b>.</li>
+            <li>Android asks to allow installs from your browser once → tap <b>Allow</b> → <b>Install</b>.</li>
+            <li>Open <b>Personal Life OS</b> — cached pages open offline, and saving/syncing your records uses your internet connection.</li>
           </ol>
-          <p class="muted" style="font-size:0.8rem;margin-top:9px">Requires Android ${ANDROID.minAndroid}+ (minSdk ${ANDROID.minSdk}). Package: <span class="mono">${ANDROID.appId}</span> · Version ${ANDROID.versionName}. If Play Protect warns about an unknown app, choose <b>Install anyway</b> — the APK is debug-signed because it does not go through the Play Store.</p>
+          <p class="muted" style="font-size:0.8rem;margin-top:9px">Requires Android ${ANDROID.minAndroid}+. If Play Protect shows a prompt because this is a direct Beta download outside the Play Store, choose <b>Install anyway</b> — or install as a web app instead.</p>
         </div>
         <div class="pdownload-card reveal" style="--d:70ms">
           <span class="tag blush">iPhone / iPad</span>

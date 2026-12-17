@@ -90,7 +90,7 @@
   });
   window.addEventListener('appinstalled', function () { installed = true; syncButtons(); toast('Personal Life OS installed'); });
 
-  /* Offline / online pill (only when the connection actually changes). */
+  /* Offline / online + sync-queue pill (integrates ZefoxOfflineDB on signed-in app pages). */
   function netPill() {
     var pill = $('#pwa-net');
     if (!pill) {
@@ -99,13 +99,49 @@
       pill.className = 'pwa-net';
       pill.hidden = true;
       pill.setAttribute('role', 'status');
-      pill.textContent = 'You are offline — your space keeps working, changes sync when you reconnect.';
+      pill.setAttribute('aria-live', 'polite');
       document.body.appendChild(pill);
     }
-    var update = function () { pill.hidden = navigator.onLine !== false; };
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
-    update();
+    var render = function (detail) {
+      var odb = window.ZefoxOfflineDB;
+      if (odb && typeof odb.computeBannerState === 'function' && odb.getState().active) {
+        var st = odb.computeBannerState(detail || Object.assign({ online: navigator.onLine !== false }, odb.getState()));
+        pill.hidden = !st.visible;
+        pill.className = 'pwa-net' + (st.tone ? ' is-' + st.tone : '');
+        pill.textContent = '';
+        if (!st.visible) return;
+        var span = document.createElement('span');
+        span.textContent = st.text;
+        pill.appendChild(span);
+        if (st.showSync) {
+          var sb = document.createElement('button');
+          sb.type = 'button'; sb.className = 'pwa-net-btn'; sb.id = 'pwa-net-sync';
+          sb.textContent = 'Sync now';
+          sb.addEventListener('click', function () { odb.syncQueue(); });
+          pill.appendChild(sb);
+        }
+        if (st.showFailedActions) {
+          var rb = document.createElement('button');
+          rb.type = 'button'; rb.className = 'pwa-net-btn'; rb.id = 'pwa-net-retry';
+          rb.textContent = 'Retry';
+          rb.addEventListener('click', function () { odb.retryFailed(); });
+          var db = document.createElement('button');
+          db.type = 'button'; db.className = 'pwa-net-btn is-muted'; db.id = 'pwa-net-discard';
+          db.textContent = 'Discard';
+          db.addEventListener('click', function () { odb.discardFailed(); });
+          pill.appendChild(rb);
+          pill.appendChild(db);
+        }
+        return;
+      }
+      pill.className = 'pwa-net is-offline';
+      pill.textContent = 'You are offline — cached pages can open; sign-in and syncing need internet.';
+      pill.hidden = navigator.onLine !== false;
+    };
+    window.addEventListener('online', function () { render(); });
+    window.addEventListener('offline', function () { render(); });
+    window.addEventListener('zefox:offline-state', function (e) { render(e.detail); });
+    render();
   }
 
   function init() { syncButtons(); netPill(); }
@@ -123,6 +159,9 @@
     var state = document.getElementById('and-dl-state');
     var size = document.getElementById('and-dl-size');
     var btn = document.getElementById('and-dl-btn');
+    var badge = document.getElementById('and-dl-badge');
+    var ver = document.getElementById('and-dl-ver');
+    var sub = document.getElementById('and-dl-sub');
     var href = (btn && btn.getAttribute('href')) || 'downloads/personal-life-os-android.apk';
     function fmt(bytes) {
       if (!bytes) return '';
@@ -130,29 +169,64 @@
       return mb >= 0.1 ? mb.toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
     }
     if (card || state) {
+      var readStatus = function () {
+        return fetch('downloads/apk-status.json', { cache: 'no-store' }).then(function (sr) {
+          return sr.ok ? sr.json() : null;
+        }).catch(function () { return null; });
+      };
       fetch(href, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-        if (!r.ok) return;
-        var len = Number(r.headers.get('content-length')) || 0;
-        if (state) { state.className = 'and-dl-state is-live'; state.innerHTML = '<i></i>live · ready to install'; }
-        if (size) size.textContent = len ? 'Size: ' + fmt(len) : 'Size: ready';
+        var headLen = r.ok ? (Number(r.headers.get('content-length')) || 0) : 0;
+        if (r.ok) {
+          if (state) { state.className = 'and-dl-state is-live'; state.innerHTML = '<i></i>live · ready to install'; }
+          if (size) size.textContent = headLen ? 'Size: ' + fmt(headLen) : 'Size: ready';
+          return readStatus().then(function (st) {
+            if (!st || st.status !== 'live') return;
+            if (!headLen && st.size_bytes && size) size.textContent = 'Size: ' + fmt(Number(st.size_bytes));
+            if (st.channel === 'release') {
+              if (state) state.innerHTML = '<i></i>live · signed release';
+              if (badge) { badge.textContent = 'Release'; badge.className = 'tag sage'; }
+              if (btn) btn.innerHTML = 'Download APK <span aria-hidden="true">↓</span>';
+              if (ver && typeof st.version === 'string' && /^[0-9A-Za-z._-]+$/.test(st.version)) ver.textContent = 'v' + st.version + ' Release';
+              if (sub && typeof st.version === 'string' && /^[0-9A-Za-z._-]+$/.test(st.version)) sub.textContent = 'Signed Android release APK (v' + st.version + '). Install straight from your browser — also packaged as an AAB for Google Play.';
+            }
+          });
+        }
+        return readStatus().then(function (st) {
+          if (!st || st.status !== 'failed') return;
+          if (state) { state.className = 'and-dl-state is-failed'; state.innerHTML = '<i></i>build failed · use web app'; }
+          if (btn) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('is-disabled'); btn.addEventListener('click', function (ev) { ev.preventDefault(); }); }
+          if (size) {
+            size.textContent = 'Unavailable in latest build';
+            if (typeof st.run_url === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions\/runs\/\d+$/.test(st.run_url)) {
+              var a = document.createElement('a');
+              a.href = st.run_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+              a.textContent = ' · Build log';
+              size.appendChild(a);
+            }
+          }
+        });
       }).catch(function () { /* keep the building state */ });
     }
     var sw = document.getElementById('design-switch');
     var qs = '';
     try { qs = new URLSearchParams(location.search).get('design') || ''; } catch (e) {}
-    var design = (window.LIFEOS_DESIGN && window.LIFEOS_DESIGN.design) || 'browser';
-    if (sw && (qs || (window.LIFEOS_DESIGN && window.LIFEOS_DESIGN.native))) {
+    var api = window.LIFEOS_DESIGN || {};
+    var design = api.design || 'browser';
+    var source = api.source || 'auto';
+    if (sw && (qs || api.native || source === 'manual')) {
       sw.classList.add('show');
+    }
+    if (sw) {
       sw.addEventListener('click', function (e) {
         var b = e.target && e.target.closest ? e.target.closest('[data-design-set]') : null;
         if (!b || !window.LIFEOS_DESIGN) return;
         window.LIFEOS_DESIGN.set(b.getAttribute('data-design-set'));
       });
-    }
-    if (sw) {
+      var activeKey = source === 'auto' ? 'auto' : design;
       Array.prototype.forEach.call(sw.querySelectorAll('[data-design-set]'), function (b) {
-        b.classList.toggle('on', b.getAttribute('data-design-set') === design);
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-design-set') === design));
+        var on = b.getAttribute('data-design-set') === activeKey;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
       });
     }
   }

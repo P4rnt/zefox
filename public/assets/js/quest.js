@@ -16,7 +16,19 @@
 
   function auth() {
     try {
-      if (!window.firebase || !(window.firebase.apps && window.firebase.apps.length)) return null;
+      if (typeof window.LIFEOS_GET_AUTH === 'function') {
+        const shared = window.LIFEOS_GET_AUTH();
+        if (shared) return shared;
+      }
+      if (!window.firebase) return null;
+      if (!(window.firebase.apps && window.firebase.apps.length)) {
+        const FB = CFG.firebase || {};
+        if (!(FB.apiKey && FB.projectId)) return null;
+        window.firebase.initializeApp({
+          apiKey: FB.apiKey, authDomain: FB.authDomain, projectId: FB.projectId,
+          storageBucket: FB.storageBucket, messagingSenderId: FB.messagingSenderId, appId: FB.appId,
+        });
+      }
       return window.firebase.auth();
     } catch (e) { return null; }
   }
@@ -44,25 +56,34 @@
 
   /* ---------- the shared data bundle for a signed-in user ---------- */
   async function loadAll(user) {
+    let failed = 0;
+    const safe = (p) => p.catch(() => { failed++; return []; });
     const [quests, checkins, xp, brain, wins, focus, park, reminders, vision, habits, hlogs, blocks] = await Promise.all([
-      get('zefox_quests?select=*&order=created_at.desc&limit=400', user).catch(() => []),
-      get('zefox_checkins?select=*&order=checkin_date.desc&limit=120', user).catch(() => []),
-      get('zefox_xp_events?select=amount,reason,ref_id,day,created_at&order=created_at.desc&limit=3000', user).catch(() => []),
-      get('zefox_braindump?select=*&order=created_at.desc&limit=200', user).catch(() => []),
-      get('zefox_wins?select=*&order=created_at.desc&limit=200', user).catch(() => []),
-      get('zefox_focus_sessions?select=*&order=started_at.desc&limit=400', user).catch(() => []),
-      get('zefox_focus_distractions?select=*&order=created_at.desc&limit=200', user).catch(() => []),
-      get('zefox_reminders?select=*&order=due_date.asc&limit=120', user).catch(() => []),
-      get('zefox_vision?select=*&limit=1', user).catch(() => []),
-      get('zefox_habits?select=id,name,tint&archived=eq.false&order=created_at.asc&limit=60', user).catch(() => []),
-      get('zefox_habit_logs?select=habit_id,log_date&order=log_date.desc&limit=3000', user).catch(() => []),
-      get('zefox_timetable_blocks?select=id,title,start_time,end_time,tint,day_of_week&order=start_time.asc&limit=200', user).catch(() => []),
+      safe(get('zefox_quests?select=*&order=created_at.desc&limit=400', user)),
+      safe(get('zefox_checkins?select=*&order=checkin_date.desc&limit=120', user)),
+      safe(get('zefox_xp_events?select=amount,reason,ref_id,day,created_at&order=created_at.desc&limit=3000', user)),
+      safe(get('zefox_braindump?select=*&order=created_at.desc&limit=200', user)),
+      safe(get('zefox_wins?select=*&order=created_at.desc&limit=200', user)),
+      safe(get('zefox_focus_sessions?select=*&order=started_at.desc&limit=400', user)),
+      safe(get('zefox_focus_distractions?select=*&order=created_at.desc&limit=200', user)),
+      safe(get('zefox_reminders?select=*&order=due_date.asc&limit=120', user)),
+      safe(get('zefox_vision?select=*&limit=1', user)),
+      safe(get('zefox_habits?select=id,name,tint&archived=eq.false&order=created_at.asc&limit=60', user)),
+      safe(get('zefox_habit_logs?select=habit_id,log_date&order=log_date.desc&limit=3000', user)),
+      safe(get('zefox_timetable_blocks?select=id,title,start_time,end_time,tint,day_of_week&order=start_time.asc&limit=200', user)),
     ]);
     return {
       quests: quests || [], checkins: checkins || [], xp: xp || [], brain: brain || [], wins: wins || [],
       focus: focus || [], park: park || [], reminders: reminders || [], vision: (vision || [])[0] || null,
       habits: habits || [], hlogs: hlogs || [], blocks: blocks || [],
+      _failed: failed, _allFailed: failed === 12,
     };
+  }
+  function reportLoadState(data, retryFn) {
+    const Q2 = window.ZefoxQ2;
+    if (!Q2) return;
+    if (data && data._allFailed) Q2.showLoadError(retryFn, 'Data load nahi hua — internet check karke dubara try karo.');
+    else Q2.clearLoadError();
   }
 
   /* ---------- XP ledger writes (idempotent via the unique index) ---------- */
@@ -122,6 +143,7 @@
     let data = null;
     let brainKind = 'note';
     let checkin = { energy: 0, sleep: 0, mood: 0 };
+    let checkinAwardTried = false;
     let visionImageUrls = [];
 
     const levelsWords = { energy: ['Drained', 'Low', 'Okay', 'Good', 'Charged'], sleep: ['Rough', 'Light', 'Okay', 'Good', 'Deep'], mood: ['Rough', 'Meh', 'Okay', 'Good', 'Great'] };
@@ -169,7 +191,8 @@
       const st = $('#q-checkin-state');
       if (st) st.textContent = row ? 'Saved today · +10 XP' : 'Not done yet';
       const btn = $('#q-checkin-save'); if (btn) btn.textContent = row ? 'Update check-in' : 'Save check-in (+10 XP)';
-      if (row && !data.xp.some((e) => e.reason === 'checkin' && e.ref_id === today)) {
+      if (row && !checkinAwardTried && !data.xp.some((e) => e.reason === 'checkin' && e.ref_id === today)) {
+        checkinAwardTried = true;
         award(user, 'checkin', 10, today).then(() => refresh());
       }
     };
@@ -290,7 +313,12 @@
     let loading = false;
     const refresh = async () => {
       if (loading) return; loading = true;
-      try { data = await loadAll(user); renderAll(); } catch (e) { note('#q-checkin-msg', 'Offline? Data load nahi hua — internet check karke refresh karo.', 'err'); }
+      try { data = await loadAll(user); renderAll(); reportLoadState(data, refresh); }
+      catch (e) {
+        const line = $('#q-xp-line'); if (line) line.textContent = '0 / 100 XP · Load nahi hua';
+        note('#q-checkin-msg', 'Offline? Data load nahi hua — internet check karke dubara try karo.', 'err');
+        if (window.ZefoxQ2) window.ZefoxQ2.showLoadError(refresh);
+      }
       loading = false;
     };
 
@@ -485,7 +513,7 @@
       wrap.innerHTML = `<div class="bf-sheet-in" role="dialog" aria-modal="true" aria-labelledby="qr-title">
         <button type="button" class="bf-x" id="qr-x" aria-label="Close">×</button>
         <span class="sticker-burst" style="margin-bottom:8px">pause</span>
-        <h3 id="qr-title">Emergency reset</h3>
+        <h3 id="qr-title">Calm pause</h3>
         <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Sab kuch ruk jaye 30 second ke liye. Breathe in 4, hold 4, out 6 — phir ek chhota kaam choose karo. Baaki sab baad me.</p>
         <ol class="q-breath" aria-label="Breathing steps"><li>Breathe in … 4</li><li>Hold … 4</li><li>Breathe out … 6</li></ol>
         <p class="muted" id="qr-count" style="font-size:.82rem">Ready when you are.</p>
@@ -807,7 +835,8 @@
     if (!$('#pg-cards')) return;
     const refresh = async () => {
       let data;
-      try { data = await loadAll(user); } catch (e) { return; }
+      try { data = await loadAll(user); reportLoadState(data, refresh); }
+      catch (e) { if (window.ZefoxQ2) window.ZefoxQ2.showLoadError(refresh); return; }
       const today = todayISO();
       const xp = totalXp(data.xp);
       const li = CORE.levelInfo(xp);
@@ -1037,11 +1066,8 @@
     })();
   }
 
-  /* ---------- boot ---------- */
-  const a = auth();
-  if (!a) return;
-  a.onAuthStateChanged((user) => {
-    if (!user) return;
+  /* ---------- boot (wait for DOM + shared auth init; dedupe per uid) ---------- */
+  function startQuest(user) {
     questHome(user);
     questsPage(user);
     focusPage(user);
@@ -1049,5 +1075,21 @@
     habitsExtras(user);
     habitTodayXp(user);
     todayStrip(user);
-  });
+  }
+  function boot() {
+    if (typeof window.LIFEOS_ON_AUTH === 'function') {
+      window.LIFEOS_ON_AUTH(startQuest);
+      return;
+    }
+    const a = auth();
+    if (!a) return;
+    let bootedUid = null;
+    a.onAuthStateChanged((user) => {
+      if (!user) { bootedUid = null; return; }
+      if (bootedUid === user.uid) return;
+      bootedUid = user.uid;
+      startQuest(user);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 })();

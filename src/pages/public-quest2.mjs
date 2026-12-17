@@ -270,9 +270,14 @@ export function buildRoutines() {
                 ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => `<label class="thm-opt on" style="cursor:pointer"><input type="checkbox" value="${i + 1}" checked style="margin:0">${d}</label>`).join('')}
               </div>
             </div>
-            <label class="tt-lab">Steps <small>(one per line — "minutes | step name")</small>
-              <textarea class="jr-area" id="rt-steps" rows="4" placeholder="2 | Drink water&#10;5 | Wash face&#10;10 | Stretch"></textarea>
-            </label>
+            <div>
+              <div class="app-card-head" style="margin-bottom:6px"><span class="tt-lab" style="margin:0">Steps</span><button type="button" class="btn sm" id="rt-add-step">+ Add step</button></div>
+              <div class="rt-builder" id="rt-builder"></div>
+              <details class="rt-bulk" id="rt-bulk">
+                <summary>Paste multiple steps at once</summary>
+                <textarea class="jr-area" id="rt-steps" rows="3" placeholder="2 | Drink water&#10;5 | Wash face&#10;10 | Stretch" aria-label="Paste steps (minutes | name per line)"></textarea>
+              </details>
+            </div>
             <button class="auth2-submit" type="submit">Save routine</button>
           </form>
           <p class="auth2-note" id="rt-msg" role="status" aria-live="polite" hidden></p>
@@ -415,8 +420,13 @@ export function buildSelfcare() {
   const body = `
       <div class="q-grid">
         <section class="lite-card q-card">
-          <div class="m2-sect-head"><span class="m2-sect-ico i2">💧</span><h3>Water today</h3></div>
-          <p class="q-sub"><b id="sc-water-n">0</b> / <span id="sc-water-goal">8</span> glasses — +5 XP jab goal poora ho.</p>
+          <div class="m2-sect-head"><span class="m2-sect-ico i2" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6C12 2.6 5.5 10 5.5 14.8a6.5 6.5 0 0013 0C18.5 10 12 2.6 12 2.6z"/></svg></span><h3>Water today</h3></div>
+          <p class="q-sub">Tap a glass or use the buttons — +5 XP jab goal poora ho.</p>
+          <div class="wt-stepper" aria-label="Adjust water glasses">
+            <button type="button" class="btn sm" id="sc-water-dec" aria-label="Remove one glass">− 1</button>
+            <span class="wt-readout"><b id="sc-water-n">0</b> / <span id="sc-water-goal">8</span> <small>glasses</small></span>
+            <button type="button" class="btn primary sm" id="sc-water-inc" aria-label="Add one glass">+ 1 glass</button>
+          </div>
           <div class="wt-grid" id="sc-water-grid"></div>
           <div class="m2-inline">
             <label class="tt-lab" style="max-width:130px">Goal <input class="auth2-input" id="sc-water-goal-in" type="number" min="1" max="20" step="1" value="8"></label>
@@ -484,7 +494,7 @@ export function buildToolkit() {
       <p class="q-sub">Jab dimaag hang ho jaaye — pehle ek chhota tool chalao. Koi bhi tool free hai, koi purchase nahi.</p>
 
       <div class="tk-tools">
-        <button type="button" class="tk-tool t1" data-tool="reset"><span style="font-size:1.5rem">🌊</span><h3>Emergency Reset</h3><p>5-step sheet — 60 seconds me wapas calm.</p></button>
+        <button type="button" class="tk-tool t1" data-tool="reset"><span style="display:inline-grid;place-items:center;width:32px;height:32px;margin-bottom:4px" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span><h3>Calm reset</h3><p>5-step breathing sheet — 60 seconds me wapas calm (no data deleted).</p></button>
         <button type="button" class="tk-tool t2" data-tool="break"><span style="font-size:1.5rem">🧩</span><h3>This task is too big</h3><p>Ek bada kaam ko chhote step me todo.</p></button>
         <button type="button" class="tk-tool t3" data-tool="msg"><span style="font-size:1.5rem">💬</span><h3>Avoiding a message?</h3><p>Ready-made scripts — copy karo, bhej do.</p></button>
       </div>
@@ -604,6 +614,7 @@ export function buildReminders() {
 /* ====================================================================== */
 export function buildCustomize() {
   const themes = [
+    ['zefox-clean', 'Zefox Clean', 'Warm cream, ink & butter (default)', ['#fbe9a6', '#f6efdf', '#141414']],
     ['lavender-cloud', 'Lavender Cloud', 'Soft purple + sky', ['#e5e0fb', '#dce9fb', '#7c66e0']],
     ['blossom', 'Blossom', 'Blush pink + rose', ['#f9d0e2', '#f9d9e1', '#d9558f']],
     ['powder-blue', 'Powder Blue', 'Calm blue + ink', ['#cfe2fb', '#e3f0ff', '#3f7dd9']],
@@ -613,23 +624,27 @@ export function buildCustomize() {
     ['cherry', 'Cherry', 'Red + soft rose', ['#fbd2d2', '#fde3e3', '#d43c3c']],
     ['grape-classic', 'Grape Classic', 'Deep grape + lilac', ['#d9d3fb', '#e8ddff', '#6c4ad6']],
   ];
-  const sections = [
+  const homeSections = [
     ['home_missions', 'Daily missions'], ['home_checkin', 'Morning check-in'], ['home_top3', 'Top 3 quests'],
     ['home_braindump', 'Brain dump'], ['home_plan', 'Plan timeline'], ['home_xp', 'XP week'],
     ['home_vision', 'Vision tile'], ['home_reminders', 'Upcoming bills'], ['home_wins', 'Wins jar'],
-    ['nav_calendar', 'Calendar'], ['nav_goals', 'Goals'], ['nav_vision', 'Vision board'],
-    ['nav_meals', 'Meals'], ['nav_routines', 'Routines'], ['nav_journal', 'Journal'],
-    ['nav_cleaning', 'Cleaning'], ['nav_selfcare', 'Self-care'], ['nav_toolkit', 'Toolkit'],
   ];
+  const navSections = [
+    ['nav_calendar', 'Calendar'], ['nav_goals', 'Goals'], ['nav_routines', 'Routines'],
+    ['nav_journal', 'Journal'], ['nav_toolkit', 'Toolkit'], ['nav_notes', 'Notes'],
+    ['nav_exams', 'Exams'], ['nav_projects', 'Projects'], ['nav_travel', 'Travel'],
+    ['nav_meals', 'Meals'], ['nav_cleaning', 'Cleaning'], ['nav_selfcare', 'Self-care'], ['nav_vision', 'Vision board'],
+  ];
+  const toggleRow = ([key, label]) => `<div class="thm-toggle"><div><b>${label}</b></div><button type="button" class="thm-switch on" data-section="${key}" role="switch" aria-checked="true" aria-label="${label}"></button></div>`;
   const body = `
       <section class="lite-card q-card">
         <div class="app-card-head"><h3>Theme</h3><span class="app-count">60 / 15 / 15 / 10 colour split</span></div>
-        <p class="q-sub">Har theme base, secondary, tertiary aur accent — chaaron roles set karti hai. Har icon ka apna colour rehta hai.</p>
+        <p class="q-sub">Har theme base, card tint aur accent roles set karti hai. Har icon ka apna colour rehta hai.</p>
         <div class="thm-grid" id="thm-grid">
           ${themes.map(([id, name, sub, sw]) => `<button type="button" class="thm-card" data-theme="${id}">
             <div class="thm-preview">
               <b style="background:${sw[0]}">${name}</b>
-              <b style="background:${sw[1]}">Supporting</b>
+              <b style="background:${sw[1]}">Card tint</b>
             </div>
             <div class="thm-strips"><i style="background:${sw[0]}"></i><i style="background:${sw[1]}"></i><i style="background:${sw[2]}"></i><i style="background:#fdf9f0"></i></div>
             <div class="thm-name" style="margin-top:6px">${name}</div>
@@ -672,10 +687,20 @@ export function buildCustomize() {
         </section>
 
         <section class="lite-card q-card">
-          <div class="app-card-head"><h3>Sections on home &amp; nav</h3><span class="app-count" id="thm-section-count"></span></div>
+          <div class="app-card-head">
+            <h3>Sections on home &amp; nav</h3>
+            <div class="row" style="gap:6px;align-items:center">
+              <span class="app-count" id="thm-section-count"></span>
+              <button type="button" class="btn sm" id="thm-sec-min" title="Keep core student pages on">Minimal</button>
+              <button type="button" class="btn sm" id="thm-sec-all" title="Turn on every page and card">Show all</button>
+            </div>
+          </div>
           <p class="q-sub">Jo nahi chahiye, band kar do — home aur sidebar turant halka ho jaayega.</p>
-          <div class="m2-grid" id="thm-sections">
-            ${sections.map(([key, label]) => `<div class="thm-toggle"><div><b>${label}</b></div><button type="button" class="thm-switch on" data-section="${key}" role="switch" aria-checked="true" aria-label="${label}"></button></div>`).join('')}
+          <div id="thm-sections">
+            <span class="tt-lab thm-sec-sub">Quest home cards</span>
+            <div class="m2-grid">${homeSections.map(toggleRow).join('')}</div>
+            <span class="tt-lab thm-sec-sub" style="margin-top:12px">Optional sidebar pages</span>
+            <div class="m2-grid">${navSections.map(toggleRow).join('')}</div>
           </div>
         </section>
       </div>
@@ -694,15 +719,16 @@ export function buildCustomize() {
             <p class="auth2-fine" style="text-align:left">UI copy abhi English/Hinglish me hai — baaki languages ki choice save hoti hai, translation baad me aayegi.</p>
             <label class="tt-lab">Currency <input class="auth2-input" id="set-currency" value="₹ INR (Indian Rupee)" readonly aria-readonly="true"></label>
             <p class="auth2-fine" style="text-align:left">Zefox ₹ me hi chalta hai — Indian students ke liye banaya gaya hai.</p>
-            <div class="thm-toggle"><div><b>Sound effects</b><small>Chhota XP blip — band bhi kar sakte ho</small></div><button type="button" class="thm-switch on" id="set-sound" role="switch" aria-checked="true"></button></div>
-            <div class="thm-toggle"><div><b>Light mode</b><small>Zefox paper theme default hai</small></div><button type="button" class="thm-switch" id="set-dark" role="switch" aria-checked="false" disabled></button></div>
+            <div class="thm-toggle"><div><b>Sound effects</b><small>Chhota XP blip — band bhi kar sakte ho</small></div><button type="button" class="thm-switch on" id="set-sound" role="switch" aria-checked="true" aria-label="Sound effects"></button></div>
+            <div class="thm-toggle"><div><b>Appearance</b><small>Warm paper light is active. Dark mode is planned for a future update.</small></div><span class="tag plain" id="set-appearance-state">Light</span></div>
             <button type="button" class="auth2-submit" id="set-save">Save settings</button>
             <p class="auth2-note" id="set-msg" role="status" aria-live="polite" hidden></p>
           </div>
 
           <div class="m2-form">
-            <div class="m2-sect-head"><span class="m2-sect-ico i7">💾</span><h3>Backup &amp; restore</h3></div>
+            <div class="m2-sect-head"><span class="m2-sect-ico i7" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></span><h3>Backup &amp; restore</h3></div>
             <p class="q-sub">Apna data JSON me download karo, ya purana backup wapas load karo.</p>
+            <p class="bk-warn" role="note"><b>Plain-text warning:</b> backup JSON files are not encrypted and include your private journal, budget and profile data. Keep them private and never share publicly.</p>
             <button type="button" class="btn primary sm" id="bk-download">Download backup</button>
             <button type="button" class="btn sm" id="bk-copy">Copy backup JSON</button>
             <label class="tt-lab">Restore from a backup file <input class="auth2-input" id="bk-file" type="file" accept="application/json,.json"></label>

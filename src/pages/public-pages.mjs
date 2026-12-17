@@ -23,25 +23,24 @@ export function buildLanding(modules) {
     <section class="phero">
       <div class="phero-in">
         <div>
-          <span class="phero-badge reveal"><i></i> Free beta · Built for Indian students · DPDP-ready · New: Second Brain Quest</span>
+          <span class="phero-badge reveal"><i></i> Free beta · Built for Indian students</span>
           <h1 class="phero-title reveal" style="--d:60ms">Apni classes, attendance aur study time — <em>ek jagah.</em></h1>
-          <p class="phero-sub reveal" style="--d:120ms">Pehle apna timetable ya 25-minute study timer set karo — baaki (habits, budget, insights) baad me, jab zaroorat ho. Daily kaam ke liye naya <b>Second Brain Quest</b>: top 3 quests, focus ring, check-in, Wins jar — aur Calendar, Goals, Meals, Routines, Journal, Self-care, Toolkit ke saath. Chhote kadam, XP aur streak ke saath. Account banane se pehle sample space try karo.</p>
+          <p class="phero-sub reveal" style="--d:120ms">Timetable, study timer, habits aur budget — ek shaant app me. Shuru karo sirf ek cheez se, aur <b>Second Brain Quest</b> ke saath daily top 3 poore karo.</p>
           <div class="phero-cta reveal" style="--d:180ms">
             <a class="btn primary pill-lg" href="demo.html">Try demo — no account ${arrow}</a>
-            <a class="btn butter pill-lg" href="download.html#android">Download Android app</a>
-            <a class="btn pill-lg" href="signup.html">Create free account</a>
+            <a class="btn butter pill-lg" href="signup.html">Create free account</a>
           </div>
-          <a class="and-pill reveal" style="--d:200ms;margin-top:12px" href="download.html#android">
-            <img src="assets/img/android/android-icon-192.png" alt="" width="22" height="22" loading="eager" decoding="async">
-            Android app · direct APK · Android ${ANDROID.minAndroid}+ · fixed ${ANDROID.iconRatio} icons ↓
+          <a class="phero-dl-link reveal" style="--d:210ms" href="download.html#android">
+            <img src="assets/img/android/android-icon-192.png" alt="" width="20" height="20" loading="eager" decoding="async">
+            <span>Download Android Beta APK</span>
+            <small>Android ${ANDROID.minAndroid}+ →</small>
           </a>
           <div class="phero-trust reveal" style="--d:240ms">
-            <span>${check} Demo me sample data — kuch save nahi hota</span>
-            <span>${check} 2 minute me pehla result</span>
+            <span>${check} Free during beta</span>
             <span>${check} No ads · no data selling</span>
-            <span>${check} Quest: 17 modules · XP, streak &amp; badges</span>
+            <span>${check} Sample demo — no signup needed</span>
           </div>
-          <p class="phero-note reveal" style="--d:280ms;font-size:.82rem;margin-top:10px">Already have an account? <a href="login.html" style="text-decoration:underline;font-weight:700">Log in</a> · Under 18? Parent consent, DPDP-safe.</p>
+          <p class="phero-note reveal" style="--d:280ms;font-size:.82rem;margin-top:10px">Already have an account? <a href="login.html" style="text-decoration:underline;font-weight:700">Log in</a></p>
         </div>
         <div class="phero-stage reveal-scale" style="--d:120ms">
           <div class="phero-ring"></div>
@@ -58,8 +57,6 @@ export function buildLanding(modules) {
           <span class="ptouch-hint" aria-hidden="true">${ico('<path d="M9 11V6a2 2 0 014 0v4"/><path d="M13 10V8a2 2 0 014 0v3"/><path d="M17 11v-1a2 2 0 014 0v6a6 6 0 01-6 6h-2a6 6 0 01-6-6v-3a2 2 0 014 0"/>', 14)} Tap the screen</span>
           <div class="pfloat f-streak"><span class="pf-k">Habit</span>14-day streak<small>Read 20 pages</small></div>
           <div class="pfloat f-timer"><span class="pf-k">Focus timer</span>24:18<small>Thermodynamics · Unit 3</small></div>
-          <div class="pfloat f-sync"><span class="pf-k">Offline shell</span>Opens offline<small>App pages cached on your phone</small></div>
-          <div class="pfloat f-badge"><span class="pf-k">Attendance</span>92%<small>Thermodynamics</small></div>
         </div>
       </div>
       <div class="phero-cue"><a href="#problem">Scroll ${ico('<path d="M12 5v14M6 13l6 6 6-6"/>', 20)}</a></div>
@@ -151,37 +148,32 @@ export function buildLanding(modules) {
           <div class="pbento-card half t-butter reveal">
             <div class="pbento-ico">${ico('<path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7L12 2z"/>')}</div>
             <h3>Second Brain Quest — <em>three small wins a day</em></h3>
-            <p>Pick your Top 3, start a 25-minute focus ring, do a 40-second morning check-in, dump stray thoughts, save wins to the jar and keep a 2027 vision board. Plus Calendar, Goals, Meals, Routines, Journal, Cleaning, Self-care, Reminders, a hard-moment Toolkit and 8 colour themes. Every real action earns XP, level, streak and badges.</p>
+            <p>Pick your Top 3, run a 25-minute focus ring, do a quick morning check-in, dump stray thoughts and save wins to the jar. Includes a calm Toolkit and 9 colour themes — every real action earns XP, level and streaks.</p>
             <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--butter)"></span>Level 7 · 155 / 700 XP · 4-day streak</div><div class="pbento-mini"><span class="dot" style="background:var(--sage)"></span>Wins jar · 12 wins saved</div></div>
           </div>
-          <div class="pbento-card third t-sky reveal" style="--d:70ms">
-            <div class="pbento-ico">${ico('<path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7L12 2z"/>')}</div>
-            <h3>Planned — AI assistant from <em>your</em> records</h3>
-            <p>Planned, not live yet: ask “How much Thermodynamics did I study this week?” and get a sum of your real sessions with the date range shown. It will never change a record without asking.</p>
-            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--sky)"></span>Planned for a later phase</div></div>
+          <div class="pbento-card half t-sky reveal" style="--d:70ms">
+            <div class="pbento-ico">${ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>')}</div>
+            <h3>Calendar, goals &amp; <em>daily routines</em></h3>
+            <p>See your timetable, quests and upcoming bills on one calendar (day, week, month or year). Break big goals into steps, write in a private journal and build repeatable morning or night routines.</p>
+            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--sky)"></span>Classes, quests &amp; reminders in one view</div><div class="pbento-mini"><span class="dot" style="background:var(--lavender)"></span>Private journal · step-by-step routines</div></div>
           </div>
-          <div class="pbento-card half t-peach reveal" style="--d:70ms">
+          <div class="pbento-card third t-peach reveal">
             <div class="pbento-ico">${ico('<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>')}</div>
             <h3>Finance without spreadsheets</h3>
-            <p>Manual expenses, monthly budget and a simple summary. No bank linking, no auto-debits — you stay in control.</p>
+            <p>Manual expenses, monthly budget and category breakdowns. No bank linking, no auto-debits — you stay in control.</p>
             <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--peach)"></span>Spent ₹6,240 · Budget left ₹3,760</div></div>
           </div>
-          <div class="pbento-card third t-lav reveal">
-            <div class="pbento-ico">${ico('<path d="M20 11a8 8 0 00-14.9-3M4 4v4h4M4 13a8 8 0 0014.9 3M20 20v-4h-4"/>')}</div>
-            <h3>Installable app, cloud-synced</h3>
-            <p>Install it on your phone (PWA). The app pages are cached so they open offline; your records are stored in Supabase under your account and load when you are online.</p>
-            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--lavender)"></span>App shell cached · data in your account</div></div>
-          </div>
-          <div class="pbento-card half t-butter reveal" style="--d:70ms">
+          <div class="pbento-card third t-lav reveal" style="--d:70ms">
             <div class="pbento-ico">${ico('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>')}</div>
             <h3>Insights that explain your week</h3>
-            <p>Study minutes per day, habit calendar and a simple weekly view you can actually read. Numbers come straight from what you logged.</p>
-            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--butter)"></span>Study minutes this week</div><div class="pbento-mini"><span class="dot" style="background:var(--sage)"></span>Habit days logged</div></div>
+            <p>Study minutes per day, habit calendar and a calm weekly summary — numbers come straight from what you logged.</p>
+            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--lavender)"></span>Study minutes &amp; habit days logged</div></div>
           </div>
           <div class="pbento-card third t-blush reveal" style="--d:140ms">
             <div class="pbento-ico">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')}</div>
-            <h3>Your data stays yours</h3>
-            <p>Row-level security on every table, HTTPS in transit, export as JSON or delete your account any time from the app. No ads, no selling.</p>
+            <h3>Private, installable &amp; yours</h3>
+            <p>Install as a phone app (cached shell opens offline; records sync with your account). Export JSON or delete your account anytime. No ads, no selling.</p>
+            <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--blush)"></span>Row-level security · HTTPS · JSON export</div></div>
           </div>
         </div>
       </div>
@@ -190,11 +182,10 @@ export function buildLanding(modules) {
     <!-- ============ NUMBERS BAND ============ -->
     <div class="pnumbers reveal">
       <div class="pnumbers-in">
-        <div class="pnum"><b data-count="21">21</b><span>modules live: timetable, tasks, timer, habits, attendance, budget, Quest + more</span></div>
-        <div class="pnum"><b data-count="2">2</b><span>designs: browser website + Android app</span></div>
-        <div class="pnum"><b data-count="0">0</b><span>ads or data selling</span></div>
-        <div class="pnum"><b data-count="1">1</b><span>account — phone and laptop</span></div>
-        <div class="pnum"><b data-count="3">3</b><span>top quests a day — plus XP, streak &amp; badges</span></div>
+        <div class="pnum"><b data-count="3">3</b><span>top quests a day — plus XP &amp; streaks</span></div>
+        <div class="pnum"><b data-count="2">2</b><span>views — auto-adapts to Android &amp; desktop</span></div>
+        <div class="pnum"><b data-count="1">1</b><span>account — phone, tablet &amp; laptop</span></div>
+        <div class="pnum"><b data-count="0">0</b><span>ads, trackers or data selling</span></div>
       </div>
     </div>
 
@@ -244,7 +235,7 @@ export function buildLanding(modules) {
           <p>No long setup. Start with Today and turn on only what your semester needs.</p>
         </div>
         <div class="psteps">
-          <div class="pstep reveal"><h3>Try demo or create an account</h3><p>Demo me sample space hai — kuch save nahi hota. Account ke liye email, password aur date of birth (age check ke liye). Under 18? Parent/guardian consent (DPDP Rule 10).</p></div>
+          <div class="pstep reveal"><h3>Try demo or create an account</h3><p>Demo me sample space hai — changes sirf is browser me local rehti hain (max 5 habits signup par transfer ho sakti hain). Account ke liye bas naam, email, password aur date of birth.</p></div>
           <div class="pstep reveal" style="--d:80ms"><h3>Pick ONE thing to start</h3><p>Timetable + attendance, study timer, habits ya tasks. Ya sirf Quest kholo aur aaj ke <b>top 3</b> likho — 30-second setup, baaki modules optional.</p></div>
           <div class="pstep reveal" style="--d:160ms"><h3>See your first result in Today</h3><p>Ek class, timer ya habit — turant Today page par. Pehla quest complete karte hi XP, streak aur Wins jar bhi start ho jate hain.</p></div>
         </div>
@@ -255,29 +246,23 @@ export function buildLanding(modules) {
     <section class="psec" id="android">
       <div class="psec-in">
         <div class="psec-head reveal">
-          <div class="psec-kicker">Android app · two designs, one codebase</div>
-          <h2 class="psec-title">A website <em>and</em> an Android app.</h2>
-          <p>The browser site you are reading keeps its own editorial design. The Android app has a separate design — a bottom navigation bar, Material-style cards, pill buttons and one-hand reach — and every icon is locked to a fixed 1:1 Android ratio at mdpi → xxxhdpi. Download the APK right here from your browser.</p>
+          <div class="psec-kicker">Android app · Free Beta</div>
+          <h2 class="psec-title">Feels right at home <em>on Android</em>.</h2>
+          <p>Open Zefox on an Android phone and it automatically switches to a thumb-friendly layout with bottom navigation and clean cards — or download the direct Beta APK right here, no Play Store needed.</p>
         </div>
         <div class="pan-grid reveal">
           <div class="pan-copy">
-            <h3 class="pan-h">What the Android design changes</h3>
+            <h3 class="pan-h">Made for one-hand phone use</h3>
             <ul class="pan-list">
-              <li><b>Bottom navigation</b> — Today, Quest, Study, Community, Share in reach of your thumb.</li>
-              <li><b>Material-style cards</b> — flat white surfaces with soft elevation instead of ink borders.</li>
-              <li><b>Fixed 1:1 icons</b> — launcher 48dp, adaptive foreground 108dp (66dp safe circle), maskable 80% safe zone. No squashing, ever.</li>
-              <li><b>Safe areas</b> — status bar and gesture bar respected; 48dp minimum touch targets.</li>
-              <li><b>All features included</b> — every module live today: Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights, Second Brain Quest (17 modules), Study Communities and Share.</li>
+              <li><b>Automatic layout</b> — opens in the Android look on phones and the desktop layout on laptops, zero setup.</li>
+              <li><b>Bottom navigation</b> — Today, Quest, Study, Community and your full menu right under your thumb.</li>
+              <li><b>Clean, calm cards</b> — soft paper surfaces, clear typography and comfortable tap spacing.</li>
+              <li><b>Every feature included</b> — Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights, Second Brain Quest and Study Communities, all synced to one account.</li>
             </ul>
-            <a class="btn butter sm" href="?design=android">Preview the Android design on this browser</a>
+            <a class="btn butter sm" href="?design=android">Preview Android layout here</a>
           </div>
           <div class="pan-card">
             ${androidDownloadCard()}
-            <div class="and-iconrow" style="margin-top:14px" aria-label="Android icons, all 1:1">
-              <figure><img src="assets/img/android/android-icon-192.png" alt="Android launcher icon" width="64" height="64" loading="lazy" decoding="async"><figcaption>48dp</figcaption></figure>
-              <figure><img src="assets/img/android/android-mark-512.png" alt="Android fox mark" width="64" height="64" loading="lazy" decoding="async"><figcaption>1:1 mark</figcaption></figure>
-              <figure><img src="assets/img/android/android-maskable-512.png" alt="Android maskable icon" width="64" height="64" loading="lazy" decoding="async"><figcaption>maskable</figcaption></figure>
-            </div>
           </div>
         </div>
       </div>
@@ -328,7 +313,7 @@ export function buildLanding(modules) {
             </div>
           </div>
           <div class="punit-mock" aria-hidden="true">
-            <div class="punit-mock-row"><span class="dot" style="background:var(--butter)"></span><b>Today</b><em>Good morning, Prashant</em></div>
+            <div class="punit-mock-row"><span class="dot" style="background:var(--butter)"></span><b>Today</b><em>Good morning, Aarav</em></div>
             <div class="punit-mock-row"><span class="dot" style="background:var(--sage)"></span><b>Next up</b><em>Thermodynamics · 09:00</em></div>
             <div class="punit-mock-row"><span class="dot" style="background:var(--blush)"></span><b>Habits</b><em>2 of 4 done</em></div>
             <div class="punit-mock-row"><span class="dot" style="background:var(--sky)"></span><b>This week</b><em>18.5 study hours</em></div>
@@ -340,28 +325,24 @@ export function buildLanding(modules) {
     <!-- ============ BETA FEEDBACK (honest: no invented testimonials) ============ -->
     <section class="psec" id="reviews">
       <div class="psec-in">
-        <div class="psec-head reveal">
+        <div class="psec-head center reveal">
           <div class="psec-kicker">Beta feedback</div>
-          <h2 class="psec-title">Beta testers <em>wanted</em>.</h2>
-          <p>We are a small free beta and we will not invent testimonials. Real reviews will appear here as soon as users send them — written by them, shown as written, nothing edited. Used the app? Tell us what worked and what broke.</p>
+          <h2 class="psec-title">Built with early <em>beta testers</em>.</h2>
+          <p>We never invent testimonials. Real, unedited reviews from students appear here once approved.</p>
         </div>
-        <div class="psec-head reveal" style="margin-top:6px">
-          <div class="psec-kicker">Real reviews so far</div>
-        </div>
-        <div class="previews-wrap reveal">
+        <div class="previews-wrap reveal" hidden>
           <button class="previews-nav prev" id="reviews-prev" type="button" aria-label="Previous reviews"></button>
           <div class="previews-track" id="reviews-track" tabindex="0" aria-label="User reviews, scrollable"></div>
           <button class="previews-nav next" id="reviews-next" type="button" aria-label="Next reviews"></button>
         </div>
-        <div class="beta-empty" id="reviews-empty" hidden>
+        <div class="beta-empty reveal" id="reviews-empty">
           <span class="sticker-burst">be the first</span>
-          <h3>Abhi koi review nahi aaya.</h3>
-          <p>Pehla review tumhara ho sakta hai — 30 second ka form. Sirf approved reviews yahan dikhte hain.</p>
+          <h3>Abhi koi review nahi — pehla tum likho.</h3>
+          <p>App use kiya? 30 second me batao kya accha laga ya kya fix karna chahiye.</p>
         </div>
         <div class="preview-add reveal" id="review-add">
-          <button class="btn butter" id="review-open" type="button">Share feedback</button>
-          <span class="muted" style="font-size:0.82rem">2–3 minute ka chhota form — review, idea ya problem. Hum padhte hain, har ek ko.</span>
-          <a class="btn sm ghost" href="contact.html">Report a problem</a>
+          <button class="btn primary" id="review-open" type="button">Share feedback</button>
+          <a class="btn sm ghost" href="contact.html">Report a bug</a>
         </div>
         <form class="preview-form" id="review-form" hidden novalidate>
           <div class="preview-form-row">
@@ -387,12 +368,12 @@ export function buildLanding(modules) {
           <h2 class="psec-title">Frequently <em>asked</em>.</h2>
         </div>
         <div class="pfaq reveal">
-          <details open><summary>Is it really free? <span class="plus">+</span></summary><div class="pfaq-a">Yes — Personal Life OS is in free beta. Core tracking, offline use and sync are free. If a paid plan ever comes, the free plan stays free and nothing is hidden behind a surprise paywall.</div></details>
+          <details open><summary>Is it really free? <span class="plus">+</span></summary><div class="pfaq-a">Yes — Personal Life OS is in free beta. Core tracking and cloud sync are free (cached pages open offline; saving changes needs internet). If a paid plan ever comes, core tracking stays free with no surprise paywall.</div></details>
           <details><summary>Does it work without internet? <span class="plus">+</span></summary><div class="pfaq-a">Partly, and we are honest about it: once installed (PWA), the app pages open offline from your phone's cache. Your records live in Supabase under your account, so saving and loading data needs a connection. Full offline writes and sync are on the roadmap.</div></details>
           <details><summary>I’m under 18 — can I use it? <span class="plus">+</span></summary><div class="pfaq-a">You can, with a parent or guardian’s verifiable consent as required by the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10). We ask for your date of birth at signup and route under-18 accounts through a guardian consent flow. We never track children or show them targeted ads.</div></details>
           <details><summary>Who can see my data? <span class="plus">+</span></summary><div class="pfaq-a">Only you. Every record is tied to your account and protected with row-level security. We don’t sell data and there are no ads. You can export or delete everything anytime.</div></details>
-          <details><summary>Is the Android app different from the website? <span class="plus">+</span></summary><div class="pfaq-a">Yes — the Android app uses its own design (a bottom navigation bar, Material-style cards, pill buttons, 1:1 fixed-ratio icons) built for one-hand phone use, while the browser site keeps the editorial paper-and-pastel design. Same features, same account. You can compare both with <span class="mono">?design=android</span> on any page.</div></details>
-          <details><summary>Which devices are supported? <span class="plus">+</span></summary><div class="pfaq-a">Any modern phone or computer through the web app / PWA — plus a direct Android APK (Android ${ANDROID.minAndroid}+) you can download from the <a href="download.html#android">download page</a>. One account, synced across devices.</div></details>
+          <details><summary>Is the Android app different from the website? <span class="plus">+</span></summary><div class="pfaq-a">Yes — when you open Zefox on an Android phone (or install the Beta APK), it automatically switches to a thumb-friendly Android layout with bottom navigation and Material-style cards, while laptops get the full desktop layout. Same features, same account, no manual setup.</div></details>
+          <details><summary>Which devices are supported? <span class="plus">+</span></summary><div class="pfaq-a">Any modern phone, tablet or computer through the web app / PWA — plus a direct Android Beta APK (Android ${ANDROID.minAndroid}+) on the <a href="download.html#android">download page</a>. One account, synced across devices.</div></details>
           <details><summary>Where is it hosted? <span class="plus">+</span></summary><div class="pfaq-a">The public website is on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and your records are stored in Supabase (PostgreSQL) with row-level security. Traffic is HTTPS; Supabase encrypts data at rest.</div></details>
         </div>
       </div>
@@ -402,14 +383,14 @@ export function buildLanding(modules) {
     <section class="psec">
       <div class="psec-in">
         <div class="pcta reveal-scale">
-          <span class="sticker-burst" style="margin-bottom:14px">well done! you scrolled all the way ↓</span>
+          <span class="sticker-burst" style="margin-bottom:14px">free beta · start in 2 min</span>
           <h2>Pehle <em>try</em> karo, phir account banao.</h2>
-          <p>Free beta · sample demo bina account · DPDP-ready consent for under-18 users. No credit card, no ads.</p>
+          <p>Sample demo bina account · no credit card · no ads.</p>
           <div class="row">
             <a class="btn primary pill-lg" href="demo.html">Try demo ${arrow}</a>
             <a class="btn butter pill-lg" href="signup.html">Create free account</a>
-            <a class="btn pill-lg" href="login.html">I already have one</a>
           </div>
+          <p class="phero-note" style="margin:14px auto 0;font-size:.84rem;text-align:center">Already have an account? <a href="login.html" style="text-decoration:underline;font-weight:700">Log in</a></p>
         </div>
       </div>
     </section>
@@ -426,10 +407,7 @@ export function buildLanding(modules) {
 
 /* ---------- 2. AUTH DESIGN PREVIEWS (friendly split-card, Tuga-style reference) ---------- */
 const EYE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
-const GOOGLE = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.2c0-.7-.1-1.3-.2-2H12v3.9h5c-.2 1.1-.9 2.1-2 2.8v2.3h3.2c1.9-1.8 2.8-4.3 2.8-7z" fill="currentColor"/><path d="M12 21c2.7 0 4.9-.9 6.5-2.4l-3.2-2.3c-.9.6-2 1-3.3 1-2.6 0-4.7-1.7-5.5-4H3.2v2.4C4.8 19 8.1 21 12 21z" fill="currentColor"/><path d="M6.5 13.3c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.3H3.2C2.4 8.7 2 10.3 2 12s.4 3.3 1.2 4.7l3.3-2.4z" fill="currentColor"/><path d="M12 6.7c1.5 0 2.8.5 3.8 1.5l2.8-2.8C16.9 3.8 14.7 3 12 3 8.1 3 4.8 5 3.2 8.3l3.3 2.4c.8-2.3 2.9-4 5.5-4z" fill="currentColor"/></svg>`;
-const APPLE = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12.6c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.3-.1-2.4.7-3 .7-.7 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.3 1 8.4.7 1 1.5 2.2 2.6 2.1 1-.04 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.02-.01-2.3-.9-2.3-3.5zM14.6 6.5c.6-.7 1-1.7.9-2.7-.9.04-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z" fill="currentColor"/></svg>`;
-const FACEBOOK = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.6V3.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.4H7.8V13h2.7v8h3z" fill="currentColor"/></svg>`;
-
+const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.87-3c-1.07.72-2.45 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.25 14.27A7.2 7.2 0 0 1 4.87 12c0-.79.14-1.56.38-2.27V6.63H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.37l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.35.61 4.6 1.8l3.45-3.45C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.25 6.63l4 3.1C6.2 6.88 8.86 4.76 12 4.76z"/></svg>`;
 function authRight({ slides, tone = 'sage', floats = '' }) {
   return `
     <aside class="auth2-right" style="background:var(--${tone})">
@@ -437,17 +415,6 @@ function authRight({ slides, tone = 'sage', floats = '' }) {
       ${slides.map((s, i) => `<div class="auth2-slide ${i === 0 ? 'on' : ''}">${s.art}<p>${s.text}</p></div>`).join('')}
       <div class="auth2-dots">${slides.map((_, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" aria-label="Slide ${i + 1}"></button>`).join('')}</div>
     </aside>`;
-}
-
-function socialRow() {
-  return `
-    <div class="auth2-or"><span>or continue with</span></div>
-    <div class="auth2-social">
-      <button type="button" data-social="Google" aria-label="Continue with Google (coming soon)" title="Continue with Google — coming soon">${GOOGLE}</button>
-      <button type="button" data-social="Apple" aria-label="Continue with Apple (coming soon)" title="Continue with Apple — coming soon">${APPLE}</button>
-      <button type="button" data-social="Facebook" aria-label="Continue with Facebook (coming soon)" title="Continue with Facebook — coming soon">${FACEBOOK}</button>
-    </div>
-    <p class="auth2-social-note">Email + password only during beta — no social login yet.</p>`;
 }
 
 export function buildLogin() {
@@ -465,12 +432,14 @@ export function buildLogin() {
           </div>
           <a class="auth2-forgot" href="forgot-password.html">Forgot password?</a>
           <button class="auth2-submit" id="login-submit" type="submit">Log in</button>
-          <div class="auth2-or" id="passkey-row" hidden><span>or</span></div>
+          <div class="auth2-or" id="passkey-row"><span>or</span></div>
+          <button class="auth2-submit auth2-google" id="login-google" type="button" data-google-auth="login">${GOOGLE_G}<span>Continue with Google</span></button>
           <button class="auth2-submit auth2-passkey" id="login-passkey" type="button" hidden>Log in with a passkey</button>
           <p class="auth2-note" id="login-msg" role="status" aria-live="polite" hidden></p>
         </form>
-        <p class="auth2-bottom">Not a member? <a href="signup.html">Register now</a> · <a href="demo.html" style="font-weight:700">Try demo</a></p>
-        <p class="auth2-fine">Under 18? A parent or guardian must complete <a href="signup.html#under18">verifiable consent</a> (DPDP Act §9). · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+        <p class="auth2-social-plain">First time with Google? You’ll confirm your date of birth &amp; Terms next (DPDP age check).</p>
+        <p class="auth2-bottom">Not a member? <a href="signup.html">Create free account</a> · <a href="demo.html" style="font-weight:700">Try demo</a></p>
+        <p class="auth2-fine"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Need help?</a></p>
       </div>
       <span class="auth2-toast" id="auth-toast" role="status" aria-live="polite"></span>
       ${authRight({
@@ -506,7 +475,7 @@ export function buildSignup() {
           <div class="auth2-inputwrap"><input class="auth2-input" id="su-email" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address"></div>
           <div class="auth2-agebox" id="age-gate">
             <label class="auth2-agelabel" for="dob"><b>Date of birth</b></label>
-            <div style="margin-top:6px"><input class="auth2-input" id="dob" type="date" max="2026-12-16" autocomplete="bday" aria-label="Date of birth"></div>
+            <div style="margin-top:6px"><input class="auth2-input" id="dob" type="date" autocomplete="bday" aria-label="Date of birth"></div>
             <p class="auth2-agewhy">Kyun chahiye: sirf umar check karne ke liye (18+ ya under-18), aur under-18 hone par parent/guardian consent process dikhane ke liye. Iske alawa kisi aur kaam me use nahi hota — <a href="privacy.html">Privacy Policy</a>.</p>
             <div class="age-result" id="age-result" hidden role="status" aria-live="polite"></div>
           </div>
@@ -528,12 +497,11 @@ export function buildSignup() {
             </label>
           </div>
           <button class="auth2-submit" id="signup-submit" type="submit">Create free account</button>
+          <div class="auth2-or"><span>or</span></div>
+          <button class="auth2-submit auth2-google" id="signup-google" type="button" data-google-auth="signup">${GOOGLE_G}<span>Continue with Google</span></button>
           <p class="auth2-note" id="signup-msg" role="status" aria-live="polite" hidden></p>
         </form>
-        <div class="social-soon" aria-label="Social sign-in coming soon">
-          <span class="social-soon-label">Google / Apple / Facebook</span>
-          <button type="button" class="social-soon-btn" disabled title="Social sign-in is not available during beta">Coming soon</button>
-        </div>
+        <p class="auth2-social-plain">Google sign-up asks for your date of birth &amp; Terms confirmation on the next screen (under-18 rules still apply).</p>
         <p class="auth2-bottom">Already have an account? <a href="login.html">Log in</a> · <a href="demo.html" style="font-weight:700">Pehle demo try karo</a></p>
         <p class="auth2-fine">Data Fiduciary: <b>Zefox</b> · Personal Life OS · <a href="grievance.html">Grievance Redressal</a></p>
       </div>
