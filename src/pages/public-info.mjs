@@ -21,7 +21,7 @@ export function buildFeatures(modules) {
     <section class="pinfo-hero">
       <div class="kicker reveal">Features</div>
       <h1 class="reveal" style="--d:60ms">Everything a student needs, <em>in one calm place</em>.</h1>
-      <p class="reveal" style="--d:120ms">Personal Life OS brings your timetable, attendance, study time, tasks, habits and budget into one calm place — installable as a phone app, private by design, DPDP-ready. Baaki areas (travel, wellness, notes, goals) design me ready hain aur phases me ship honge.</p>
+      <p class="reveal" style="--d:120ms">Personal Life OS brings your timetable, attendance, study time, tasks, habits and budget into one calm place — installable as a phone app, private by design, DPDP-ready. Naya: <b>Second Brain Quest</b> — top-3 quests, focus timer, daily check-in, brain dump, wins jar aur 2027 vision board, sab XP, streak aur badges ke saath. Baaki areas (travel, wellness, AI assistant) phases me ship honge.</p>
       <div class="row reveal" style="--d:180ms">
         <a class="btn primary pill-lg" href="demo.html">Try demo — no account ${arrow}</a>
         <a class="btn butter pill-lg" href="signup.html">Create free account</a>
@@ -43,6 +43,12 @@ export function buildFeatures(modules) {
           <div class="pfeat-ico" style="background:var(--sage)">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')}</div>
           <h3>DPDP-ready &amp; age-safe</h3>
           <p>Date of birth is checked at signup. Under 18? Verifiable parental consent (DPDP Rule 10), and never any tracking or targeted ads.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:180ms;background:var(--paper-deep)">
+          <div class="pfeat-ico" style="background:var(--butter)">${ico('<path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7L12 2z"/>')}</div>
+          <h3>Second Brain Quest</h3>
+          <p>Turn a heavy day into three small wins. Daily missions, an energy check-in, a 25-minute focus ring, a brain dump, a Wins jar and a 2027 vision board — with XP, streaks and badges that stay private to you.</p>
+          <a class="btn-link" href="quest.html" style="display:inline-block;margin-top:10px;font-size:0.82rem;font-weight:700;text-decoration:underline">Open the Quest →</a>
         </div>
       </div>
       <div class="psec-head reveal" style="margin:44px 0 6px">
@@ -79,6 +85,7 @@ export function buildPricing() {
             <li>${check} <b>Tasks</b> — due dates, Today list</li>
             <li>${check} <b>Budget (light)</b> — manual expenses + monthly summary</li>
             <li>${check} <b>Insights</b> — study minutes, habit days</li>
+            <li>${check} <b>Second Brain Quest</b> — top-3 quests, focus timer, check-in, brain dump, wins jar, vision board, XP/level/badges</li>
             <li>${check} <b>Install as app (PWA)</b> — app pages open offline</li>
             <li>${check} <b>Your data</b> — JSON export aur account delete, anytime</li>
           </ul>
@@ -125,6 +132,7 @@ export function buildPricing() {
           <li>${check} Free users ko bhi export aur delete milta hai.</li>
           <li>${check} Under-18 users ke liye payment aur consent alag-alag clear — parent ka consent purchase permission nahi maana jayega.</li>
           <li>${check} Essential reminders aur core records kabhi paid-only nahi honge.</li>
+          <li>${check} Quest ke XP, coins aur badges sirf motivation ke liye hain — koi paisa nahi, koi purchase nahi, kabhi paid-only nahi.</li>
           <li>${check} Price badle to pehle se subscribers ko advance notice.</li>
         </ul>
       </div>
@@ -157,7 +165,7 @@ export function buildAbout() {
           <h2>DPDP-ready from day one</h2>
           <p>We follow the Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025. That means a real age check at signup, verifiable parental consent for anyone under 18, and no tracking or targeted advertising for child accounts.</p>
           <h2>Where we’re headed</h2>
-          <p>Today the live app covers today's timetable, tasks, study timer, habits, attendance, budget and insights — and it installs as an app on your phone. Travel, wellness, notes, the AI assistant and a native Android build are planned next.</p>
+          <p>Today the live app covers today's timetable, tasks, study timer, habits, attendance, budget and insights — plus the <b>Second Brain Quest</b>: a gentle, game-like layer with three daily quests, a focus timer, check-ins, a brain dump, a Wins jar and a 2027 vision board that all feed one XP and streak system. Everything installs as an app on your phone. Travel, wellness, the AI assistant and a native Android build are planned next.</p>
         </div>
         <aside class="pabout-side reveal" style="--d:100ms">
           <h3>At a glance</h3>
@@ -282,6 +290,8 @@ const FAQS = [
   ['Can I export or delete my data?', 'Yes — anytime, from the app or through the Data Requests page. See our Data Requests guide for timelines.'],
   ['Which devices are supported?', 'Any modern phone or computer via the web app / PWA — installable on Android, iPhone and desktop. A native Android build is planned later.'],
   ['Is there an AI assistant?', 'Not yet — it is planned for a later phase. When it ships it will read only your own records, show the date range, and never change a record without your confirmation.'],
+  ['What is the Second Brain Quest?', 'It is the planning layer of the app: pick your top three quests for today, start a focus session, do a quick morning check-in (energy, sleep, mood), dump stray thoughts in the brain dump, save small wins to the Wins jar and keep a 2027 vision board. You earn XP for real actions — completing a quest, ticking a habit, checking in, focusing — and levels, streaks and badges follow. Everything is private to your account; there are no public leaderboards.'],
+  ['Do XP, coins or badges cost money?', 'No. XP, levels, coins, streaks and badges are motivational only — they cannot be bought, sold or transferred, and they have no monetary value. You can reset your quest progress at any time.'],
   ['Where is the website hosted?', 'The public website is hosted on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and app data lives in Supabase (PostgreSQL). Both are HTTPS-only services; we do not claim any extra encryption beyond what the providers offer by default.'],
   ['How do I contact you or raise a grievance?', 'Use the contact page (opens your mail app) or the Grievance Redressal page.'],
 ];

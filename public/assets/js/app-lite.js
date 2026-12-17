@@ -1027,6 +1027,15 @@
         ['zefox_subjects', 'user_id'],
         ['zefox_attendance', 'user_id'],
         ['zefox_expenses', 'user_id'],
+        ['zefox_quests', 'user_id'],
+        ['zefox_checkins', 'user_id'],
+        ['zefox_braindump', 'user_id'],
+        ['zefox_focus_sessions', 'user_id'],
+        ['zefox_focus_distractions', 'user_id'],
+        ['zefox_wins', 'user_id'],
+        ['zefox_reminders', 'user_id'],
+        ['zefox_vision', 'user_id'],
+        ['zefox_xp_events', 'user_id'],
         ['zefox_settings', 'user_id'],
         ['zefox_consents', 'user_id'],
       ];
@@ -1081,6 +1090,7 @@
           // clear local leftovers on this device
           try { localStorage.removeItem('lifeos_profile_v1_' + currentUser.uid); localStorage.removeItem('zefox_budget_v1'); localStorage.removeItem('zefox_at_target_v1'); localStorage.removeItem('lifeos_onb_draft_v1'); } catch (e) {}
           try { sessionStorage.removeItem('lifeos_study_timer_v1'); } catch (e) {}
+          try { localStorage.removeItem('zefox_demo_v1'); } catch (e) {}
           try { if (window.firebase && firebase.auth) await firebase.auth().signOut(); } catch (e) {}
           const n = Object.values(body.deleted || {}).reduce((x, y) => x + (Number(y) || 0), 0);
           toastAc('#ac-del-msg', 'Account deleted — ' + n + ' rows removed. Signing you out…', 'ok');

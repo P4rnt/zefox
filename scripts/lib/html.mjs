@@ -117,6 +117,7 @@ ${PWA_HEAD}
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/screen.css">
 <link rel="stylesheet" href="assets/css/public.css">
+<link rel="stylesheet" href="assets/css/quest.css">
 ${extraHead}
 </head>
 <body class="public ${esc(bodyClass)}" data-page="${esc(page)}">

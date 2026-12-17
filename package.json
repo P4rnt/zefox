@@ -12,6 +12,8 @@
     "figma:sync": "node scripts/figma-sync.mjs",
     "figma:check": "node scripts/figma-sync.mjs --check",
     "audit": "node scripts/hardening-audit.mjs",
+    "test:quest": "node scripts/test-quest-core.mjs",
+    "e2e:quest": "node scripts/e2e-quest-smoke.mjs",
     "audit:write": "node scripts/hardening-audit.mjs --write"
   },
   "devDependencies": {

@@ -193,6 +193,8 @@
             statCard('Under 18', fmtNum(o.minors), fmtNum(o.guardian_pending) + ' guardian pending'),
             statCard('Guardian verified', fmtNum(o.guardian_verified), fmtNum(o.guardians_pending) + ' requests pending'),
             statCard('Study minutes', fmtNum(o.study_minutes), fmtNum(o.study_sessions) + ' sessions'),
+            statCard('Quest records', fmtNum(o.quests_done) + ' done', fmtNum(o.quests_open) + ' open · ' + fmtNum(o.focus_minutes) + ' focus min'),
+            statCard('Wins & check-ins', fmtNum(o.wins_total) + ' wins', fmtNum(o.checkins_total) + ' check-ins'),
             statCard('Tasks done', fmtNum(o.tasks_done), fmtNum(o.habits) + ' active habits'),
             statCard('Reviews pending', fmtNum(o.feedback_pending), fmtNum(o.feedback_approved) + ' published'),
             statCard('Beta feedback', fmtNum(o.beta_new), fmtNum(o.beta_total) + ' total'),

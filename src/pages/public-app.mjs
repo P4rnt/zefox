@@ -1,7 +1,7 @@
 /* Personal Life OS — signed-in pages: onboarding + app shell (Today). */
 import { publicShell, esc } from '../../scripts/lib/html.mjs';
 
-const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js'];
+const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js'];
 
 /* ---------- ONBOARDING (post-login, one-time) ---------- */
 export function buildOnboardingClassic() {
@@ -91,7 +91,7 @@ export function buildOnboardingClassic() {
 }
 
 /* ---------- APP SHELL (signed-in area) ---------- */
-function appShell({ title, page, heading, sub, body, active = 'today', extraScripts = [] }) {
+export function appShell({ title, page, heading, sub, body, active = 'today', extraScripts = [] }) {
   return publicShell({
     title, description: 'Personal Life OS — your space.', page, bodyClass: 'public-body app-mode',
     main: `
@@ -103,6 +103,10 @@ function appShell({ title, page, heading, sub, body, active = 'today', extraScri
       </div>
       <div class="app-nav">
         <a href="today.html" data-nav="today" class="${active === 'today' ? 'on' : ''}">Today</a>
+        <a href="quest.html" data-nav="quest" class="${active === 'quest' ? 'on' : ''}">Quest home</a>
+        <a href="quests.html" data-nav="quests" class="${active === 'quests' ? 'on' : ''}">Quests</a>
+        <a href="focus.html" data-nav="focus" class="${active === 'focus' ? 'on' : ''}">Focus timer</a>
+        <a href="progress.html" data-nav="progress" class="${active === 'progress' ? 'on' : ''}">Progress</a>
         <a href="timetable.html" data-nav="timetable" class="${active === 'timetable' ? 'on' : ''}">Timetable</a>
         <a href="tasks.html" data-nav="tasks" class="${active === 'tasks' ? 'on' : ''}">Tasks</a>
         <a href="study.html" data-nav="study" class="${active === 'study' ? 'on' : ''}">Study timer</a>
@@ -145,6 +149,12 @@ function appShell({ title, page, heading, sub, body, active = 'today', extraScri
 /* ---------- TODAY ---------- */
 export function buildToday() {
   const body = `
+      <div class="lite-card q-mini" id="today-quest" hidden>
+        <span class="q-mini-tag">Second Brain Quest</span>
+        <b id="today-quest-line">Level 1</b>
+        <a class="btn primary sm" href="quest.html">Open Quest home</a>
+      </div>
+
       <div class="lite-card focus-bar" id="card-areas" hidden style="margin-bottom:16px">
         <span class="focus-label">Focus areas</span>
         <div class="chip-grid" id="today-areas"></div>
@@ -385,9 +395,38 @@ export function buildHabits() {
         <div class="hb-cal-week"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
         <div class="hb-cal" id="hb-cal" aria-live="polite"></div>
         <div class="hb-legend"><span class="hb-leg"><b class="dot dot-done"></b>done</span><span class="hb-leg"><b class="dot dot-partial"></b>some</span><span class="hb-leg"><b class="dot dot-none"></b>nothing</span></div>
-      </section>`;
+      </section>
+
+      <section class="lite-card hb-cal-card q-card" id="hb14-card">
+        <div class="app-card-head"><h3>Last 14 days</h3><span class="app-count" id="hb14-count"></span></div>
+        <p class="q-sub">Tap any square to fix a day. Missed a day? Skip it — the weekly average still works.</p>
+        <div class="q-h14" id="hb14-grid" aria-live="polite"></div>
+        <p class="app-empty" id="hb14-empty">Add a habit and it shows up here as a row.</p>
+        <p class="auth2-note" id="hb14-msg" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <div class="in-grid" style="margin-top:16px">
+        <section class="lite-card in-card q-card" id="hb14-weeks-card">
+          <div class="app-card-head"><h3>Weekly results</h3><span class="app-count" id="hb14-weeks-count"></span></div>
+          <div class="q-bars" id="hb14-weeks" aria-label="Percentage of habits done each week"></div>
+          <p class="app-empty" id="hb14-weeks-empty">Tick a few habits and your weeks show up here.</p>
+        </section>
+
+        <section class="lite-card in-card q-card" id="hb14-mood-card">
+          <div class="app-card-head"><h3>Energy &amp; mood</h3><span class="app-count">Last 14 days</span></div>
+          <div class="q-lines" id="hb14-mood" aria-label="Energy, sleep and mood from your check-ins"></div>
+          <p class="app-empty" id="hb14-mood-empty">No check-ins yet — do the morning check-in on <a href="quest.html">Quest home</a>.</p>
+        </section>
+
+        <section class="lite-card in-card q-card in-wide" id="hb14-month-card">
+          <div class="app-card-head"><h3 id="hb14-month-title">This month in colour</h3><span class="app-count" id="hb14-month-count"></span></div>
+          <div class="q-mheat" id="hb14-month" aria-live="polite"></div>
+          <div class="hb-legend q-mlegend"><span class="q-mleg"><i class="q-sw s1"></i>1 Rough</span><span class="q-mleg"><i class="q-sw s2"></i>2 Meh</span><span class="q-mleg"><i class="q-sw s3"></i>3 Okay</span><span class="q-mleg"><i class="q-sw s4"></i>4 Good</span><span class="q-mleg"><i class="q-sw s5"></i>5 Great</span></div>
+          <p class="q-tiny">Colour = mood from your check-ins. Spot the days that drain you.</p>
+        </section>
+      </div>`;
   return appShell({
-    title: 'Habits', page: 'habits', heading: 'Habits', sub: 'Small things, repeated — your journal calendar keeps the streak honest.', body, active: 'habits',
+    title: 'Habits', page: 'habits', heading: 'Habits', sub: 'No streak shame. Missed a day? Skip it, the weekly average still works.', body, active: 'habits',
   });
 }
 
@@ -565,11 +604,12 @@ export function buildAccount() {
       <div class="ac-grid">
         <section class="lite-card ac-card">
           <div class="app-card-head"><h3>Download my data</h3><span class="app-count">JSON</span></div>
-          <p class="ac-lead">Get everything this account holds — profile, timetable, tasks, study sessions, habits, attendance, budget and consents — in one JSON file you can keep.</p>
+          <p class="ac-lead">Get everything this account holds — profile, timetable, tasks, study sessions, habits, attendance, budget, Second Brain Quest records (quests, check-ins, brain dump, focus sessions, wins, reminders, vision, XP history) and consents — in one JSON file you can keep.</p>
           <ul class="ac-list">
             <li><b>Profile</b> — name, DOB, course, goal, focus areas</li>
             <li><b>Timetable, tasks, study sessions</b></li>
             <li><b>Habits, attendance, budget expenses</b></li>
+            <li><b>Second Brain Quest</b> — quests, check-ins (energy, sleep, mood), brain dump notes, focus sessions, parked distractions, wins, reminders, vision, XP history</li>
             <li><b>Consents</b> — what you agreed to and when</li>
           </ul>
           <button class="auth2-submit" type="button" id="ac-export">Download my data (JSON)</button>
@@ -583,6 +623,7 @@ export function buildAccount() {
           <ul class="ac-list">
             <li>Profile, timetable, tasks, study sessions</li>
             <li>Habits + their history, attendance, budget</li>
+            <li>Second Brain Quest records — quests, check-ins, brain dump, focus sessions, wins, reminders, vision, XP history</li>
             <li>Consents, settings and your sign-in account</li>
           </ul>
           <label class="ac-check" for="ac-confirm"><input type="checkbox" id="ac-confirm">

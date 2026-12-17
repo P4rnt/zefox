@@ -294,6 +294,7 @@ export function buildPrivacy() {
           <li><b>Account data:</b> name, email address, password (hashed — never stored in plain text), and <b>date of birth</b> (used for the age check and, where you are under 18, for child protections).</li>
           <li><b>Content you create:</b> tasks, habit logs, study sessions, timetable, attendance, notes, expenses, goals and other records you enter in the app.</li>
           <li><b>Device &amp; usage basics:</b> app version, device type and crash diagnostics, used only to keep the service working — never for advertising.</li>
+          <li><b>Second Brain Quest records:</b> your quests (title, first step, energy level, due date, status), daily check-ins (energy, sleep and mood rating from 1–5), focus sessions and any distractions you park on the way, brain-dump notes, wins you save to the Wins jar, reminders and bill amounts, your vision board (word, line and images), habit ticks, and the XP / level history generated from them. These are used only to show <b>you</b> your own plan, trends and streaks — never for advertising, profiling or sharing with anyone else.</li>
           <li><b>Optional AI assistant inputs:</b> questions you type and the records needed to answer them, processed only to give you a response.</li>
         </ul>
         <p>We do <b>not</b> sell your data. We do <b>not</b> show third-party ads. We do <b>not</b> use your data for behavioural monitoring or tracking.</p></section>
@@ -308,7 +309,7 @@ export function buildPrivacy() {
       <section id="children"><h2>4. Children &amp; users under 18</h2>
         <p>A “child” under the DPDP Act is anyone <b>under 18</b>. We ask for your date of birth at signup. If the age entered is under 18, the account cannot be created until a parent or lawful guardian provides <b>verifiable consent</b> (see the <a href="children-privacy.html">Children’s Privacy Policy</a>). For child accounts we never track, behaviourally monitor, or show targeted advertising, and we do not process their data in any way that could cause a detrimental effect (Section 9).</p></section>
       <section id="share"><h2>5. Sharing &amp; service providers</h2>
-        <p>We share data only with the processors needed to run the app: <b>Firebase Authentication</b> (Google — email sign-in and verification emails), <b>Supabase</b> (hosted PostgreSQL database) and, where used, an email delivery provider and AI provider. These providers process data on our instructions and under contract. We may discl  personal data where Indian law requires it (for example, a lawful order).</p></section>
+        <p>We share data only with the processors needed to run the app: <b>Firebase Authentication</b> (Google — email sign-in and verification emails), <b>Supabase</b> (hosted PostgreSQL database) and, where used, an email delivery provider and AI provider. These providers process data on our instructions and under contract. We may disclose personal data where Indian law requires it (for example, a lawful order).</p></section>
       <section id="rights"><h2>6. Your rights (DPDP Act, 2023)</h2>
         <p>You have the right to <b>access</b> a summary of your personal data, to <b>request correction or erasure</b>, to <b>withdraw consent</b>, to <b>nominate</b> someone to exercise rights on your behalf, and to a <b>grievance redressal</b> mechanism. Parents/guardians can exercise these rights for a child account. Use our <a href="data-requests.html">Data Requests</a> page — we respond within the timelines under the Act and Rules.</p></section>
       <section id="retention"><h2>7. Retention &amp; security</h2>
@@ -330,7 +331,8 @@ export function buildTerms() {
       <section id="accounts"><h2>3. Accounts</h2><p>You are responsible for keeping your password safe and for all activity under your account. Tell us promptly if you suspect unauthorised use. You can export or delete your data at any time from the app or via <a href="data-requests.html">Data Requests</a>.</p></section>
       <section id="use"><h2>4. Acceptable use</h2><p>Do not use the Service to break the law, to harm others, to try to access another user’s data, to reverse-engineer or overload the Service, or to upload malicious content. We may suspend accounts that break these rules.</p></section>
       <section id="ai"><h2>5. AI assistant</h2><p>The AI assistant is a helper, not a substitute for professional advice. It answers using your records and may make mistakes. It will not change a record without your confirmation. Do not rely on it for medical, legal or financial decisions.</p></section>
-      <section id="beta"><h2>6. Free beta</h2><p>The Service is currently offered in free beta. Features may change, and there may be interruptions. We aim for high availability but do not guarantee uninterrupted service. If a paid plan is introduced later, the core free features described at launch remain free.</p></section>
+      <section id="beta"><h2>6. Free beta &amp; XP</h2><p>The Service is currently offered in free beta. Features may change, and there may be interruptions. We aim for high availability but do not guarantee uninterrupted service. If a paid plan is introduced later, the core free features described at launch remain free.</p>
+        <p>Features such as XP, levels, streaks, badges and coins in the Second Brain Quest are <b>motivational only</b>. They have no monetary value, cannot be bought, sold or transferred, and may be recalculated if a bug is fixed. You can reset your quest progress at any time from the app.</p></section>
       <section id="liability"><h2>7. Liability</h2><p>The Service is provided “as is” to the extent permitted by law. We are not liable for indirect or consequential loss, or for loss of data where you have not followed our advice to keep backups. Nothing in these Terms limits rights you hold under the DPDP Act or other Indian law.</p></section>
       <section id="law"><h2>8. Governing law &amp; changes</h2><p>These Terms are governed by the laws of India, with courts in India having jurisdiction. If we make material changes, we will update this page and, where appropriate, notify you in the app. Continued use after changes means you accept the updated Terms.</p></section>`,
   });
@@ -350,6 +352,7 @@ export function buildChildrenPrivacy() {
         <li>Never show targeted advertising.</li>
         <li>Never process a child’s data in a way likely to cause a detrimental effect.</li>
         <li>Never require more personal data than is necessary for the purpose.</li>
+        <li>Never use pressure mechanics in the Second Brain Quest: no public leaderboards, no public profiles, no shared streaks, no notifications shaming a missed day, and no real-money rewards. XP and badges are private to the child’s own account.</li>
       </ul></section>
       <section id="data"><h2>4. What we collect from a child account</h2><p>The same core data as an adult account — name, email, date of birth and the records the child creates — used only to run the app and protect the child. Date of birth is used for the age check and stored securely. We do not use it for profiling.</p></section>
       <section id="rights"><h2>5. Guardian rights</h2><p>Parents or guardians can access, correct or delete their child’s data, and can contact our Grievance Officer at any time. They can also complain to the Data Protection Board of India. Use <a href="data-requests.html">Data Requests</a> to begin.</p></section>
@@ -385,11 +388,11 @@ export function buildDataRequests() {
       <section id="how"><h2>1. What you can request</h2><ul>
         <li><b>Access</b> — a summary of the personal data we hold about you.</li>
         <li><b>Correction</b> — fix data that is wrong or incomplete.</li>
-        <li><b>Erasure</b> — delete your account and personal data.</li>
+        <li><b>Erasure</b> — delete your account and personal data. This covers every record, including your Second Brain Quest data (quests, check-ins, focus sessions, brain dump, wins, reminders, vision board, habit ticks and XP history) — you can also delete them yourself in the app under Account → Delete.</li>
         <li><b>Withdraw consent</b> — stop a processing purpose you previously agreed to.</li>
         <li><b>Nomination</b> — name someone to exercise your rights on your behalf.</li>
       </ul></section>
-      <section id="process"><h2>2. How to request</h2><p>Email our Grievance Officer from the address linked to your account, or use the <a href="contact.html">contact page</a>. Parents/guardians can request on behalf of a child account. We may ask for reasonable verification so we don’t hand your data to someone else.</p></section>
+      <section id="process"><h2>2. How to request</h2><p>Email our Grievance Officer from the address linked to your account, or use the <a href="contact.html">contact page</a>. Parents/guardians can request on behalf of a child account. You can also export or delete most of your data yourself from the app (Account → Export / Delete). We may ask for reasonable verification so we don’t hand your data to someone else.</p></section>
       <section id="time"><h2>3. Timelines</h2><p>We aim to respond within <b>30 days</b> and will complete simple requests sooner. If a request needs more time, we will tell you why and when to expect it.</p></section>
       <section id="grievance"><h2>4. If you are not satisfied</h2><p>Escalate to our Grievance Officer (see <a href="grievance.html">Grievance Redressal</a>). You may also approach the Data Protection Board of India as provided under the DPDP Act, 2023.</p></section>`,
   });
