@@ -105,6 +105,36 @@
   --coral: #f9b8ae;
   --coral-deep: #f39284;
 
+  /* ---- Color roles · 60 / 30 / 10 rule -----------------------------------
+     Every surface is split three ways so the interface never feels busy:
+       60%  BASE    — paper / canvas / card surfaces
+       15%  SECONDARY + 15% TERTIARY  — blocks, panels, chips (30% combined)
+       10%  ACCENT  — active states, primary buttons, icons, badges
+     The --ratio-* tokens below are the single source of truth for that split;
+     screens and components reference these roles instead of raw pastels.      */
+  --ratio-base: 60%;
+  --ratio-secondary: 15%;
+  --ratio-tertiary: 15%;
+  --ratio-accent: 10%;
+
+  --c-base: var(--paper);
+  --c-base-2: var(--paper-deep);
+  --c-secondary: var(--butter);
+  --c-tertiary: var(--lavender);
+  --c-accent: var(--coral-deep);
+  --c-accent-ink: #ffffff;
+  --c-accent-soft: #ffe8e2;
+
+  /* Per-icon palette: every icon gets its own hue, never one colour reused twice in a row. */
+  --ic-1: #e8896b;   /* coral  */
+  --ic-2: #6f9ceb;   /* sky    */
+  --ic-3: #9b86e8;   /* violet */
+  --ic-4: #4fb383;   /* sage   */
+  --ic-5: #e7b23c;   /* butter */
+  --ic-6: #d9739a;   /* blush  */
+  --ic-7: #4aa8b8;   /* teal   */
+  --ic-8: #c98a4b;   /* peach  */
+
   /* ---- Color · semantic ---- */
   --highlight: #fff06a;      /* yellow highlighter strip */
   --success: #2f7d4f;

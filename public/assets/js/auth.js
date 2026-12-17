@@ -175,7 +175,7 @@
     try {
       const raw = new URLSearchParams(window.location.search).get('next') || '';
       if (!raw) return '';
-      const allowed = ['today.html', 'app.html', 'onboarding.html', 'auth-done.html', 'admin.html', 'account.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html'];
+      const allowed = ['today.html', 'app.html', 'onboarding.html', 'auth-done.html', 'admin.html', 'account.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html', 'calendar.html', 'goals.html', 'vision.html', 'meals.html', 'routines.html', 'journal.html', 'cleaning.html', 'selfcare.html', 'toolkit.html', 'reminders.html', 'customize.html'];
       return allowed.indexOf(raw) >= 0 ? raw : '';
     } catch (e) { return ''; }
   }
@@ -714,7 +714,7 @@
         const out = await passkeyLogin(email, msg);
         if (!out) { btn.disabled = false; btn.textContent = old; return; }
         const nextQ = new URLSearchParams(location.search).get('next') || '';
-        const allowed = ['today.html', 'admin.html', 'account.html', 'onboarding.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html'];
+        const allowed = ['today.html', 'admin.html', 'account.html', 'onboarding.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html', 'calendar.html', 'goals.html', 'vision.html', 'meals.html', 'routines.html', 'journal.html', 'cleaning.html', 'selfcare.html', 'toolkit.html', 'reminders.html', 'customize.html'];
         window.location.href = (allowed.indexOf(nextQ) >= 0) ? nextQ : 'admin.html';
       } catch (e) { msg('Passkey login fail hua — dobara try karo.', 'err'); btn.disabled = false; btn.textContent = old; }
     });

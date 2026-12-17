@@ -1,7 +1,43 @@
 /* Personal Life OS — signed-in pages: onboarding + app shell (Today). */
 import { publicShell, esc } from '../../scripts/lib/html.mjs';
 
-const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js'];
+const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/quest2.js', 'assets/js/quest-modules.js'];
+
+/* Step 20: sidebar with per-icon colours (--ic-1..8) and labelled groups.
+   `section` matches a toggle key in Customize (zefox_theme_settings.sections) — quest2.js hides disabled ones. */
+const NAV_GROUPS = [
+  { label: 'Today', items: [
+    { key: 'today', href: 'today.html', label: 'Today', emoji: '\u2b50', ic: 1 },
+    { key: 'quest', href: 'quest.html', label: 'Quest home', emoji: '\ud83e\udde0', ic: 6 },
+    { key: 'progress', href: 'progress.html', label: 'Progress', emoji: '\ud83d\udcc8', ic: 3 },
+  ] },
+  { label: 'Plan', items: [
+    { key: 'calendar', href: 'calendar.html', label: 'Calendar', emoji: '\ud83d\udcc5', ic: 2, section: 'nav_calendar' },
+    { key: 'quests', href: 'quests.html', label: 'Quests', emoji: '\u2705', ic: 4 },
+    { key: 'goals', href: 'goals.html', label: 'Goals', emoji: '\ud83c\udfaf', ic: 1, section: 'nav_goals' },
+    { key: 'routines', href: 'routines.html', label: 'Routines', emoji: '\ud83d\udd01', ic: 5, section: 'nav_routines' },
+    { key: 'habits', href: 'habits.html', label: 'Habits', emoji: '\ud83c\udf31', ic: 6 },
+    { key: 'timetable', href: 'timetable.html', label: 'Timetable', emoji: '\ud83d\uddd3', ic: 7 },
+    { key: 'tasks', href: 'tasks.html', label: 'Tasks', emoji: '\ud83d\udccb', ic: 8 },
+  ] },
+  { label: 'Life', items: [
+    { key: 'budget', href: 'budget.html', label: 'Budget', emoji: '\ud83d\udcb0', ic: 5 },
+    { key: 'meals', href: 'meals.html', label: 'Meals', emoji: '\ud83c\udf5c', ic: 2, section: 'nav_meals' },
+    { key: 'cleaning', href: 'cleaning.html', label: 'Cleaning', emoji: '\ud83e\uddf9', ic: 8, section: 'nav_cleaning' },
+    { key: 'selfcare', href: 'selfcare.html', label: 'Self-care', emoji: '\ud83c\udf3f', ic: 4, section: 'nav_selfcare' },
+    { key: 'journal', href: 'journal.html', label: 'Journal', emoji: '\ud83d\udcd4', ic: 3, section: 'nav_journal' },
+    { key: 'vision', href: 'vision.html', label: 'Vision board', emoji: '\ud83c\udf08', ic: 7, section: 'nav_vision' },
+  ] },
+  { label: 'Focus & admin', items: [
+    { key: 'focus', href: 'focus.html', label: 'Focus timer', emoji: '\u23f1\ufe0f', ic: 2 },
+    { key: 'study', href: 'study.html', label: 'Study timer', emoji: '\ud83d\udcd6', ic: 6 },
+    { key: 'attendance', href: 'attendance.html', label: 'Attendance', emoji: '\ud83c\udf93', ic: 8 },
+    { key: 'insights', href: 'insights.html', label: 'Insights', emoji: '\ud83d\udd0d', ic: 3 },
+    { key: 'toolkit', href: 'toolkit.html', label: 'Toolkit', emoji: '\ud83e\uddf0', ic: 1, section: 'nav_toolkit' },
+    { key: 'reminders', href: 'reminders.html', label: 'Reminders', emoji: '\ud83d\udd14', ic: 4 },
+    { key: 'customize', href: 'customize.html', label: 'Customize', emoji: '\ud83c\udfa8', ic: 5 },
+  ] },
+];
 
 /* ---------- ONBOARDING (post-login, one-time) ---------- */
 export function buildOnboardingClassic() {
@@ -102,18 +138,8 @@ export function appShell({ title, page, heading, sub, body, active = 'today', ex
         <div><b id="app-user-name">…</b><small id="app-user-email">…</small></div>
       </div>
       <div class="app-nav">
-        <a href="today.html" data-nav="today" class="${active === 'today' ? 'on' : ''}">Today</a>
-        <a href="quest.html" data-nav="quest" class="${active === 'quest' ? 'on' : ''}">Quest home</a>
-        <a href="quests.html" data-nav="quests" class="${active === 'quests' ? 'on' : ''}">Quests</a>
-        <a href="focus.html" data-nav="focus" class="${active === 'focus' ? 'on' : ''}">Focus timer</a>
-        <a href="progress.html" data-nav="progress" class="${active === 'progress' ? 'on' : ''}">Progress</a>
-        <a href="timetable.html" data-nav="timetable" class="${active === 'timetable' ? 'on' : ''}">Timetable</a>
-        <a href="tasks.html" data-nav="tasks" class="${active === 'tasks' ? 'on' : ''}">Tasks</a>
-        <a href="study.html" data-nav="study" class="${active === 'study' ? 'on' : ''}">Study timer</a>
-        <a href="habits.html" data-nav="habits" class="${active === 'habits' ? 'on' : ''}">Habits</a>
-        <a href="attendance.html" data-nav="attendance" class="${active === 'attendance' ? 'on' : ''}">Attendance</a>
-        <a href="budget.html" data-nav="budget" class="${active === 'budget' ? 'on' : ''}">Budget</a>
-        <a href="insights.html" data-nav="insights" class="${active === 'insights' ? 'on' : ''}">Insights</a>
+        ${NAV_GROUPS.map((g) => `<span class="nav-group">${g.label}</span>
+        ${g.items.map((it) => `<a href="${it.href}" data-nav="${it.key}"${it.section ? ` data-section="${it.section}"` : ''} class="${active === it.key ? 'on' : ''}"><span class="nav-ico i${it.ic}" aria-hidden="true">${it.emoji}</span><span class="nav-txt">${it.label}</span></a>`).join('\n        ')}`).join('\n        ')}
       </div>
       <div class="app-side-foot">
         <a href="onboarding.html?redo=1">Quick start</a>
@@ -132,7 +158,10 @@ export function appShell({ title, page, heading, sub, body, active = 'today', ex
           <h1 id="today-hello">${esc(heading)}</h1>
           <p class="app-sub" id="today-sub">${esc(sub)}</p>
         </div>
-        <span class="app-date" id="today-date"></span>
+        <div class="app-head-side">
+          <span class="app-date" id="today-date"></span>
+          <div class="app-head-chips" id="app-chips" aria-label="Your quick stats"></div>
+        </div>
       </header>
       ${body}
       <div class="lite-card setup-bar" id="today-setup" hidden style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -525,12 +554,59 @@ export function buildBudget() {
           <ul class="bg-bars" id="bg-bars"></ul>
           <p class="app-empty" id="bg-bars-empty">No spending to break down yet.</p>
         </section>
-      </div>`;
+      </div>
+${budgetExtrasHTML()}`;
   return appShell({
     title: 'Budget', page: 'budget', heading: 'Budget', sub: 'Monthly kharcha, simple — where the money went, and what is left.', body, active: 'budget',
   });
 }
 
+
+/* ====================================================================== */
+/* BUDGET EXTRAS (appended to the existing Budget page body)               */
+/* ====================================================================== */
+function budgetExtrasHTML() {
+  const cats = [['food', 'Food', '#e8896b'], ['travel', 'Travel', '#6f9ceb'], ['stationery', 'Stationery', '#9b86e8'], ['recharge', 'Recharge', '#4fb383'], ['fun', 'Fun', '#e7b23c'], ['health', 'Health', '#d9739a'], ['other', 'Other', '#4aa8b8']];
+  return `
+      <div class="m2-stats" id="bgx-stats">
+        <div class="m2-stat"><b id="bgx-in">₹0</b><span>money in (this month)</span></div>
+        <div class="m2-stat"><b id="bgx-bills">₹0</b><span>bills due (this month)</span></div>
+        <div class="m2-stat"><b id="bgx-spent">₹0</b><span>spent (this month)</span></div>
+        <div class="m2-stat"><b id="bgx-left">₹0</b><span>left (in − out)</span></div>
+      </div>
+
+      <div class="m2-inline" style="max-width:640px">
+        <label class="tt-lab">Money in — amount ₹ <input class="auth2-input" id="bgx-in-amt" type="number" min="0.01" step="0.01" placeholder="e.g. 8000"></label>
+        <label class="tt-lab">On <input class="auth2-input" id="bgx-in-date" type="date"></label>
+        <label class="tt-lab">Note <input class="auth2-input" id="bgx-in-note" maxlength="60" placeholder="e.g. Pocket money"></label>
+        <button type="button" class="btn primary sm" id="bgx-in-save" style="align-self:flex-end">Add money in</button>
+      </div>
+      <p class="auth2-note" id="bgx-msg" role="status" aria-live="polite" hidden></p>
+
+      <div class="bg-x" style="margin-top:14px">
+        <section class="lite-card bg-card">
+          <div class="app-card-head"><h3>Money calendar</h3><span class="app-count" id="bgx-cal-month"></span></div>
+          <p class="q-sub">Har din kitna kharch hua — tap karke us din ka detail dekho.</p>
+          <div class="bg-cal" id="bgx-cal"></div>
+          <div class="bg-legend" id="bgx-cal-legend"></div>
+          <p class="app-empty" id="bgx-cal-empty">Is mahine koi kharche nahi — pehla expense add karo.</p>
+        </section>
+
+        <section class="lite-card bg-card">
+          <div class="app-card-head"><h3>Where it went</h3><span class="app-count" id="bgx-donut-count"></span></div>
+          <div class="bg-donut" id="bgx-donut"><span><b id="bgx-donut-total">₹0</b><small>spent</small></span></div>
+          <div id="bgx-donut-cats"></div>
+          <div class="bg-legend" id="bgx-donut-legend"></div>
+        </section>
+
+        <section class="lite-card bg-card" style="grid-column:1 / -1">
+          <div class="app-card-head"><h3>Last 6 months</h3><span class="app-count" id="bgx-m6-count"></span></div>
+          <p class="q-sub">Spent har mahine — pattern dikhta hai?</p>
+          <div class="rm-chart" id="bgx-months"></div>
+          <p class="app-empty" id="bgx-m6-empty">Abhi chart ke liye data nahi.</p>
+        </section>
+      </div>`;
+}
 
 /* ---------- INSIGHTS / DASHBOARD (Step 7) ---------- */
 export function buildInsights() {

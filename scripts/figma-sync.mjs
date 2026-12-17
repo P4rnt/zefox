@@ -15,6 +15,9 @@ export const OUT_DIR = resolve(ROOT, 'dist/design');
 
 const GROUPS = [
   ['color', /^(paper|paper-deep|grid-line|butter|butter-deep|blush|blush-deep|sage|sage-deep|peach|peach-deep|sky|sky-deep|lavender|lavender-deep|coral|coral-deep|highlight|ink|ink-soft|ink-muted|line|success|warning|danger|focus)$/],
+  // Step 20: 60/30/10 layout roles + per-icon palette
+  ['color', /^(c-base|c-base-2|c-secondary|c-tertiary|c-accent|c-accent-ink|c-accent-soft|ic-[1-8])$/],
+  ['ratio', /^ratio-/],
   ['font', /^font-/],
   ['font-size', /^fs-/],
   ['radius', /^radius(-|$)/],
@@ -50,7 +53,7 @@ export function buildFigmaBundle() {
     const key = group === 'color' ? 'color' : group;
     const figmaName = key + '/' + t.name.replace(/^(font|fs|radius|shadow|sp)-/, '').replace(/-/g, '/');
     collections[key] = collections[key] || {};
-    const type = group === 'color' ? 'color' : (group === 'font' ? 'fontFamily' : (group === 'font-size' ? 'dimension' : (group === 'spacing' || group === 'layout' ? 'dimension' : (group === 'radius' ? 'dimension' : (group === 'border' ? 'dimension' : 'boxShadow')))));
+    const type = group === 'color' ? 'color' : (group === 'font' ? 'fontFamily' : (group === 'font-size' ? 'dimension' : (group === 'spacing' || group === 'layout' ? 'dimension' : (group === 'radius' ? 'dimension' : (group === 'border' ? 'dimension' : (group === 'ratio' ? 'number' : 'boxShadow'))))));
     collections[key][t.name] = { $type: type, $value: t.value, $description: 'CSS var --' + t.name };
     namingMap['--' + t.name] = figmaName;
   }
