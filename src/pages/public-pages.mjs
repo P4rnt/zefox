@@ -25,7 +25,7 @@ export function buildLanding(modules) {
         <div>
           <span class="phero-badge reveal"><i></i> Free beta · Built for Indian students · DPDP-ready · New: Second Brain Quest</span>
           <h1 class="phero-title reveal" style="--d:60ms">Apni classes, attendance aur study time — <em>ek jagah.</em></h1>
-          <p class="phero-sub reveal" style="--d:120ms">Pehle apna timetable ya 25-minute study timer set karo — baaki (habits, budget, insights) baad me, jab zaroorat ho. Daily kaam ke liye naya <b>Second Brain Quest</b>: top 3 quests, focus ring, check-in aur Wins jar — chhote kadam, XP aur streak ke saath. Account banane se pehle sample space try karo.</p>
+          <p class="phero-sub reveal" style="--d:120ms">Pehle apna timetable ya 25-minute study timer set karo — baaki (habits, budget, insights) baad me, jab zaroorat ho. Daily kaam ke liye naya <b>Second Brain Quest</b>: top 3 quests, focus ring, check-in, Wins jar — aur Calendar, Goals, Meals, Routines, Journal, Self-care, Toolkit ke saath. Chhote kadam, XP aur streak ke saath. Account banane se pehle sample space try karo.</p>
           <div class="phero-cta reveal" style="--d:180ms">
             <a class="btn primary pill-lg" href="demo.html">Try demo — no account ${arrow}</a>
             <a class="btn butter pill-lg" href="signup.html">Create free account</a>
@@ -34,7 +34,7 @@ export function buildLanding(modules) {
             <span>${check} Demo me sample data — kuch save nahi hota</span>
             <span>${check} 2 minute me pehla result</span>
             <span>${check} No ads · no data selling</span>
-            <span>${check} Quest: XP, streak &amp; badges</span>
+            <span>${check} Quest: 17 modules · XP, streak &amp; badges</span>
           </div>
           <p class="phero-note reveal" style="--d:280ms;font-size:.82rem;margin-top:10px">Already have an account? <a href="login.html" style="text-decoration:underline;font-weight:700">Log in</a> · Under 18? Parent consent, DPDP-safe.</p>
         </div>
@@ -146,7 +146,7 @@ export function buildLanding(modules) {
           <div class="pbento-card half t-butter reveal">
             <div class="pbento-ico">${ico('<path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7L12 2z"/>')}</div>
             <h3>Second Brain Quest — <em>three small wins a day</em></h3>
-            <p>Pick your Top 3, start a 25-minute focus ring, do a 40-second morning check-in, dump stray thoughts, save wins to the jar and keep a 2027 vision board. Every real action earns XP, level, streak and badges.</p>
+            <p>Pick your Top 3, start a 25-minute focus ring, do a 40-second morning check-in, dump stray thoughts, save wins to the jar and keep a 2027 vision board. Plus Calendar, Goals, Meals, Routines, Journal, Cleaning, Self-care, Reminders, a hard-moment Toolkit and 8 colour themes. Every real action earns XP, level, streak and badges.</p>
             <div class="pbento-mini-list"><div class="pbento-mini"><span class="dot" style="background:var(--butter)"></span>Level 7 · 155 / 700 XP · 4-day streak</div><div class="pbento-mini"><span class="dot" style="background:var(--sage)"></span>Wins jar · 12 wins saved</div></div>
           </div>
           <div class="pbento-card third t-sky reveal" style="--d:70ms">

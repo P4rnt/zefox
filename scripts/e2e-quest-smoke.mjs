@@ -91,7 +91,21 @@ async function newPage() {
       const prefer = req.headers()['prefer'] || '';
       return route.fulfill({ status: 201, contentType: 'application/json', body: prefer.includes('return=minimal') ? '' : JSON.stringify(Array.isArray(body) ? body : [body]) });
     }
-    if (method === 'PATCH' || method === 'DELETE') return route.fulfill({ status: 200, contentType: 'application/json', body: '' });
+    if (method === 'PATCH' || method === 'DELETE') {
+      let body = {}; try { body = JSON.parse(req.postData() || '{}'); } catch (e) {}
+      const match = (row) => {
+        for (const [k, v] of url.searchParams) {
+          if (k === 'on_conflict' || k === 'select' || !/-?eq\.|is\./.test(v)) continue;
+          if (v.startsWith('eq.')) { if (String(row[k]) !== decodeURIComponent(v.slice(3))) return false; }
+          else if (v === 'is.null') { if (row[k] != null) return false; }
+        }
+        return true;
+      };
+      const hits = (DB[table] || []).filter(match);
+      if (method === 'PATCH') hits.forEach((row) => Object.assign(row, body));
+      else DB[table] = (DB[table] || []).filter((row) => !match(row));
+      return route.fulfill({ status: 204, contentType: 'application/json', body: '' });
+    }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
   // Avoid real network for monitoring / fonts.
@@ -157,6 +171,239 @@ for (const name of ['quest', 'quests', 'focus', 'progress']) {
   check('quest.html shows level 7 for 2255 XP', String(level).trim() === '7', 'level=' + level);
   const bodyText = await page.locator('main').innerText();
   check('quest.html shows the XP/level hero copy', /Level/i.test(bodyText) || /XP/i.test(bodyText), '');
+  await page.close();
+}
+
+
+/* ---- 4. Step 20 pages: calendar, goals, vision, meals, routines, journal, cleaning, selfcare, toolkit, reminders, customize ---- */
+for (const name of ['calendar', 'goals', 'vision', 'meals', 'routines', 'journal', 'cleaning', 'selfcare', 'toolkit', 'reminders', 'customize']) {
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/${name}.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  const url = page.url();
+  check(`${name}.html stays signed-in (not bounced to login)`, !/login\.html/.test(url), url);
+  const h1 = await page.locator('h1').count();
+  check(`${name}.html has one <h1>`, h1 === 1, 'count=' + h1);
+  const side = await page.locator(`.app-nav a[href$="${name}.html"]`).count();
+  check(`${name}.html has its sidebar link`, side >= 1, 'links=' + side);
+  const bodyText = await page.locator('main').innerText();
+  check(`${name}.html renders real content`, bodyText.trim().length > 120, 'len=' + bodyText.trim().length);
+  const chips = await page.locator('#app-chips .hchip').count();
+  check(`${name}.html header chips rendered`, chips >= 1, 'chips=' + chips);
+  await page.close();
+}
+
+/* ---- 5. Step 20 interactions ---- */
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/goals.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#go-title').fill('E2E goal');
+  await page.locator('#go-area').selectOption('study');
+  await page.locator('#go-form button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  const goals = await page.locator('#go-list .goal-card').count();
+  check('goals: creating a goal adds a card', goals >= 1, 'cards=' + goals);
+  await page.locator('#go-list .goal-add input').first().fill('First step');
+  await page.locator('#go-list .goal-add button').first().click();
+  await page.waitForTimeout(500);
+  const steps = await page.locator('#go-list .goal-step').count();
+  check('goals: adding a step works', steps >= 1, 'steps=' + steps);
+  await page.locator('#go-list .goal-step .m2-check').first().click();
+  await page.waitForTimeout(700);
+  const doneSteps = await page.locator('main .goal-step.done').count();
+  check('goals: ticking the last step marks it done + goal reached', doneSteps >= 1, 'done=' + doneSteps);
+  const reached = await page.locator('#go-reached-list .goal-card').count();
+  check('goals: all steps done auto-moves goal to Reached', reached >= 1, 'reached=' + reached);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/journal.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#jr-good1').fill('Woke up early');
+  await page.locator('#jr-mood [data-val="4"]').click();
+  await page.locator('#jr-save').click();
+  await page.waitForTimeout(500);
+  const msg = await page.locator('#jr-msg').textContent();
+  check('journal: saving a page shows confirmation', /save ho gaya/i.test(msg || ''), msg);
+  const saved = DB.zefox_journal.length;
+  check('journal: page saved to the table', saved >= 1, 'rows=' + saved);
+  const stuck = await page.locator('#jr-entries').textContent();
+  check('journal: entries counter updates', String(stuck).trim() === '1', 'entries=' + stuck);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/cleaning.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#cl-zone-name').fill('Study desk');
+  await page.locator('#cl-zone-form button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  const zones = await page.locator('#cl-zones-list .cl-zone').count();
+  check('cleaning: adding a zone works', zones >= 1, 'zones=' + zones);
+  await page.locator('[data-cl-add-task] input').first().fill('Clear paper stack | 3 days');
+  await page.locator('[data-cl-add-task] button').first().click();
+  await page.waitForTimeout(500);
+  const tasks = await page.locator('#cl-zones-list .cl-task').count();
+  check('cleaning: adding a task (name | N days) works', tasks >= 1, 'tasks=' + tasks);
+  await page.locator('#cl-zones-list .cl-task .m2-check').first().click();
+  await page.waitForTimeout(500);
+  const done = await page.locator('#cl-zones-list .cl-task .m2-check.on').count();
+  check('cleaning: ticking a task marks it done', done >= 1, 'done=' + done);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/selfcare.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#sc-water-grid [data-glass="3"]').click();
+  await page.waitForTimeout(400);
+  const n = await page.locator('#sc-water-n').textContent();
+  check('selfcare: tapping a glass updates water count', String(n).trim() === '3', 'water=' + n);
+  await page.locator('[data-kind="Yoga"]').click();
+  await page.locator('#sc-move-min').fill('45');
+  await page.locator('#sc-move-form button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  const mv = await page.locator('#sc-move-list .m2-row').count();
+  check('selfcare: logging movement adds a row', mv >= 1, 'moves=' + mv);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/toolkit.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#tk-spin').click();
+  await page.waitForTimeout(1100);
+  const lab = await page.locator('#tk-wheel-lab').textContent();
+  check('toolkit: spin the wheel picks a break', /→/.test(lab || ''), lab);
+  await page.locator('.tk-tool[data-tool="reset"]').click();
+  await page.waitForTimeout(300);
+  const sheetVisible = await page.locator('#tk-sheet').isVisible();
+  check('toolkit: Emergency Reset sheet opens', sheetVisible, '');
+  await page.locator('#tk-reward-title').fill('30 min gaming');
+  await page.locator('#tk-reward-coins').fill('5');
+  await page.locator('#tk-reward-form button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  const rewards = await page.locator('#tk-rewards .tk-reward').count();
+  check('toolkit: adding a reward works', rewards >= 1, 'rewards=' + rewards);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/customize.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#thm-grid .thm-card[data-theme="matcha"]').click();
+  await page.waitForTimeout(400);
+  const theme = await page.locator('.app-mode').getAttribute('data-theme');
+  check('customize: picking a theme applies it to the shell', theme === 'matcha', 'theme=' + theme);
+  const sw = await page.locator('#thm-sections [data-section]').first();
+  await sw.click();
+  await page.waitForTimeout(300);
+  const off = await sw.getAttribute('aria-checked');
+  check('customize: section toggle flips', off === 'false', 'aria-checked=' + off);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/budget.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  await page.locator('#bgx-in-amt').fill('5000');
+  await page.locator('#bgx-in-note').fill('Pocket money');
+  await page.locator('#bgx-in-save').click();
+  await page.waitForTimeout(500);
+  const inTxt = await page.locator('#bgx-in').textContent();
+  check('budget extras: money in updates the KPI', /5,000|5000/.test(inTxt || ''), 'in=' + inTxt);
+  const calCells = await page.locator('#bgx-cal .bg-cal-cell').count();
+  check('budget extras: money calendar renders day cells', calCells >= 28, 'cells=' + calCells);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/meals.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#ml-name').fill('Dal chawal');
+  await page.locator('#ml-ing').fill('dal, rice');
+  await page.locator('#ml-form button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  const mealsN = await page.locator('#ml-meals .m2-row').count();
+  check('meals: adding a meal to the library works', mealsN >= 1, 'meals=' + mealsN);
+  await page.locator('#ml-grid .ml-cell').first().click();
+  await page.waitForTimeout(300);
+  await page.locator('#ml-pick-list button').first().click();
+  await page.waitForTimeout(500);
+  const planned = await page.locator('#ml-grid .ml-cell.has').count();
+  check('meals: picking a meal fills a plan cell', planned >= 1, 'cells=' + planned);
+  await page.locator('#groc-name').fill('Atta');
+  await page.locator('#groc-form button[type="submit"]').click();
+  await page.waitForTimeout(400);
+  const groc = await page.locator('#groc-list .m2-row').count();
+  check('meals: grocery list add works', groc >= 1, 'items=' + groc);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/routines.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#rt-name').fill('Morning reset');
+  await page.locator('#rt-steps').fill('2 | Drink water\n5 | Wash face');
+  await page.locator('#rt-form button[type="submit"]').click();
+  await page.waitForTimeout(700);
+  const steps = await page.locator('#rt-list .rt-step').count();
+  check('routines: creating a routine saves its steps', steps >= 2, 'steps=' + steps);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/reminders.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#rm-title').fill('Hostel fees');
+  await page.locator('#rm-date').fill('2026-12-25');
+  await page.locator('#rm-amount').fill('2500');
+  await page.locator('#rm-form button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  const rows = await page.locator('#rm-list .rm-row').count();
+  check('reminders: adding a reminder works', rows >= 1, 'rows=' + rows);
+  await page.locator('#rm-list .rm-row .m2-check').first().click();
+  await page.waitForTimeout(400);
+  const doneRow = await page.locator('#rm-list .rm-row.done').count();
+  check('reminders: marking done works', doneRow >= 1, 'done=' + doneRow);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/calendar.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  const cells = await page.locator('#cal-grid .cal-cell').count();
+  check('calendar: month view renders 42 day cells', cells === 42, 'cells=' + cells);
+  await page.locator('#cal-card [data-mode="week"]').click();
+  await page.waitForTimeout(200);
+  const wk = await page.locator('#cal-grid .cal-cell').count();
+  check('calendar: week view renders 7 columns', wk === 7, 'cells=' + wk);
+  await page.locator('#cal-card [data-mode="day"]').click();
+  await page.waitForTimeout(200);
+  const dayRows = await page.locator('#cal-grid .cal-hour').count();
+  check('calendar: day view renders hour rows', dayRows >= 12, 'hours=' + dayRows);
+  await page.locator('#cal-card [data-mode="year"]').click();
+  await page.waitForTimeout(200);
+  const yearRows = await page.locator('#cal-grid .m2-row').count();
+  check('calendar: year view renders 12 months', yearRows === 12, 'months=' + yearRows);
+  await page.locator('#cal-card [data-mode="month"]').click();
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/vision.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('#vb-word-in').fill('Consistent');
+  await page.locator('#vb-word-form button[type="submit"]').click();
+  await page.waitForTimeout(400);
+  const word = await page.locator('#vb-word').textContent();
+  check('vision: saving the word of the year shows it', word === 'Consistent', 'word=' + word);
+  await page.locator('#vb-form button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  const tiles = await page.locator('#vb-grid .vb-tile').count();
+  check('vision: adding a tile adds it to the board', tiles >= 1, 'tiles=' + tiles);
   await page.close();
 }
 

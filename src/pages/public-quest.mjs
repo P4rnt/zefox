@@ -25,6 +25,7 @@ export function buildQuest() {
       <section class="q-hero lite-card" id="q-hero" aria-live="polite">
         <div class="q-hero-top">
           <div>
+            <span class="q-hero-ico" id="q-hero-ico" aria-hidden="true">🌙</span>
             <span class="q-kicker">Level <b id="q-level-num">1</b></span>
             <h2 class="q-level-title" id="q-level-title">First Step</h2>
           </div>
@@ -43,13 +44,13 @@ export function buildQuest() {
       </section>
 
       <div class="q-grid">
-        <section class="lite-card q-card" id="q-missions-card">
+        <section class="lite-card q-card" id="q-missions-card" data-sec="home_missions">
           <div class="app-card-head"><h3>Daily missions</h3><span class="app-count" id="q-missions-count"></span></div>
           <p class="q-sub">Finish all 5 for a +50 XP bonus.</p>
           <ul class="q-missions" id="q-missions"></ul>
         </section>
 
-        <section class="lite-card q-card" id="q-checkin-card">
+        <section class="lite-card q-card" id="q-checkin-card" data-sec="home_checkin">
           <div class="app-card-head"><h3>Morning check-in</h3><span class="app-count" id="q-checkin-state"></span></div>
           <p class="q-sub">Energy, sleep, mood. Ten seconds, +10 XP.</p>
           <form id="q-checkin-form" class="q-checkin-form" novalidate>
@@ -62,7 +63,7 @@ export function buildQuest() {
           <p class="auth2-note" id="q-checkin-msg" role="status" aria-live="polite" hidden></p>
         </section>
 
-        <section class="lite-card q-card q-span-2" id="q-top3-card">
+        <section class="lite-card q-card q-span-2" id="q-top3-card" data-sec="home_top3">
           <div class="app-card-head"><h3>Today's Top 3</h3><a class="app-count link" href="quests.html">All quests</a></div>
           <p class="q-sub">Three things, each with its first tiny step. Everything else can wait.</p>
           <ul class="q-top3-list" id="q-top3"></ul>
@@ -89,7 +90,7 @@ export function buildQuest() {
           <p class="auth2-note" id="q-top3-msg" role="status" aria-live="polite" hidden></p>
         </section>
 
-        <section class="lite-card q-card" id="q-brain-card">
+        <section class="lite-card q-card" id="q-brain-card" data-sec="home_braindump">
           <div class="app-card-head"><h3>Brain dump</h3><span class="app-count" id="q-brain-count"></span></div>
           <p class="q-sub">Type whatever is in your head. Don't sort now.</p>
           <form id="q-brain-form" novalidate>
@@ -109,7 +110,7 @@ export function buildQuest() {
           <p class="app-empty" id="q-brain-empty">Head empty — nice. Jo bhi aaye, yahan likh do.</p>
         </section>
 
-        <section class="lite-card q-card" id="q-wins-card">
+        <section class="lite-card q-card" id="q-wins-card" data-sec="home_wins">
           <div class="app-card-head"><h3>Wins jar</h3><span class="app-count" id="q-wins-count"></span></div>
           <p class="q-sub">Proof you get things done.</p>
           <blockquote class="q-win-quote" id="q-win-quote">Abhi koi win nahi — pehli jeet aaj likho.</blockquote>
@@ -120,18 +121,18 @@ export function buildQuest() {
           <ul class="q-pill-list" id="q-wins-list"></ul>
         </section>
 
-        <section class="lite-card q-card" id="q-plan-card">
+        <section class="lite-card q-card" id="q-plan-card" data-sec="home_plan">
           <div class="app-card-head"><h3>Today's plan</h3><span class="app-count" id="q-plan-count"></span></div>
           <ul class="q-plan-list" id="q-plan-list"></ul>
           <p class="app-empty" id="q-plan-empty">Aaj kuch schedule nahi — Top 3 me time add karo ya timetable bharo.</p>
         </section>
 
-        <section class="lite-card q-card" id="q-week-card">
+        <section class="lite-card q-card" id="q-week-card" data-sec="home_xp">
           <div class="app-card-head"><h3>XP this week</h3><span class="app-count" id="q-week-total"></span></div>
           <div class="q-bars" id="q-week-bars" aria-label="XP earned in the last 7 days"></div>
         </section>
 
-        <section class="lite-card q-card q-vision" id="q-vision-card">
+        <section class="lite-card q-card q-vision" id="q-vision-card" data-sec="home_vision">
           <div class="app-card-head"><h3>Your <span id="q-vision-year">2027</span> vision</h3><span class="app-count" id="q-vision-state"></span></div>
           <div class="q-vision-preview">
             <p class="q-vision-word" id="q-vision-word">—</p>
@@ -156,7 +157,7 @@ export function buildQuest() {
           <p class="auth2-note" id="q-vision-msg" role="status" aria-live="polite" hidden></p>
         </section>
 
-        <section class="lite-card q-card" id="q-remind-card">
+        <section class="lite-card q-card" id="q-remind-card" data-sec="home_reminders">
           <div class="app-card-head"><h3>Don't forget</h3><span class="app-count" id="q-remind-count"></span></div>
           <p class="q-sub">Bills and appointments coming up.</p>
           <ul class="q-reminders" id="q-remind-list"></ul>

@@ -134,6 +134,14 @@ const TABLES_FOR_DELETE = [
   ['zefox_braindump', 'user_id'], ['zefox_wins', 'user_id'], ['zefox_reminders', 'user_id'], ['zefox_vision', 'user_id'],
   ['zefox_checkins', 'user_id'], ['zefox_quests', 'user_id'],
   ['zefox_settings', 'user_id'],
+  ['zefox_toolkit_boosts', 'user_id'], ['zefox_toolkit_rewards', 'user_id'], ['zefox_journal', 'user_id'],
+  ['zefox_meal_plan', 'user_id'], ['zefox_meals', 'user_id'], ['zefox_groceries', 'user_id'],
+  ['zefox_cleaning_tasks', 'user_id'], ['zefox_cleaning_zones', 'user_id'],
+  ['zefox_routine_logs', 'user_id'], ['zefox_routine_steps', 'user_id'], ['zefox_routines', 'user_id'],
+  ['zefox_goal_steps', 'user_id'], ['zefox_goals', 'user_id'],
+  ['zefox_selfcare_care_logs', 'user_id'], ['zefox_selfcare_care', 'user_id'], ['zefox_selfcare_movement', 'user_id'], ['zefox_selfcare_water', 'user_id'],
+  ['zefox_cycle', 'user_id'], ['zefox_cycle_settings', 'user_id'], ['zefox_vision_tiles', 'user_id'],
+  ['zefox_budget_income', 'user_id'], ['zefox_theme_settings', 'user_id'], ['zefox_home_banner', 'user_id'],
   ['zefox_consents', 'user_id'], ['zefox_guardians', 'child_uid'], ['zefox_user_flags', 'uid'], ['zefox_profiles', 'id'],
 ];
 async function deleteAllRows(uid) {

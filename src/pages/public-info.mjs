@@ -52,6 +52,98 @@ export function buildFeatures(modules) {
         </div>
       </div>
       <div class="psec-head reveal" style="margin:44px 0 6px">
+        <div class="psec-kicker">Second Brain Quest — every module</div>
+        <h2 class="psec-title" style="font-size:clamp(1.6rem,3.2vw,2.2rem)">Seventeen screens, <em>one calm system</em>.</h2>
+        <p class="psec-sub">Har module apna kaam karta hai, aur sab ek hi account me jud jaate hain — quests Calendar me dikhte hain, goals Vision board par, grocery list Meals ke plan se. XP, coins aur badges sirf motivation ke liye hain — inki koi money value nahi hai.</p>
+      </div>
+      <div class="pfeat-grid">
+        <div class="pfeat-card reveal" style="--d:0ms">
+          <div class="pfeat-ico" style="background:var(--butter)" aria-hidden="true"><span style="font-size:1.15rem">&#11088;</span></div>
+          <h3>Home</h3>
+          <p>Level hero, daily missions, morning check-in, Top 3 quests, brain dump, today’s plan, XP week, vision tile, upcoming bills, Wins jar.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:60ms">
+          <div class="pfeat-ico" style="background:var(--sage)" aria-hidden="true"><span style="font-size:1.15rem">&#9989;</span></div>
+          <h3>Quests</h3>
+          <p>Every task is a quest. Energy-based XP (10 / 20 / 40), a day timeline, filters and a one-step breakdown helper.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:120ms">
+          <div class="pfeat-ico" style="background:var(--sky)" aria-hidden="true"><span style="font-size:1.15rem">&#128197;</span></div>
+          <h3>Calendar</h3>
+          <p>One month grid with quests, bills and classes — day, week, month and year views. Read-only, pulls from Quests + Reminders + Timetable.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:0ms">
+          <div class="pfeat-ico" style="background:var(--lavender)" aria-hidden="true"><span style="font-size:1.15rem">&#9201;&#65039;</span></div>
+          <h3>Focus timer</h3>
+          <p>25-minute focus ring, a quest picker, distraction parking and weekly bars. Focus minutes add straight to XP.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:60ms">
+          <div class="pfeat-ico" style="background:var(--sage)" aria-hidden="true"><span style="font-size:1.15rem">&#127793;</span></div>
+          <h3>Habits</h3>
+          <p>Today cards, a 14-day grid, weekly bars, mood line and a month heat grid for mood, energy and sleep.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:120ms">
+          <div class="pfeat-ico" style="background:var(--peach)" aria-hidden="true"><span style="font-size:1.15rem">&#128176;</span></div>
+          <h3>Budget</h3>
+          <p>Money in, bills due, spent and left. Money calendar, category donut and last 6 months chart.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:0ms">
+          <div class="pfeat-ico" style="background:var(--coral)" aria-hidden="true"><span style="font-size:1.15rem">&#127919;</span></div>
+          <h3>Goals</h3>
+          <p>Goal cards with progress ring, deadline countdown and step checklist. Steps give XP, and finished steps move the goal to Reached.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:60ms">
+          <div class="pfeat-ico" style="background:var(--lavender)" aria-hidden="true"><span style="font-size:1.15rem">&#127752;</span></div>
+          <h3>Vision board</h3>
+          <p>Word of the year plus tiles: words, picture, photo, goal and stickers. Private to your login.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:120ms">
+          <div class="pfeat-ico" style="background:var(--butter)" aria-hidden="true"><span style="font-size:1.15rem">&#127858;</span></div>
+          <h3>Meals</h3>
+          <p>Week plan (breakfast, lunch, snack, dinner × 7 days), a meals library and a grocery list sorted by aisle.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:0ms">
+          <div class="pfeat-ico" style="background:var(--sky)" aria-hidden="true"><span style="font-size:1.15rem">&#128260;</span></div>
+          <h3>Routines</h3>
+          <p>Morning / afternoon / evening / night routines with steps and minutes, weekday chips and daily progress.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:60ms">
+          <div class="pfeat-ico" style="background:var(--blush)" aria-hidden="true"><span style="font-size:1.15rem">&#128212;</span></div>
+          <h3>Journal</h3>
+          <p>One page per day: mood, energy, three good things, a win, what helped or drained, free writing and stickers. Private; +10 XP a day.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:120ms">
+          <div class="pfeat-ico" style="background:var(--peach)" aria-hidden="true"><span style="font-size:1.15rem">&#129529;</span></div>
+          <h3>Cleaning</h3>
+          <p>Zones and cadence tasks (“every 7 days”), due and late badges, plus a 15-minute reset timer that picks your top 5 overdue tasks.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:0ms">
+          <div class="pfeat-ico" style="background:var(--sage)" aria-hidden="true"><span style="font-size:1.15rem">&#127807;</span></div>
+          <h3>Self-care</h3>
+          <p>Water tracker with a 7-day strip, movement log, a care checklist and an optional cycle tracker with a clear “not medical advice” note.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:60ms">
+          <div class="pfeat-ico" style="background:var(--coral)" aria-hidden="true"><span style="font-size:1.15rem">&#129520;</span></div>
+          <h3>Toolkit</h3>
+          <p>Emergency Reset (5 steps), “this task is too big” breakdown, ready scripts for messages you are avoiding, a spin-the-wheel break picker, a dopamine menu, a reward shop and the Wins jar.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:120ms">
+          <div class="pfeat-ico" style="background:var(--lavender)" aria-hidden="true"><span style="font-size:1.15rem">&#128200;</span></div>
+          <h3>Progress (Stats)</h3>
+          <p>Six KPI tiles, XP and quests charts, a habits ring, done-by-energy split, mood mix and 12 badges.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:0ms">
+          <div class="pfeat-ico" style="background:var(--butter)" aria-hidden="true"><span style="font-size:1.15rem">&#128276;</span></div>
+          <h3>Reminders</h3>
+          <p>Coming up, overdue, open reminders, money going out over the next 4 weeks, and a repeating reminder form.</p>
+        </div>
+        <div class="pfeat-card reveal" style="--d:60ms">
+          <div class="pfeat-ico" style="background:var(--sky)" aria-hidden="true"><span style="font-size:1.15rem">&#127912;</span></div>
+          <h3>Customize</h3>
+          <p>8 theme presets that keep a 60 / 15 / 15 / 10 colour split, corner style, title font, background pattern, banner icon, section toggles, sound and settings.</p>
+        </div>
+      </div>
+      <div class="psec-head reveal" style="margin:44px 0 6px">
         <div class="psec-kicker">What’s inside</div>
         <h2 class="psec-title" style="font-size:clamp(1.6rem,3.2vw,2.2rem)">Every area of student life, <em>linked together</em>.</h2>
       </div>
@@ -85,7 +177,8 @@ export function buildPricing() {
             <li>${check} <b>Tasks</b> — due dates, Today list</li>
             <li>${check} <b>Budget (light)</b> — manual expenses + monthly summary</li>
             <li>${check} <b>Insights</b> — study minutes, habit days</li>
-            <li>${check} <b>Second Brain Quest</b> — top-3 quests, focus timer, check-in, brain dump, wins jar, vision board, XP/level/badges</li>
+            <li>${check} <b>Second Brain Quest</b> — home, quests, calendar, focus timer, habits, budget, goals, vision board, meals, routines, journal, cleaning, self-care, toolkit, progress, reminders, customize — with XP, streak and 12 badges</li>
+            <li>${check} <b>Themes &amp; backup</b> — 8 colour themes, background patterns, section toggles, JSON backup + restore</li>
             <li>${check} <b>Install as app (PWA)</b> — app pages open offline</li>
             <li>${check} <b>Your data</b> — JSON export aur account delete, anytime</li>
           </ul>
@@ -289,6 +382,10 @@ const FAQS = [
   ['Who can see my data?', 'Only you. Every record is protected by row-level security. We do not sell data and there are no ads.'],
   ['Can I export or delete my data?', 'Yes — anytime, from the app or through the Data Requests page. See our Data Requests guide for timelines.'],
   ['Which devices are supported?', 'Any modern phone or computer via the web app / PWA — installable on Android, iPhone and desktop. A native Android build is planned later.'],
+  ['What is the Toolkit?', 'A set of small free tools for hard moments: a 5-step Emergency Reset, a “this task is too big” breakdown helper, ready scripts for messages you are avoiding (teacher, friend, parent, group project), a spin-the-wheel break picker, a 4-column dopamine menu, a reward shop for the coins you earn from XP, and the Wins jar. Nothing in the Toolkit costs money or needs a purchase.'],
+  ['Is my journal private?', 'Yes. Every journal page, routine, goal, meal plan, self-care log and cycle entry is stored under your own account and protected by row-level security — only your login can read it. You can download it in your backup JSON or delete it anytime.'],
+  ['Do themes and settings sync across devices?', 'Yes — your theme, style, title font, background, banner icon, section toggles, language choice, sound setting and display name are saved to your account, so a phone and a laptop show the same look. The UI copy is English / Hinglish for now; the language choice is stored for when translations ship.'],
+  ['Why is there no currency picker?', 'Zefox is built for Indian students, so all amounts are in ₹ (INR). Keeping one currency keeps budget, bills and reminders simple and avoids conversion mistakes.'],
   ['Is there an AI assistant?', 'Not yet — it is planned for a later phase. When it ships it will read only your own records, show the date range, and never change a record without your confirmation.'],
   ['What is the Second Brain Quest?', 'It is the planning layer of the app: pick your top three quests for today, start a focus session, do a quick morning check-in (energy, sleep, mood), dump stray thoughts in the brain dump, save small wins to the Wins jar and keep a 2027 vision board. You earn XP for real actions — completing a quest, ticking a habit, checking in, focusing — and levels, streaks and badges follow. Everything is private to your account; there are no public leaderboards.'],
   ['Do XP, coins or badges cost money?', 'No. XP, levels, coins, streaks and badges are motivational only — they cannot be bought, sold or transferred, and they have no monetary value. You can reset your quest progress at any time.'],
