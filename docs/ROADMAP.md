@@ -165,6 +165,44 @@ Replaced the placeholder "OS" letter tile with a proper brand mark in the same p
 - **Docs:** `docs/brand/README.md` (files, usage, do/don't), brand sheet `docs/brand/logo-sheet.png`, in-context shots `logo-in-nav.png`, `logo-in-app.png`, close-up `logo-nav-closeup.png`; README header shows the lockup; `docs/PWA-INSTALL.md` copy updated.
 - **Kept untouched:** `screens` gallery renders, the audit score (100/100), and the 60/30/10 role tokens — the logo only uses existing tokens (`butter`, `coral`, `paper`, `ink`).
 
+### Step 22. Study Communities + Share — local-first (DONE ✅)
+
+Added two public pages that run entirely in the browser (no Supabase, no Firebase): `community.html`
+(user-created study communities, add friends, join with an invite code, leaderboard ranked by study
+hours, study-status feed) and `share.html` (WhatsApp share of the app link with a small animated video,
+community invite helper).
+
+- **Communities:** any visitor sets a local display name → creates a community (name, icon, optional
+  group goal) → owner adds friends one by one or up to 10 at once → members join with a 6-character
+  invite code (`community.html?join=CODE` pre-fills it). Owner-only remove/delete; members can leave;
+  30 members / 20 owned communities caps.
+- **Leaderboard:** ranked by the minutes members log to that community — This week (Mon start) / This
+  month / All time tabs, ties share a rank (1,1,3), top 3 medals, relative bars, "you" row highlighted.
+  "Import today's timer minutes" pulls from the Study timer's local log (`zefox_study_log_v1`, written by
+  `app-lite.js saveSession`), idempotent per session id.
+- **Study status:** per-community feed — text (≤140), minutes, subject, mood; own posts deletable; any
+  post copyable as share text or sendable on WhatsApp.
+- **Share system:** app link + message via `wa.me` (app, community invite, status, rank), copy-to-clipboard
+  fallback, Web Share API v2 with the video file on phones. The 7 s / 640×360 / ~75 KB H.264 MP4
+  (`public/assets/media/share-video.mp4`, silent, on-screen text) is precached by the service worker;
+  the page states honestly that `wa.me` links cannot attach files and gives the download path.
+- **Local-first runtime:** localStorage (`zefox_community_v1`) + a tiny local API in `scripts/dev.mjs`
+  (`GET/PUT/POST /api/community/state`, `.local/community-state.json`, git-ignored, last-writer-wins by
+  `rev`) so two browser profiles share one board on the local preview server. Works with the network cut.
+- **Code:** `public/assets/js/community-core.js` (pure UMD logic), `public/assets/js/community.js` (UI),
+  `public/assets/css/community.css`, `src/pages/public-community.mjs` (both shells), `scripts/dev.mjs`
+  API, `public/sw.js` cache `zefox-pwa-v6`, sidebar foot links in `public-app.mjs`, public nav/footer
+  links in `scripts/lib/html.mjs`.
+- **Copy / legal:** FAQ entries (Study Communities, sharing), privacy adds a local-first community data
+  bullet, terms add community conduct, children’s privacy clarifies a community is a self-chosen group
+  (≤30) and never a public ranking.
+- **Tests:** `test:community` 18/18; `e2e:community` 56/56 (real dev server + Chromium, three browser
+  profiles, external requests blocked, offline mid-session, mobile 390 px no overflow); hardening audit
+  still 100/100 (22/22, 82 pages); `test:quest` 23/23 and `e2e:quest` 111/111 unchanged.
+  Plan + data model: `docs/STEP22-COMMUNITY-SHARE.md`; screenshots + storyboard in `docs/screenshots/step22/`.
+- **Deliberately not done:** no cloud sync for communities (local-only by request), no auth-linked
+  identity on the community page, no edit for statuses/community name, silent video (no voice track).
+
 ---
 
 ---

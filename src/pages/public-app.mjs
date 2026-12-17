@@ -146,6 +146,8 @@ export function appShell({ title, page, heading, sub, body, active = 'today', ex
         ${g.items.map((it) => `<a href="${it.href}" data-nav="${it.key}"${it.section ? ` data-section="${it.section}"` : ''} class="${active === it.key ? 'on' : ''}"><span class="nav-ico i${it.ic}" aria-hidden="true">${it.emoji}</span><span class="nav-txt">${it.label}</span></a>`).join('\n        ')}`).join('\n        ')}
       </div>
       <div class="app-side-foot">
+        <a href="community.html">Study community</a>
+        <a href="share.html">Share &amp; invite</a>
         <a href="onboarding.html?redo=1">Quick start</a>
         <a href="onboarding-classic.html?edit=1">Edit setup</a>
         <button type="button" id="side-feedback">Beta feedback</button>
