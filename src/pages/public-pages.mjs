@@ -407,6 +407,7 @@ export function buildLanding(modules) {
 
 /* ---------- 2. AUTH DESIGN PREVIEWS (friendly split-card, Tuga-style reference) ---------- */
 const EYE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.87-3c-1.07.72-2.45 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.25 14.27A7.2 7.2 0 0 1 4.87 12c0-.79.14-1.56.38-2.27V6.63H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.37l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.35.61 4.6 1.8l3.45-3.45C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.25 6.63l4 3.1C6.2 6.88 8.86 4.76 12 4.76z"/></svg>`;
 function authRight({ slides, tone = 'sage', floats = '' }) {
   return `
     <aside class="auth2-right" style="background:var(--${tone})">
@@ -431,11 +432,12 @@ export function buildLogin() {
           </div>
           <a class="auth2-forgot" href="forgot-password.html">Forgot password?</a>
           <button class="auth2-submit" id="login-submit" type="submit">Log in</button>
-          <div class="auth2-or" id="passkey-row" hidden><span>or</span></div>
+          <div class="auth2-or" id="passkey-row"><span>or</span></div>
+          <button class="auth2-submit auth2-google" id="login-google" type="button" data-google-auth="login">${GOOGLE_G}<span>Continue with Google</span></button>
           <button class="auth2-submit auth2-passkey" id="login-passkey" type="button" hidden>Log in with a passkey</button>
           <p class="auth2-note" id="login-msg" role="status" aria-live="polite" hidden></p>
         </form>
-        <p class="auth2-social-plain">Email &amp; password sign-in is active now. Google login is planned for a future update.</p>
+        <p class="auth2-social-plain">First time with Google? You’ll confirm your date of birth &amp; Terms next (DPDP age check).</p>
         <p class="auth2-bottom">Not a member? <a href="signup.html">Create free account</a> · <a href="demo.html" style="font-weight:700">Try demo</a></p>
         <p class="auth2-fine"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Need help?</a></p>
       </div>
@@ -495,9 +497,11 @@ export function buildSignup() {
             </label>
           </div>
           <button class="auth2-submit" id="signup-submit" type="submit">Create free account</button>
+          <div class="auth2-or"><span>or</span></div>
+          <button class="auth2-submit auth2-google" id="signup-google" type="button" data-google-auth="signup">${GOOGLE_G}<span>Continue with Google</span></button>
           <p class="auth2-note" id="signup-msg" role="status" aria-live="polite" hidden></p>
         </form>
-        <p class="auth2-social-plain">Email &amp; password during beta — Google sign-in is planned for a future update.</p>
+        <p class="auth2-social-plain">Google sign-up asks for your date of birth &amp; Terms confirmation on the next screen (under-18 rules still apply).</p>
         <p class="auth2-bottom">Already have an account? <a href="login.html">Log in</a> · <a href="demo.html" style="font-weight:700">Pehle demo try karo</a></p>
         <p class="auth2-fine">Data Fiduciary: <b>Zefox</b> · Personal Life OS · <a href="grievance.html">Grievance Redressal</a></p>
       </div>

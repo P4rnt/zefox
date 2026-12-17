@@ -62,15 +62,15 @@ export function androidDownloadCard({ compact = false } = {}) {
   return `<div class="and-dl${compact ? ' compact' : ''}" id="and-dl">
     <div class="and-dl-icon"><img src="${ANDROID_ICON}" alt="Personal Life OS Android app icon" width="72" height="72" loading="lazy" decoding="async"></div>
     <div>
-      <h3>Personal Life OS for Android <span class="tag plain" style="font-size:.66rem;vertical-align:middle">Beta</span> <span class="and-dl-state is-building" id="and-dl-state"><i></i>building APK</span></h3>
-      <p>Direct Beta APK for Android ${ANDROID.minAndroid}+ (v${ANDROID.versionName}). Install straight from your browser — no Play Store account needed.</p>
+      <h3>Personal Life OS for Android <span class="tag plain" id="and-dl-badge" style="font-size:.66rem;vertical-align:middle">Beta</span> <span class="and-dl-state is-building" id="and-dl-state"><i></i>building APK</span></h3>
+      <p id="and-dl-sub">Direct Beta APK for Android ${ANDROID.minAndroid}+ (v${ANDROID.versionName}). Install straight from your browser — no Play Store account needed.</p>
       <div class="and-dl-actions">
         <a class="btn primary sm" id="and-dl-btn" href="${ANDROID.apkPath}" download="${ANDROID.apkFile}" type="application/vnd.android.package-archive">Download Beta APK <span aria-hidden="true">↓</span></a>
         <a class="btn sm ghost" href="download.html#android">Install steps</a>
       </div>
       <div class="and-dl-meta">
         <span>Android ${ANDROID.minAndroid}+</span>
-        <span>v${ANDROID.versionName} Beta</span>
+        <span id="and-dl-ver">v${ANDROID.versionName} Beta</span>
         <span id="and-dl-size">Size: checking…</span>
         <span>Free · no ads</span>
       </div>

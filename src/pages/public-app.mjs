@@ -1,7 +1,7 @@
 /* Personal Life OS — signed-in pages: onboarding + app shell (Today). */
 import { publicShell, esc } from '../../scripts/lib/html.mjs';
 
-const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/quest2.js', 'assets/js/quest-modules.js'];
+const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/offline-db.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/quest2.js', 'assets/js/quest-modules.js'];
 
 /* Crisp 14x14 inline SVG glyphs for the sidebar & mobile sheet (never render OS-missing emoji boxes). */
 const NAV_ICONS = {
@@ -20,11 +20,16 @@ const NAV_ICONS = {
   cleaning: '<path d="M12 3v9M5 12h14l-1.5 9h-11L5 12z"/>',
   selfcare: '<path d="M12 21s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.4-7 10-7 10z"/>',
   journal: '<path d="M5 4h11a3 3 0 013 3v13H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 4v16M11 9h5M11 13h4"/>',
+  notes: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  exams: '<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+  projects: '<path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+  travel: '<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
   vision: '<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="10" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="16" width="8" height="4" rx="1.5"/>',
   focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
   study: '<path d="M2 6a2 2 0 012-2h6a3 3 0 013 3v12a2 2 0 00-2-2H4a2 2 0 01-2-2V6z"/><path d="M22 6a2 2 0 00-2-2h-6a3 3 0 00-3 3v12a2 2 0 012-2h7a2 2 0 002-2V6z"/>',
   attendance: '<path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
   insights: '<path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/>',
+  assistant: '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M12 7l.9 2.1L15 10l-2.1.9L12 13l-.9-2.1L9 10l2.1-.9L12 7z"/>',
   toolkit: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/>',
   reminders: '<path d="M18 16v-5a6 6 0 10-12 0v5l-2 2h16l-2-2z"/><path d="M10 20a2 2 0 004 0"/>',
   customize: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9c.2.6.8 1 1.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/>',
@@ -47,9 +52,13 @@ const NAV_GROUPS = [
     { key: 'habits', href: 'habits.html', label: 'Habits', ic: 6 },
     { key: 'timetable', href: 'timetable.html', label: 'Timetable', ic: 7 },
     { key: 'tasks', href: 'tasks.html', label: 'Tasks', ic: 8 },
+    { key: 'exams', href: 'exams.html', label: 'Exams', ic: 6, section: 'nav_exams' },
+    { key: 'projects', href: 'projects.html', label: 'Projects', ic: 2, section: 'nav_projects' },
   ] },
   { label: 'Life', items: [
     { key: 'budget', href: 'budget.html', label: 'Budget', ic: 5 },
+    { key: 'notes', href: 'notes.html', label: 'Notes', ic: 7, section: 'nav_notes' },
+    { key: 'travel', href: 'travel.html', label: 'Travel', ic: 1, section: 'nav_travel' },
     { key: 'meals', href: 'meals.html', label: 'Meals', ic: 2, section: 'nav_meals' },
     { key: 'cleaning', href: 'cleaning.html', label: 'Cleaning', ic: 8, section: 'nav_cleaning' },
     { key: 'selfcare', href: 'selfcare.html', label: 'Self-care', ic: 4, section: 'nav_selfcare' },
@@ -61,6 +70,7 @@ const NAV_GROUPS = [
     { key: 'study', href: 'study.html', label: 'Study timer', ic: 6 },
     { key: 'attendance', href: 'attendance.html', label: 'Attendance', ic: 8 },
     { key: 'insights', href: 'insights.html', label: 'Insights', ic: 3 },
+    { key: 'assistant', href: 'assistant.html', label: 'Assistant', ic: 7 },
     { key: 'toolkit', href: 'toolkit.html', label: 'Toolkit', ic: 1, section: 'nav_toolkit' },
     { key: 'reminders', href: 'reminders.html', label: 'Reminders', ic: 4 },
     { key: 'customize', href: 'customize.html', label: 'Customize', ic: 5 },
@@ -92,7 +102,11 @@ export function buildOnboardingClassic() {
             <div class="age-result" id="onb-age-result" hidden role="status" aria-live="polite"></div>
             <label class="auth2-checkrow" id="onb-minor-row" hidden>
               <input type="checkbox" id="onb-minor-ack">
-              <span>I am 13–17 years old and I confirm the <a href="minors.html">Under-18 Declaration</a> recorded at signup.</span>
+              <span>I am 13–17 years old and I confirm the <a href="minors.html">Under-18 Declaration</a> (no tracking, no ads, no paid features; parent/guardian consent required under DPDP §9).</span>
+            </label>
+            <label class="auth2-checkrow" id="onb-terms-row" hidden>
+              <input type="checkbox" id="onb-terms">
+              <span>I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>, including how my date of birth is used for the age check.</span>
             </label>
           </div>
 
@@ -161,11 +175,11 @@ const BOTTOM_TAB_MAP = {
   study: 'study', focus: 'study',
   community: 'community',
 };
-export function appShell({ title, page, heading, sub, body, active = 'today', extraScripts = [] }) {
+export function appShell({ title, page, heading, sub, body, active = 'today', extraScripts = [], extraHead = '' }) {
   const bottomActive = BOTTOM_TAB_MAP[active] || 'menu';
   return publicShell({
     title, description: 'Personal Life OS — your space.', page, bodyClass: 'public-body app-mode',
-    active: bottomActive, appMode: true,
+    active: bottomActive, appMode: true, extraHead,
     main: `
   <div class="and-appbar" id="and-appbar">
     <a class="and-appbar-brand" href="today.html" aria-label="Personal Life OS Today">

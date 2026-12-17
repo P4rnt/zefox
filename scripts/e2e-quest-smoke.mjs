@@ -318,11 +318,11 @@ for (const name of ['calendar', 'goals', 'vision', 'meals', 'routines', 'journal
   await page.locator('#thm-sec-all').click();
   await page.waitForTimeout(250);
   const allTxt = await page.locator('#thm-section-count').textContent();
-  check('customize: Show all turns on all 18 sections', /^18\s*\/\s*18/.test((allTxt || '').trim()), 'count=' + allTxt);
+  check('customize: Show all turns on all 22 sections', /^22\s*\/\s*22/.test((allTxt || '').trim()), 'count=' + allTxt);
   await page.locator('#thm-sec-min').click();
   await page.waitForTimeout(250);
   const minTxt = await page.locator('#thm-section-count').textContent();
-  check('customize: Minimal keeps 12/18 core sections', /^12\s*\/\s*18/.test((minTxt || '').trim()), 'count=' + minTxt);
+  check('customize: Minimal keeps 12/22 core sections', /^12\s*\/\s*22/.test((minTxt || '').trim()), 'count=' + minTxt);
   await page.locator('#thm-grid .thm-card[data-theme="matcha"]').click();
   await page.waitForTimeout(400);
   const theme = await page.locator('.app-mode').getAttribute('data-theme');

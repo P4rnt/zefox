@@ -1182,7 +1182,7 @@
     });
     if ($('#thm-sec-min')) $('#thm-sec-min').addEventListener('click', () => {
       const next = Object.assign({}, Q.settings().sections);
-      const off = { home_vision: 1, home_wins: 1, nav_vision: 1, nav_meals: 1, nav_cleaning: 1, nav_selfcare: 1 };
+      const off = { home_vision: 1, home_wins: 1, nav_vision: 1, nav_meals: 1, nav_cleaning: 1, nav_selfcare: 1, nav_notes: 1, nav_exams: 1, nav_projects: 1, nav_travel: 1 };
       Object.keys(next).forEach((k) => { next[k] = !off[k]; });
       update({ sections: next }, 'Minimal student layout enabled.');
     });

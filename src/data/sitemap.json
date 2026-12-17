@@ -52,6 +52,11 @@
         { "href": "attendance.html", "label": "Attendance", "desc": "Subject-wise attendance percentage and how many classes you can still miss." },
         { "href": "budget.html", "label": "Budget", "desc": "Expenses, monthly budget and category totals in ₹." },
         { "href": "insights.html", "label": "Insights", "desc": "Charts for study minutes, habits and attendance trends." },
+        { "href": "assistant.html", "label": "Study assistant", "desc": "Read-only answers over your own study time, attendance, budget, tasks and timetable (with optional AI)." },
+        { "href": "notes.html", "label": "Notes", "desc": "Searchable, pinnable class notes organised by subject and tags." },
+        { "href": "exams.html", "label": "Exams", "desc": "Exam countdowns, syllabus checklists and revision counters." },
+        { "href": "projects.html", "label": "Projects", "desc": "Multi-week projects and assignments with milestone steps." },
+        { "href": "travel.html", "label": "Travel", "desc": "Upcoming trips, dates, ticket notes and a packing checklist." },
         { "href": "account.html", "label": "Account & data", "desc": "Download your data as JSON or delete your account." }
       ]
     },

@@ -197,23 +197,25 @@
     try {
       const raw = new URLSearchParams(window.location.search).get('next') || '';
       if (!raw) return '';
-      const allowed = ['today.html', 'app.html', 'onboarding.html', 'auth-done.html', 'admin.html', 'account.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html', 'calendar.html', 'goals.html', 'vision.html', 'meals.html', 'routines.html', 'journal.html', 'cleaning.html', 'selfcare.html', 'toolkit.html', 'reminders.html', 'customize.html'];
+      const allowed = ['today.html', 'app.html', 'onboarding.html', 'auth-done.html', 'admin.html', 'account.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html', 'assistant.html', 'notes.html', 'exams.html', 'projects.html', 'travel.html', 'calendar.html', 'goals.html', 'vision.html', 'meals.html', 'routines.html', 'journal.html', 'cleaning.html', 'selfcare.html', 'toolkit.html', 'reminders.html', 'customize.html'];
       return allowed.indexOf(raw) >= 0 ? raw : '';
     } catch (e) { return ''; }
   }
+  function isGoogleUser(user) {
+    try {
+      return !!(user && Array.isArray(user.providerData) && user.providerData.some((p) => p && p.providerId === 'google.com'));
+    } catch (e) { return false; }
+  }
   async function routeAfterAuth(user, minor) {
     const next = safeNext();
-    if (next && next !== 'onboarding.html' && next !== 'auth-done.html') {
-      const prof = await fetchCloudProfile(user);
-      if (prof && prof.onboarding_completed_at) { window.location.href = next; return; }
-    }
     const prof = await fetchCloudProfile(user);
-    if (minor || (prof && prof.age_band === 'minor_self') || ((loadDraft(user.uid) || {}).age_band === 'minor_self')) {
-      // under-18 users complete onboarding then land on their space
-    }
     if (prof && prof.onboarding_completed_at) {
       if (prof.age_band === 'minor_self' && prof.consent_status !== 'guardian_verified') { window.location.href = 'parental-consent.html'; return; }
+      if (next && next !== 'onboarding.html' && next !== 'auth-done.html') { window.location.href = next; return; }
       window.location.href = 'today.html'; return;
+    }
+    if (isGoogleUser(user) && !(prof && prof.age_band)) {
+      window.location.href = 'onboarding-classic.html?complete=1'; return;
     }
     if (!prof && (loadDraft(user.uid) || {}).onboarding_completed_at) { window.location.href = 'today.html'; return; }
     window.location.href = 'onboarding.html';
@@ -736,9 +738,112 @@
         const out = await passkeyLogin(email, msg);
         if (!out) { btn.disabled = false; btn.textContent = old; return; }
         const nextQ = new URLSearchParams(location.search).get('next') || '';
-        const allowed = ['today.html', 'admin.html', 'account.html', 'onboarding.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html', 'calendar.html', 'goals.html', 'vision.html', 'meals.html', 'routines.html', 'journal.html', 'cleaning.html', 'selfcare.html', 'toolkit.html', 'reminders.html', 'customize.html'];
+        const allowed = ['today.html', 'admin.html', 'account.html', 'onboarding.html', 'quest.html', 'quests.html', 'focus.html', 'progress.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html', 'assistant.html', 'notes.html', 'exams.html', 'projects.html', 'travel.html', 'calendar.html', 'goals.html', 'vision.html', 'meals.html', 'routines.html', 'journal.html', 'cleaning.html', 'selfcare.html', 'toolkit.html', 'reminders.html', 'customize.html'];
         window.location.href = (allowed.indexOf(nextQ) >= 0) ? nextQ : 'admin.html';
       } catch (e) { msg('Passkey login fail hua — dobara try karo.', 'err'); btn.disabled = false; btn.textContent = old; }
+    });
+  }
+
+  /* ---------- GOOGLE SIGN-IN (Firebase OAuth, Phase A1) ---------- */
+  const GOOGLE_REDIR_KEY = 'lifeos_google_redir_v1';
+  function isNativeCapacitor() {
+    try { return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+  }
+  function setGoogleBusy(btn, busy, label) {
+    if (!btn) return;
+    const span = btn.querySelector('span');
+    if (busy) {
+      if (span) { btn.dataset.gLabel = btn.dataset.gLabel || span.textContent; span.textContent = label || 'Connecting to Google…'; }
+      btn.disabled = true; btn.classList.add('is-busy');
+    } else {
+      btn.disabled = false; btn.classList.remove('is-busy');
+      if (span && btn.dataset.gLabel) span.textContent = btn.dataset.gLabel;
+    }
+  }
+  function friendlyGoogle(error) {
+    const code = String((error && (error.code || error.message)) || '').toLowerCase();
+    if (code.includes('popup-closed-by-user') || code.includes('cancelled-popup-request')) return 'Google sign-in was cancelled.';
+    if (code.includes('account-exists-with-different-credential')) return 'An account already exists with this email using a password — please log in with email & password instead.';
+    if (code.includes('unauthorized-domain')) return 'Google sign-in is not authorised for this domain yet. Add this host under Firebase Console → Authentication → Settings → Authorized domains.';
+    if (code.includes('operation-not-allowed')) return 'Google sign-in is not enabled yet. Turn on Google under Firebase Console → Authentication → Sign-in method, or use email & password.';
+    if (code.includes('disallowed_useragent')) return 'Google blocks sign-in inside embedded browsers. Open this site in Chrome or sign in with email & password.';
+    return friendly(error);
+  }
+  async function completeGoogleUser(user, mode, form, msgId, btn) {
+    try {
+      await ensureClaim(user);
+      if (mode === 'signup') {
+        const preName = (($('#su-name') || {}).value || user.displayName || '').trim();
+        const preDob = ($('#dob') || {}).value || '';
+        if (preName || preDob) {
+          try { sessionStorage.setItem(ONB_KEY, JSON.stringify({ name: preName, dob: preDob, course: '', goal: '', areas: ['timetable', 'study'] })); } catch (e) {}
+        }
+        try {
+          if (new URLSearchParams(location.search).get('plus') === '1' && CFG.url && CFG.key) {
+            fetch(CFG.url + '/rest/v1/zefox_beta_feedback', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ kind: 'waitlist', message: 'Plus waitlist (Google signup)', email: user.email || null, page: 'signup.html?plus=1' }), keepalive: true }).catch(() => {});
+          }
+        } catch (e2) {}
+      }
+      setGoogleBusy(btn, false);
+      showMsg(form, 'Signed in with Google — opening your space…', 'ok', msgId);
+      setTimeout(() => { routeAfterAuth(user, false); }, 350);
+    } catch (err) {
+      setGoogleBusy(btn, false);
+      showMsg(form, friendlyGoogle(err), 'err', msgId);
+    }
+  }
+  function initGoogleAuth() {
+    const btns = $$('[data-google-auth]');
+    if (!btns.length) return;
+    const a = auth();
+    // Pick up the result if a previous click fell back to signInWithRedirect (popup blocked)
+    if (a && typeof a.getRedirectResult === 'function') {
+      const firstBtn = btns[0];
+      const firstMode = (function () { try { const m = sessionStorage.getItem(GOOGLE_REDIR_KEY); sessionStorage.removeItem(GOOGLE_REDIR_KEY); return m || firstBtn.dataset.googleAuth || 'login'; } catch (e) { return firstBtn.dataset.googleAuth || 'login'; } })();
+      const firstForm = firstBtn.closest('form');
+      const firstMsgId = firstBtn.dataset.googleAuth === 'signup' ? 'signup-msg' : 'login-msg';
+      a.getRedirectResult().then((res) => {
+        if (res && res.user) completeGoogleUser(res.user, firstMode, firstForm, firstMsgId, firstBtn);
+      }).catch((err) => {
+        if (err && err.code && err.code !== 'auth/null-user') showMsg(firstForm, friendlyGoogle(err), 'err', firstMsgId);
+      });
+    }
+    btns.forEach((btn) => {
+      const mode = btn.dataset.googleAuth || 'login';
+      const form = btn.closest('form');
+      const msgId = mode === 'signup' ? 'signup-msg' : 'login-msg';
+      btn.addEventListener('click', async () => {
+        clearMsg(form, msgId);
+        if (isNativeCapacitor()) {
+          showMsg(form, 'Google sign-in works in Chrome/browser right now. Inside the Android app, please log in with email & password (native Google sign-in comes with the Play Store release).', 'info', msgId);
+          return;
+        }
+        const inst = auth();
+        const Provider = window.firebase && window.firebase.auth && window.firebase.auth.GoogleAuthProvider;
+        if (!(inst && Provider)) {
+          showMsg(form, 'Google sign-in is unavailable right now — please use email & password.', 'err', msgId);
+          return;
+        }
+        const provider = new Provider();
+        if (typeof provider.setCustomParameters === 'function') provider.setCustomParameters({ prompt: 'select_account' });
+        setGoogleBusy(btn, true, 'Connecting to Google…');
+        try {
+          const cred = await inst.signInWithPopup(provider);
+          if (!cred || !cred.user) { setGoogleBusy(btn, false); return; }
+          await completeGoogleUser(cred.user, mode, form, msgId, btn);
+        } catch (err) {
+          const code = String((err && err.code) || '').toLowerCase();
+          if ((code.includes('popup-blocked') || code.includes('operation-not-supported-in-this-environment')) && typeof inst.signInWithRedirect === 'function') {
+            showMsg(form, 'Pop-up was blocked — redirecting to Google…', 'info', msgId);
+            try { sessionStorage.setItem(GOOGLE_REDIR_KEY, mode); } catch (e) {}
+            try { await inst.signInWithRedirect(provider); return; } catch (rErr) {
+              setGoogleBusy(btn, false); showMsg(form, friendlyGoogle(rErr), 'err', msgId); return;
+            }
+          }
+          setGoogleBusy(btn, false);
+          showMsg(form, friendlyGoogle(err), 'err', msgId);
+        }
+      });
     });
   }
 
@@ -873,11 +978,15 @@
       try {
         const draft = loadDraft(user.uid) || {};
         const token = await user.getIdToken?.();
-        const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(user.uid) + '&select=age_band,consent_status,guardian_email&limit=1', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + token } });
+        const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(user.uid) + '&select=age_band,consent_status,guardian_email,onboarding_completed_at&limit=1', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + token } });
         const row = res.ok ? (await res.json())[0] : null;
         const ageBand = (row && row.age_band) || draft.age_band;
         const consent = (row && row.consent_status) || draft.consent_status;
-        if (ageBand === 'minor_self' && consent !== 'guardian_verified') hold((row && row.guardian_email) || draft.guardian_email);
+        if (ageBand === 'minor_self' && consent !== 'guardian_verified') { hold((row && row.guardian_email) || draft.guardian_email); return; }
+        const curPage = (location.pathname.split('/').pop() || '').toLowerCase();
+        if (res.ok && isGoogleUser(user) && !ageBand && !(row && row.onboarding_completed_at) && curPage !== 'account.html' && curPage !== 'parental-consent.html') {
+          window.location.replace('onboarding-classic.html?complete=1');
+        }
       } catch (e) { /* offline — do not block */ }
     });
   }
@@ -932,6 +1041,7 @@
       }
     });
     if (outBtn) outBtn.addEventListener('click', async () => {
+      try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {}
       await a.signOut();
       window.location.href = 'login.html';
     });
@@ -948,15 +1058,21 @@
     const form = $('#onb-form'); if (!form) return;
     const a = auth();
     if (!a) return;
-    const editMode = new URLSearchParams(window.location.search).get('edit') === '1';
+    const qs = new URLSearchParams(window.location.search);
+    const editMode = qs.get('edit') === '1';
+    const completeMode = qs.get('complete') === '1';
     const title = $('#onb-title'); const sub = $('#onb-sub');
     const dots = $$('#onb-progress span'); const stepnum = $('#onb-stepnum');
     const backBtn = $('#onb-back'); const nextBtn = $('#onb-next');
     const ageOut = $('#onb-age-result'); const minorRow = $('#onb-minor-row'); const minorAck = $('#onb-minor-ack');
+    const termsRow = $('#onb-terms-row'); const termsAck = $('#onb-terms');
+    if (termsRow && completeMode) termsRow.hidden = false;
     const nameInput = $('#onb-name'); const dobInput = $('#onb-dob'); const courseInput = $('#onb-course'); const goalInput = $('#onb-goal');
     const areaBoxes = $$('#onb-areas input');
     const TITLES = {
-      1: ['First, what should we call you?', 'Pick the name you want to see on your Today page. You can change it later.'],
+      1: completeMode
+        ? ['One quick check before you start', 'Confirm your name first, then your date of birth & Terms (DPDP age check).']
+        : ['First, what should we call you?', 'Pick the name you want to see on your Today page. You can change it later.'],
       2: ['When were you born?', 'Only used to check your age and apply child protections (DPDP Act 2023). Never shown publicly.'],
       3: ['What are you studying?', 'This helps us suggest a sensible starting timetable.'],
       4: ['Which areas should be on your Today page?', 'Tick only what you need now — you can add more later.'],
@@ -1043,6 +1159,7 @@
         if (age === null) { showMsg(form, 'Please enter your date of birth.', 'err', 'onb-msg'); return; }
         if (age < 13) { showMsg(form, 'Accounts are only for users aged 13 and above.', 'err', 'onb-msg'); return; }
         if (age < 18 && minorAck && !minorAck.checked) { showMsg(form, 'Please confirm the Under-18 Declaration to continue.', 'err', 'onb-msg'); return; }
+        if (completeMode && termsAck && !termsAck.checked) { showMsg(form, 'Please accept the Terms of Service and Privacy Policy to continue.', 'err', 'onb-msg'); return; }
         saveOnb(values()); show(3); return;
       }
       if (step === 3) {
@@ -1061,6 +1178,7 @@
         const completedAt = new Date().toISOString();
         saveDraft(user.uid, { full_name: v.name, dob: v.dob, age_band: age < 18 ? 'minor_self' : 'adult', guardian_required: false, course: v.course, exam_goal: v.goal, life_areas: v.areas, onboarding_completed_at: completedAt });
         await ensureClaim(user);
+        if (age < 18 && !editMode) { try { await recordConsent(user, '1.0', 'u18-decl-v1-2026-12-16'); } catch (eC) {} }
         let saved = false;
         try {
           const token = await user.getIdToken();
@@ -1078,7 +1196,7 @@
         setBusy(nextBtn, false);
         clearOnb();
         if (saved) { showMsg(form, age < 18 ? 'Saved — next: a parent or guardian confirms by email.' : 'Saved — opening your Today page…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = age < 18 ? 'parental-consent.html' : 'today.html'; }, 500); }
-        else { showMsg(form, 'Saved on this device, but the cloud save did not go through. Opening your Today page anyway…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = 'today.html'; }, 900); }
+        else { showMsg(form, age < 18 ? 'Saved on this device, but cloud sync failed — continuing to parental consent…' : 'Saved on this device, but the cloud save did not go through. Opening your Today page anyway…', 'ok', 'onb-msg'); setTimeout(() => { window.location.href = age < 18 ? 'parental-consent.html' : 'today.html'; }, 900); }
       } catch (err) { setBusy(nextBtn, false); showMsg(form, friendly(err), 'err', 'onb-msg'); }
     });
   }
@@ -1098,7 +1216,7 @@
     };
     a.onAuthStateChanged(fill);
     const lo = $('#pnav-logout');
-    if (lo) lo.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} fill(null); window.location.href = 'index.html'; });
+    if (lo) lo.addEventListener('click', async () => { try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {} try { await a.signOut(); } catch (e) {} fill(null); window.location.href = 'index.html'; });
   }
 
   /* ---------- TODAY / APP GATE (the page data is handled by app-lite.js) ---------- */
@@ -1121,6 +1239,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     syncDobMax();
-    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initLoginPasskey(); initForgot(); initReset(); initDone(); initOnboarding(); initParentalConsent(); initGuardianConsent(); initToday(); initNavAuth(); initMinorGate();
+    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initGoogleAuth(); initLoginPasskey(); initForgot(); initReset(); initDone(); initOnboarding(); initParentalConsent(); initGuardianConsent(); initToday(); initNavAuth(); initMinorGate();
   });
 })();

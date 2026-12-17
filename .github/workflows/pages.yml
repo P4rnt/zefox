@@ -58,6 +58,8 @@ jobs:
         run: |
           npm run test:quest
           npm run test:community
+          npm run test:assistant
+          npm run test:offline
 
       - name: Upload built site artifact
         uses: actions/upload-artifact@v4
@@ -68,11 +70,13 @@ jobs:
           retention-days: 7
 
   build-android-beta-apk:
-    name: Build Android Beta APK
+    name: Build Android APK / AAB
     needs: build-web
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      mode: ${{ steps.signing.outputs.mode }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -106,30 +110,79 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
+      - name: Detect optional release signing secrets
+        id: signing
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ] && [ -n "$KS_KEY_PASS" ]; then
+            printf '%s' "$KS_B64" | tr -d '\r\n' | base64 --decode > "${RUNNER_TEMP}/zefox-release.jks"
+            test -s "${RUNNER_TEMP}/zefox-release.jks"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets detected — building signed release APK and Play Store AAB."
+          else
+            echo "mode=beta" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets not configured — building debug-signed Beta APK."
+          fi
+
+      - name: Build Android Release APK & Play Store AAB (signed)
+        if: steps.signing.outputs.mode == 'release'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/zefox-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
       - name: Build Android Beta APK (debug-signed preview)
+        if: steps.signing.outputs.mode != 'release'
         working-directory: android
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Package Beta APK, SHA-256 & status manifest
+      - name: Clean up temporary signing keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/zefox-release.jks"
+
+      - name: Package APK, SHA-256 & status manifest
         env:
+          MODE: ${{ steps.signing.outputs.mode }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
           mkdir -p apk-out
-          cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/personal-life-os-android.apk
+          if [ "$MODE" = "release" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk apk-out/personal-life-os-android.apk
+            mkdir -p aab-out
+            cp android/app/build/outputs/bundle/release/app-release.aab aab-out/personal-life-os-android.aab
+            CHANNEL="release"
+            SIGNING="release"
+            HAS_AAB="true"
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/personal-life-os-android.apk
+            CHANNEL="beta"
+            SIGNING="debug-beta"
+            HAS_AAB="false"
+          fi
           SHA=$(sha256sum apk-out/personal-life-os-android.apk | awk '{print $1}')
           BYTES=$(stat -c%s apk-out/personal-life-os-android.apk)
           VER=$(node -p "require('./src/data/android.json').versionName")
           BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           printf '%s\n' "$SHA" > apk-out/personal-life-os-android.apk.sha256
-          VER="$VER" SHA="$SHA" BYTES="$BYTES" BUILT_AT="$BUILT_AT" node -e '
+          VER="$VER" SHA="$SHA" BYTES="$BYTES" BUILT_AT="$BUILT_AT" CHANNEL="$CHANNEL" SIGNING="$SIGNING" HAS_AAB="$HAS_AAB" node -e '
             const fs = require("fs");
             fs.writeFileSync("apk-out/apk-status.json", JSON.stringify({
               status: "live",
-              channel: "beta",
-              signing: "debug-beta",
+              channel: process.env.CHANNEL,
+              signing: process.env.SIGNING,
+              has_aab: process.env.HAS_AAB === "true",
               version: process.env.VER,
               sha256: process.env.SHA,
               size_bytes: Number(process.env.BYTES),
@@ -140,17 +193,26 @@ jobs:
           '
           ls -lh apk-out/
           {
-            echo "### Android Beta APK built"
-            echo "- **Version:** \`${VER} (beta, debug-signed)\`"
+            echo "### Android APK built (${CHANNEL})"
+            echo "- **Version:** \`${VER} (${CHANNEL}, ${SIGNING})\`"
             echo "- **Size:** \`${BYTES}\` bytes"
             echo "- **SHA-256:** \`${SHA}\`"
+            echo "- **Play Store AAB:** \`${HAS_AAB}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Beta APK workflow artifact
+      - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: personal-life-os-android-beta-apk
           path: apk-out
+          retention-days: 90
+
+      - name: Upload Play Store AAB workflow artifact (release only)
+        if: steps.signing.outputs.mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-life-os-android-release-aab
+          path: aab-out
           retention-days: 90
 
   publish:
@@ -180,6 +242,7 @@ jobs:
         if: needs.build-android-beta-apk.result != 'success'
         env:
           APK_RESULT: ${{ needs.build-android-beta-apk.result }}
+          APK_MODE: ${{ needs.build-android-beta-apk.outputs.mode || 'beta' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
@@ -190,7 +253,7 @@ jobs:
             fs.writeFileSync("dist/downloads/apk-status.json", JSON.stringify({
               status: "failed",
               job_result: process.env.APK_RESULT,
-              channel: "beta",
+              channel: process.env.APK_MODE || "beta",
               commit: process.env.COMMIT_SHA.slice(0, 7),
               updated_at: process.env.UPDATED_AT,
               run_url: process.env.RUN_URL

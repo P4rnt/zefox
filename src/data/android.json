@@ -12,6 +12,7 @@
   "capacitor": "7.4.3",
   "apkPath": "downloads/personal-life-os-android.apk",
   "apkFile": "personal-life-os-android.apk",
+  "aabFile": "personal-life-os-android.aab",
   "sha256Path": "downloads/personal-life-os-android.apk.sha256",
   "statusPath": "downloads/apk-status.json",
   "downloadPage": "download.html#android",

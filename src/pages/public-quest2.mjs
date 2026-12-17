@@ -631,8 +631,9 @@ export function buildCustomize() {
   ];
   const navSections = [
     ['nav_calendar', 'Calendar'], ['nav_goals', 'Goals'], ['nav_routines', 'Routines'],
-    ['nav_journal', 'Journal'], ['nav_toolkit', 'Toolkit'], ['nav_meals', 'Meals'],
-    ['nav_cleaning', 'Cleaning'], ['nav_selfcare', 'Self-care'], ['nav_vision', 'Vision board'],
+    ['nav_journal', 'Journal'], ['nav_toolkit', 'Toolkit'], ['nav_notes', 'Notes'],
+    ['nav_exams', 'Exams'], ['nav_projects', 'Projects'], ['nav_travel', 'Travel'],
+    ['nav_meals', 'Meals'], ['nav_cleaning', 'Cleaning'], ['nav_selfcare', 'Self-care'], ['nav_vision', 'Vision board'],
   ];
   const toggleRow = ([key, label]) => `<div class="thm-toggle"><div><b>${label}</b></div><button type="button" class="thm-switch on" data-section="${key}" role="switch" aria-checked="true" aria-label="${label}"></button></div>`;
   const body = `

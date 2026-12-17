@@ -1092,6 +1092,13 @@
         ['zefox_budget_income', 'user_id'],
         ['zefox_theme_settings', 'user_id'],
         ['zefox_home_banner', 'user_id'],
+        ['zefox_notes', 'user_id'],
+        ['zefox_exams', 'user_id'],
+        ['zefox_exam_topics', 'user_id'],
+        ['zefox_projects', 'user_id'],
+        ['zefox_project_steps', 'user_id'],
+        ['zefox_trips', 'user_id'],
+        ['zefox_trip_items', 'user_id'],
       ];
 
       const exportBtn = $('#ac-export');
@@ -1145,6 +1152,7 @@
           try { localStorage.removeItem('lifeos_profile_v1_' + currentUser.uid); localStorage.removeItem('zefox_budget_v1'); localStorage.removeItem('zefox_at_target_v1'); localStorage.removeItem('lifeos_onb_draft_v1'); } catch (e) {}
           try { sessionStorage.removeItem('lifeos_study_timer_v1'); } catch (e) {}
           try { localStorage.removeItem('zefox_demo_v1'); } catch (e) {}
+          try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {}
           try { if (window.firebase && firebase.auth) await firebase.auth().signOut(); } catch (e) {}
           const n = Object.values(body.deleted || {}).reduce((x, y) => x + (Number(y) || 0), 0);
           toastAc('#ac-del-msg', 'Account deleted — ' + n + ' rows removed. Signing you out…', 'ok');
@@ -1202,7 +1210,7 @@
         const wrap = $('.app-wrap');
         if (wrap) {
           wrap.innerHTML = '<main class="app-main" id="main" style="max-width:560px;margin:0 auto"><section class="lite-card"><span class="sticker-burst" style="margin-bottom:8px">Account paused</span><h3>Ye account temporarily paused hai.</h3><p class="muted" style="font-size:.88rem">Reason: ' + esc(f.suspended_reason || 'safety review') + '. Apna data export karna ho ya sawaal ho to <a href="contact.html">contact page</a> se likho — hum 7 din me jawab dete hain.</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn primary sm" href="contact.html">Contact us</a><button type="button" class="btn sm ghost" id="susp-out">Log out</button></div></section></main>';
-          const so = $('#susp-out'); if (so) so.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
+          const so = $('#susp-out'); if (so) so.addEventListener('click', async () => { try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {} try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
         }
         return true;
       } catch (e) { return false; }
@@ -1421,7 +1429,7 @@
       toast((lnk.textContent || '').replace('soon', '').trim() + ' arrives in a coming step — Today, Timetable and Tasks are live now.', 'ok');
     }));
     const lo = $('#today-logout');
-    if (lo) lo.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
+    if (lo) lo.addEventListener('click', async () => { try { if (window.ZefoxOfflineDB) await window.ZefoxOfflineDB.clearAll(); } catch (e) {} try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();

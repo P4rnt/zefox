@@ -108,6 +108,7 @@
     home_xp: true, home_vision: true, home_reminders: true, home_wins: true,
     nav_calendar: true, nav_goals: true, nav_vision: false, nav_meals: false, nav_routines: true,
     nav_journal: true, nav_cleaning: false, nav_selfcare: false, nav_toolkit: true,
+    nav_notes: false, nav_exams: false, nav_projects: false, nav_travel: false,
   };
   const DEFAULT_SETTINGS = {
     theme: 'zefox-clean', style: 'soft', title_font: 'display', background: 'plain', banner_icon: '🌙',

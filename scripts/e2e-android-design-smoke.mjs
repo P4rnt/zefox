@@ -208,7 +208,8 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
     h1: document.querySelectorAll('h1').length,
     found: (document.getElementById('smap-found') || {}).textContent || '',
   }));
-  check('site map renders all 82 cards in 9 sections', info.total === 82 && info.sections === 9 && info.chips === 9, `${info.total} cards / ${info.sections} sections`);
+  const expectedMapped = pages.length - 1;
+  check(`site map renders all ${expectedMapped} cards in 9 sections`, info.total === expectedMapped && info.sections === 9 && info.chips === 9, `${info.total} cards / ${info.sections} sections`);
   check('site map module icons are drawn and there is one h1', info.icons === 21 && info.h1 === 1, `${info.icons} icons`);
   await page.fill('#smap-filter', 'quest');
   await page.waitForTimeout(250);
@@ -217,7 +218,7 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
     secs: [...document.querySelectorAll('[data-smap-section]')].filter((s) => !s.hidden).length,
     found: (document.getElementById('smap-found') || {}).textContent || '',
   }));
-  check('site map filter narrows cards + sections and reports the count', filtered.shown > 0 && filtered.shown < 82 && filtered.secs >= 1 && /\d+ of 82/.test(filtered.found), `${filtered.shown} shown · ${filtered.found}`);
+  check('site map filter narrows cards + sections and reports the count', filtered.shown > 0 && filtered.shown < expectedMapped && filtered.secs >= 1 && new RegExp(`\\d+ of ${expectedMapped}`).test(filtered.found), `${filtered.shown} shown · ${filtered.found}`);
   await page.fill('#smap-filter', 'zzzz-no-such-page');
   await page.waitForTimeout(250);
   const none = await page.evaluate(() => ({
@@ -228,7 +229,7 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
   await page.click('#smap-clear');
   await page.waitForTimeout(250);
   const back = await page.evaluate(() => [...document.querySelectorAll('[data-smap-item]')].filter((li) => !li.hidden).length);
-  check('Clear filter restores every card', back === 82, back + ' cards');
+  check('Clear filter restores every card', back === expectedMapped, back + ' cards');
   const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   check('site map has no horizontal overflow (browser design)', noOverflow);
   await ctx.close();
@@ -390,7 +391,7 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
   check('signed-in Android today.html: 5 tabs ending in Menu, Today active', sInfo.d === 'android' && sInfo.count === 5 && sInfo.labels[4] === 'Menu' && sInfo.todayOn, JSON.stringify(sInfo.labels));
   check('signed-in Android today.html: top appbar & page header both visible', sInfo.barVis === 'flex' && sInfo.headVis === 'flex', `bar=${sInfo.barVis} head=${sInfo.headVis}`);
   check('signed-in Android today.html: zero overflow at 360px & unique IDs', sInfo.ov360 && sInfo.dupAdmin === 1 && sInfo.dupLogout === 1, JSON.stringify({ ov360: sInfo.ov360, dupAdmin: sInfo.dupAdmin, dupLogout: sInfo.dupLogout }));
-  check('offline banner copy is honest (needs internet to save)', /needs internet/i.test(sInfo.offlineTxt), sInfo.offlineTxt);
+  check('offline banner exists & ZefoxOfflineDB active on signed-in shell', await page.evaluate(() => !!document.getElementById('pwa-net') && !!window.ZefoxOfflineDB && window.ZefoxOfflineDB.getState().active));
 
   // Unhide #side-admin, spy on real #today-logout (capture to keep page on today.html), open #and-sheet, verify zero dup IDs + delegation
   await page.evaluate(() => {
@@ -523,6 +524,384 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
   await ctx.close();
   rmSync(statusFile, { force: true });
   if (!hadDir) rmSync(dlDir, { recursive: true, force: true });
+}
+
+/* ---------- Step 6 (Phase A1): Google Sign-In + release signing & AAB CI ---------- */
+{
+  const gradle = readFileSync(join(ROOT, 'android/app/build.gradle'), 'utf8');
+  check('step6: build.gradle uses env-driven signingConfigs (no hardcoded keystore)', /ANDROID_KEYSTORE_PATH/.test(gradle) && /signingConfigs/.test(gradle) && /enableV1Signing true/.test(gradle) && /enableV2Signing true/.test(gradle) && !/storePassword\s+["'][^$]/.test(gradle));
+  const wf = readFileSync(join(ROOT, '.github/workflows/pages.yml'), 'utf8');
+  check('step6: CI builds signed release APK + AAB when secrets exist and cleans up keystore', /assembleRelease bundleRelease/.test(wf) && /personal-life-os-android-release-aab/.test(wf) && /rm -f "\$\{RUNNER_TEMP\}\/zefox-release\.jks"/.test(wf));
+
+  // download.html upgrades card to Release when APK + live release manifest exist
+  const dlDir = join(DIST, 'downloads');
+  const stub = join(dlDir, 'personal-life-os-android.apk');
+  const statusFile = join(dlDir, 'apk-status.json');
+  const hadDir = existsSync(dlDir);
+  mkdirSync(dlDir, { recursive: true });
+  writeFileSync(stub, Buffer.alloc(1024 * 256, 3));
+  writeFileSync(statusFile, JSON.stringify({ status: 'live', channel: 'release', signing: 'release', has_aab: true, version: '2.3.0', size_bytes: 262144 }));
+  const { ctx: rctx, page: rp } = await open('download.html?design=browser');
+  await rp.waitForTimeout(450);
+  const rInfo = await rp.evaluate(() => ({
+    badge: (document.getElementById('and-dl-badge') || {}).textContent || '',
+    state: (document.getElementById('and-dl-state') || {}).textContent || '',
+    btn: (document.getElementById('and-dl-btn') || {}).textContent || '',
+    ver: (document.getElementById('and-dl-ver') || {}).textContent || '',
+  }));
+  check('step6: download page upgrades badge/state to Release on live release apk-status.json', rInfo.badge.trim() === 'Release' && /signed release/i.test(rInfo.state) && !/Beta/i.test(rInfo.btn) && /Release/.test(rInfo.ver), JSON.stringify(rInfo));
+  await rctx.close();
+  rmSync(stub, { force: true });
+  rmSync(statusFile, { force: true });
+  if (!hadDir) rmSync(dlDir, { recursive: true, force: true });
+
+  // Helper context with stubbed Firebase GoogleAuthProvider + Supabase profile response
+  async function runGoogleFlow({ profileRow, popupErr, nativeCap, pagePath = 'login.html', btnSel = '#login-google' }) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => pageErrors.push(`step6(${pagePath}): ${e.message}`));
+    await page.addInitScript(({ nativeCap: isCap }) => {
+      if (isCap) window.Capacitor = { isNativePlatform: () => true };
+      window.__popupCalls = 0;
+    }, { nativeCap: !!nativeCap });
+    await page.route('**/assets/vendor/firebase-*.js', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    await page.addInitScript(({ popupErr: pErr }) => {
+      const user = {
+        uid: 'g-uid-1', displayName: 'Aarav Sharma', email: 'aarav@example.com', emailVerified: true,
+        providerData: [{ providerId: 'google.com' }],
+        getIdToken: async () => 'fake-token',
+        getIdTokenResult: async () => ({ claims: { role: 'authenticated' } }),
+      };
+      const signed = () => { try { return sessionStorage.getItem('__stub_g_signed') === '1'; } catch (e) { return false; } };
+      const authInst = {
+        currentUser: signed() ? user : null,
+        onAuthStateChanged: (cb) => { setTimeout(() => cb(signed() ? user : null), 5); return () => {}; },
+        getRedirectResult: async () => ({ user: null }),
+        signInWithPopup: async () => {
+          window.__popupCalls++;
+          if (pErr) { const e = new Error(pErr); e.code = pErr; throw e; }
+          try { sessionStorage.setItem('__stub_g_signed', '1'); } catch (e) {}
+          authInst.currentUser = user;
+          return { user };
+        },
+        signInWithRedirect: async () => {},
+      };
+      function authFn() { return authInst; }
+      authFn.GoogleAuthProvider = function () { this.setCustomParameters = () => {}; };
+      window.firebase = { apps: [], initializeApp: () => { window.firebase.apps.push({}); }, auth: authFn };
+    }, { popupErr: popupErr || '' });
+    await page.route('https://gbrmeyndliitmxhhqydj.supabase.co/**', (route) => {
+      const url = route.request().url();
+      if (url.includes('/rest/v1/zefox_profiles')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(profileRow ? [profileRow] : []) });
+      }
+      if (url.includes('/rest/v1/')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    });
+    await page.goto(BASE + '/' + pagePath, { waitUntil: 'load' });
+    await page.waitForTimeout(200);
+    await page.click(btnSel);
+    await page.waitForTimeout(650);
+    const out = await page.evaluate(() => ({
+      url: location.href,
+      msg: ((document.getElementById('login-msg') || document.getElementById('signup-msg')) || {}).textContent || '',
+      hasSvg: !!document.querySelector('[data-google-auth] svg'),
+      popupCalls: window.__popupCalls,
+    }));
+    await ctx.close();
+    return out;
+  }
+
+  const gNew = await runGoogleFlow({ profileRow: null });
+  check('step6: new Google user without profile routes to onboarding-classic.html?complete=1 (DPDP DOB check)', /onboarding-classic\.html\?complete=1/.test(gNew.url), gNew.url);
+  const gExist = await runGoogleFlow({ profileRow: { onboarding_completed_at: '2026-12-01T00:00:00Z', age_band: 'adult', consent_status: 'self' } });
+  check('step6: existing adult Google user routes straight to today.html', new URL(gExist.url).pathname.endsWith('/today.html'), gExist.url);
+  const gErr = await runGoogleFlow({ profileRow: null, popupErr: 'auth/operation-not-allowed' });
+  check('step6: Google operation-not-allowed shows clear guidance and keeps inline SVG icon', /Firebase Console/i.test(gErr.msg) && gErr.hasSvg, JSON.stringify(gErr));
+  const gCap = await runGoogleFlow({ profileRow: null, nativeCap: true, pagePath: 'signup.html', btnSel: '#signup-google' });
+  check('step6: Capacitor native WebView blocks Google popup and shows honest email fallback', gCap.popupCalls === 0 && /Chrome|browser/i.test(gCap.msg) && /email/i.test(gCap.msg), JSON.stringify(gCap));
+
+  // onboarding-classic.html?complete=1 shows and enforces Terms checkbox on Step 2
+  const { ctx: octx, page: op } = await open('onboarding-classic.html?complete=1', { width: 1280, height: 900 });
+  await op.fill('#onb-name', 'Aarav Sharma');
+  await op.click('#onb-next');
+  await op.waitForTimeout(100);
+  await op.fill('#onb-dob', '2004-05-10');
+  await op.click('#onb-next');
+  await op.waitForTimeout(100);
+  const oInfo = await op.evaluate(() => ({
+    termsVisible: !document.getElementById('onb-terms-row').hidden,
+    msg: (document.getElementById('onb-msg') || {}).textContent || '',
+    stepNum: (document.getElementById('onb-stepnum') || {}).textContent || '',
+  }));
+  check('step6: onboarding-classic?complete=1 shows & requires Terms checkbox on Step 2', oInfo.termsVisible && /Terms/i.test(oInfo.msg) && oInfo.stepNum === '2', JSON.stringify(oInfo));
+  await octx.close();
+}
+
+/* ---------- Step 7 (Phase A2): Read-only Study Assistant (assistant.html) ---------- */
+{
+  const fnSrc = readFileSync(join(ROOT, 'supabase/functions/ai-assistant/index.ts'), 'utf8');
+  check('step7: ai-assistant Edge Function verifies Firebase JWKS, checks AI_API_KEY, and rate limits', /verifyFirebaseIdToken/.test(fnSrc) && /ai-not-configured/.test(fnSrc) && /zefox_rate_events/.test(fnSrc));
+
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => pageErrors.push(`step7(assistant): ${e.message}`));
+  await page.route('**/assets/vendor/firebase-*.js', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await page.addInitScript(() => {
+    const user = {
+      uid: 'as-uid-1', displayName: 'Aarav Sharma', email: 'aarav@example.com', emailVerified: true,
+      providerData: [{ providerId: 'password' }],
+      getIdToken: async () => 'fake-token',
+      getIdTokenResult: async () => ({ claims: { role: 'authenticated' } }),
+    };
+    const authInst = { currentUser: user, onAuthStateChanged: (cb) => { setTimeout(() => cb(user), 5); return () => {}; } };
+    window.firebase = { apps: [], initializeApp: () => { window.firebase.apps.push({}); }, auth: () => authInst };
+  });
+  let aiCalls = 0;
+  await page.route('https://gbrmeyndliitmxhhqydj.supabase.co/**', (route) => {
+    const url = route.request().url();
+    if (url.includes('/functions/v1/ai-assistant')) {
+      aiCalls += 1;
+      return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'ai-not-configured' }) });
+    }
+    if (url.includes('/rest/v1/zefox_profiles')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ full_name: 'Aarav Sharma', age_band: 'adult', consent_status: 'self', onboarding_completed_at: '2026-12-01T00:00:00Z' }]) });
+    }
+    if (url.includes('/rest/v1/zefox_attendance')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([
+        { subject: 'Physics', attend_date: '2026-12-01', status: 'present' },
+        { subject: 'Physics', attend_date: '2026-12-02', status: 'absent' },
+        { subject: 'Physics', attend_date: '2026-12-03', status: 'absent' },
+        { subject: 'Physics', attend_date: '2026-12-04', status: 'present' },
+      ]) });
+    }
+    if (url.includes('/rest/v1/zefox_expenses')) {
+      const iso = new Date().toISOString().slice(0, 10);
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ amount: 1450, category: 'Books', spend_date: iso }]) });
+    }
+    if (url.includes('/rest/v1/')) return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+  await page.goto(BASE + '/assistant.html', { waitUntil: 'load' });
+  await page.waitForTimeout(450);
+  // Click attendance starter chip (should answer locally with 0 AI calls)
+  await page.click('[data-ask="Kya attendance 75% se kam hai?"]');
+  await page.waitForTimeout(200);
+  const attInfo = await page.evaluate(() => ({
+    count: (document.getElementById('as-count-badge') || {}).textContent || '',
+    feed: (document.getElementById('as-feed') || {}).textContent || '',
+    src: !!document.querySelector('#as-feed a[href="attendance.html"]'),
+    ov: document.documentElement.scrollWidth <= window.innerWidth,
+  }));
+  check('step7: assistant answers attendance locally with exact math & source link (0 AI calls, 0 overflow at 390px)', aiCalls === 0 && /5 records loaded/.test(attInfo.count) && /Physics.*50%.*4 classes/.test(attInfo.feed) && attInfo.src && attInfo.ov, JSON.stringify({ aiCalls, count: attInfo.count, src: attInfo.src, ov: attInfo.ov }));
+
+  // Ask a write command -> read-only refusal
+  await page.fill('#as-input', 'Delete all my tasks');
+  await page.click('#as-send');
+  await page.waitForTimeout(150);
+  const refText = await page.evaluate(() => (document.getElementById('as-feed') || {}).textContent || '');
+  check('step7: assistant refuses write/delete requests as read-only', /Read-only assistant/i.test(refText) && aiCalls === 0);
+
+  // Ask an open-ended question -> calls Edge Function once -> gets 503 -> flips badge & shows local fallback
+  await page.fill('#as-input', 'Plan a 3-day revision schedule for me');
+  await page.click('#as-send');
+  await page.waitForTimeout(350);
+  const aiInfo = await page.evaluate(() => ({
+    badge: (document.getElementById('as-mode-badge') || {}).textContent || '',
+    status: (document.getElementById('as-status') || {}).textContent || '',
+    feed: (document.getElementById('as-feed') || {}).textContent || '',
+  }));
+  check('step7: open-ended query falls back cleanly to local mode when AI_API_KEY is missing (503)', aiCalls === 1 && /no AI key/i.test(aiInfo.badge) && /₹1,450/.test(aiInfo.feed), JSON.stringify({ aiCalls, badge: aiInfo.badge, status: aiInfo.status }));
+  await ctx.close();
+}
+
+/* ---------- 9. Step 8 (Offline IndexedDB cache + queue + 4xx failed state + wipe) ---------- */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => pageErrors.push('step8: ' + e.message));
+  let online = true;
+  let force400 = false;
+  const postLog = [];
+  await page.route('**/assets/vendor/firebase-*.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await page.addInitScript(() => {
+    const user = { uid: 's8-uid-1', displayName: 'Aarav', email: 'aarav@example.com', emailVerified: true, providerData: [{ providerId: 'password' }], getIdToken: async () => 'fake-token', getIdTokenResult: async () => ({ claims: { role: 'authenticated' } }) };
+    const authInst = { currentUser: user, onAuthStateChanged: (cb) => { setTimeout(() => cb(user), 5); return () => {}; } };
+    window.firebase = { apps: [], initializeApp: () => { window.firebase.apps.push({}); }, auth: () => authInst };
+  });
+  await page.route('https://gbrmeyndliitmxhhqydj.supabase.co/rest/v1/**', async (r) => {
+    if (!online) return r.abort('internetdisconnected');
+    const url = r.request().url();
+    const method = r.request().method();
+    if (method === 'POST') {
+      if (force400) return r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"check_violation"}' });
+      postLog.push({ url, body: r.request().postData() });
+      return r.fulfill({ status: 201, contentType: 'application/json', body: '[{"id":99}]' });
+    }
+    if (url.includes('zefox_profiles')) {
+      return r.fulfill({ status: 200, contentType: 'application/json', body: '[{"full_name":"Aarav","age_band":"adult","consent_status":"self","onboarding_completed_at":"2026-12-01T00:00:00Z"}]' });
+    }
+    if (url.includes('zefox_tasks')) {
+      return r.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":1,"title":"Cached task"}]' });
+    }
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.goto(`${BASE}/today.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const s8 = await page.evaluate(async () => {
+    const base = window.LIFEOS_SUPABASE.url;
+    const hdr = { apikey: window.LIFEOS_SUPABASE.key, Authorization: 'Bearer fake-token', 'Content-Type': 'application/json' };
+    await window.ZefoxOfflineDB.clearAll();
+    const r1 = await fetch(base + '/rest/v1/zefox_tasks?select=*', { headers: hdr });
+    const d1 = await r1.json();
+    await new Promise((r) => setTimeout(r, 120));
+    return { len1: d1.length };
+  });
+  online = false;
+  await ctx.setOffline(true);
+  await page.waitForTimeout(100);
+  const s8Off = await page.evaluate(async () => {
+    const base = window.LIFEOS_SUPABASE.url;
+    const hdr = { apikey: window.LIFEOS_SUPABASE.key, Authorization: 'Bearer fake-token', 'Content-Type': 'application/json', Prefer: 'return=representation' };
+    const r2 = await fetch(base + '/rest/v1/zefox_tasks?select=*', { headers: hdr });
+    const fromCache = r2.headers.get('X-Zefox-Offline') === 'cache';
+    const d2 = await r2.json();
+    const w = await fetch(base + '/rest/v1/zefox_tasks', { method: 'POST', headers: hdr, body: JSON.stringify({ title: 'Offline task' }) });
+    const queued = w.headers.get('X-Zefox-Offline') === 'queued';
+    const pill = (document.getElementById('pwa-net') || {}).textContent || '';
+    return { fromCache, title: d2[0] && d2[0].title, queued, pill };
+  });
+  check('step8: offline GET hits IDB cache & offline POST queues cleanly', s8.len1 === 1 && s8Off.fromCache && s8Off.title === 'Cached task' && s8Off.queued && /1 change queued/.test(s8Off.pill), JSON.stringify(s8Off));
+
+  // Reconnect -> replays queued POST
+  online = true;
+  await ctx.setOffline(false);
+  await page.waitForTimeout(450);
+  const s8On = await page.evaluate(() => window.ZefoxOfflineDB.getState());
+  check('step8: reconnect replays queued write and drains pending to 0', postLog.length === 1 && /Offline task/.test(postLog[0].body) && s8On.pending === 0, JSON.stringify({ posts: postLog.length, s8On }));
+
+  // Permanent 400 -> failed state with Retry/Discard -> Discard & clearAll
+  online = false; force400 = true;
+  await ctx.setOffline(true);
+  await page.evaluate(async () => {
+    const base = window.LIFEOS_SUPABASE.url;
+    const hdr = { apikey: window.LIFEOS_SUPABASE.key, Authorization: 'Bearer fake-token', 'Content-Type': 'application/json' };
+    await fetch(base + '/rest/v1/zefox_tasks', { method: 'POST', headers: hdr, body: JSON.stringify({ title: 'Bad row' }) });
+  });
+  online = true;
+  await ctx.setOffline(false);
+  await page.waitForTimeout(450);
+  const failInfo = await page.evaluate(() => ({
+    st: window.ZefoxOfflineDB.getState(),
+    hasRetry: !!document.getElementById('pwa-net-retry'),
+    hasDiscard: !!document.getElementById('pwa-net-discard'),
+  }));
+  await page.click('#pwa-net-discard');
+  await page.waitForTimeout(150);
+  await page.evaluate(() => window.ZefoxOfflineDB.clearAll());
+  const afterClear = await page.evaluate(() => window.ZefoxOfflineDB.getState());
+  check('step8: 4xx marks item failed (Retry/Discard) without loop; clearAll wipes cleanly', failInfo.st.failed === 1 && failInfo.hasRetry && failInfo.hasDiscard && afterClear.failed === 0 && afterClear.pending === 0, JSON.stringify({ failInfo, afterClear }));
+  await ctx.close();
+}
+
+/* ---------- 10. Step 9 (Notes, Exams, Projects, Travel live CRUD + 360px overflow) ---------- */
+{
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => pageErrors.push('step9: ' + e.message));
+  let seq = 1;
+  const store = { zefox_notes: [], zefox_exams: [], zefox_exam_topics: [], zefox_projects: [], zefox_project_steps: [], zefox_trips: [], zefox_trip_items: [] };
+  await page.route('**/assets/vendor/firebase-*.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await page.addInitScript(() => {
+    const user = { uid: 's9-uid-1', displayName: 'Aarav', email: 'aarav@example.com', emailVerified: true, providerData: [{ providerId: 'password' }], getIdToken: async () => 'fake-token', getIdTokenResult: async () => ({ claims: { role: 'authenticated' } }) };
+    const authInst = { currentUser: user, onAuthStateChanged: (cb) => { setTimeout(() => cb(user), 5); return () => {}; } };
+    window.firebase = { apps: [], initializeApp: () => { window.firebase.apps.push({}); }, auth: () => authInst };
+  });
+  await page.route('https://gbrmeyndliitmxhhqydj.supabase.co/rest/v1/**', async (r) => {
+    const u = new URL(r.request().url());
+    const tbl = u.pathname.split('/').pop();
+    const m = r.request().method();
+    if (tbl === 'zefox_profiles') return r.fulfill({ status: 200, contentType: 'application/json', body: '[{"full_name":"Aarav","age_band":"adult","consent_status":"self","onboarding_completed_at":"2026-12-01T00:00:00Z"}]' });
+    if (!store[tbl]) return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    if (m === 'GET') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(store[tbl]) });
+    if (m === 'POST') {
+      const row = Object.assign({ id: seq++, created_at: '2026-12-17T08:00:00Z', updated_at: '2026-12-17T08:00:00Z' }, JSON.parse(r.request().postData() || '{}'));
+      store[tbl].push(row);
+      return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify([row]) });
+    }
+    if (m === 'PATCH') {
+      const id = (u.searchParams.get('id') || '').replace(/^eq\./, '');
+      const patch = JSON.parse(r.request().postData() || '{}');
+      store[tbl].forEach((x) => { if (String(x.id) === id) Object.assign(x, patch); });
+      return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    }
+    if (m === 'DELETE') {
+      const id = (u.searchParams.get('id') || '').replace(/^eq\./, '');
+      store[tbl] = store[tbl].filter((x) => String(x.id) !== id);
+      return r.fulfill({ status: 204, body: '' });
+    }
+    return r.fulfill({ status: 200, body: '[]' });
+  });
+
+  // Notes
+  await page.goto(`${BASE}/notes.html`, { waitUntil: 'load' });
+  await page.click('#nt-new-btn');
+  await page.fill('#nt-title', 'Thermodynamics Law 1');
+  await page.fill('#nt-subject', 'Physics');
+  await page.fill('#nt-body', 'dU = dQ - dW');
+  await page.check('#nt-pinned');
+  await page.click('#nt-save');
+  await page.waitForTimeout(250);
+  const ntOk = await page.evaluate(() => ({ txt: document.getElementById('nt-list').textContent, ov: document.documentElement.scrollWidth <= window.innerWidth }));
+  check('step9: notes.html create + pin + 0 overflow at 360px', /Thermodynamics Law 1/.test(ntOk.txt) && /Pinned/.test(ntOk.txt) && ntOk.ov, JSON.stringify(ntOk));
+
+  // Exams
+  await page.goto(`${BASE}/exams.html`, { waitUntil: 'load' });
+  await page.fill('#ex-subject', 'DBMS');
+  await page.fill('#ex-title', 'End-sem');
+  await page.fill('#ex-date', '2026-12-28');
+  await page.click('#ex-save');
+  await page.waitForTimeout(250);
+  await page.fill('[data-et-form] input', 'Normalization 3NF');
+  await page.click('[data-et-form] button');
+  await page.waitForTimeout(250);
+  await page.click('[data-et-rev]');
+  await page.waitForTimeout(150);
+  const exOk = await page.evaluate(() => ({ txt: document.getElementById('ex-list').textContent, ov: document.documentElement.scrollWidth <= window.innerWidth }));
+  check('step9: exams.html create + topic + revision counter + 0 overflow at 360px', /DBMS/.test(exOk.txt) && /Normalization 3NF/.test(exOk.txt) && /Rev ×1/.test(exOk.txt) && exOk.ov, JSON.stringify(exOk));
+
+  // Projects
+  await page.goto(`${BASE}/projects.html`, { waitUntil: 'load' });
+  await page.fill('#pr-title', 'Zefox Android');
+  await page.fill('#pr-area', 'Personal');
+  await page.click('#pr-save');
+  await page.waitForTimeout(250);
+  await page.fill('[data-ps-form] input', 'Ship release AAB');
+  await page.click('[data-ps-form] button');
+  await page.waitForTimeout(250);
+  await page.check('[data-ps-toggle]');
+  await page.waitForTimeout(150);
+  const prOk = await page.evaluate(() => ({ txt: document.getElementById('pr-list').textContent, ov: document.documentElement.scrollWidth <= window.innerWidth }));
+  check('step9: projects.html create + milestone toggle + 0 overflow at 360px', /Zefox Android/.test(prOk.txt) && /1\/1 steps/.test(prOk.txt) && prOk.ov, JSON.stringify(prOk));
+
+  // Travel
+  await page.goto(`${BASE}/travel.html`, { waitUntil: 'load' });
+  await page.fill('#tr-title', 'Winter break');
+  await page.fill('#tr-dest', 'Patna');
+  await page.fill('#tr-start', '2026-12-30');
+  await page.fill('#tr-budget', '2500');
+  await page.click('#tr-save');
+  await page.waitForTimeout(250);
+  await page.fill('[data-ti-form] input', 'Aadhaar card');
+  await page.click('[data-ti-form] button');
+  await page.waitForTimeout(250);
+  await page.check('[data-ti-toggle]');
+  await page.waitForTimeout(150);
+  const trOk = await page.evaluate(() => ({ txt: document.getElementById('tr-list').textContent, ov: document.documentElement.scrollWidth <= window.innerWidth }));
+  check('step9: travel.html create + packing item + 0 overflow at 360px', /Winter break/.test(trOk.txt) && /₹2,500/.test(trOk.txt) && /1\/1 packed/.test(trOk.txt) && trOk.ov, JSON.stringify(trOk));
+  await ctx.close();
 }
 
 check('no uncaught page errors', pageErrors.length === 0, pageErrors.slice(0, 4).join(' | '));

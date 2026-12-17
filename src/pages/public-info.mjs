@@ -318,7 +318,7 @@ export function buildDownload() {
       </div>
       <details class="and-tech-details reveal">
         <summary>Technical details &amp; checksum (for reviewers)</summary>
-        <p>${ANDROID.iconRatioNote} Package: <code>${ANDROID.appId}</code> · Version ${ANDROID.versionName} (Beta, debug-signed preview build — Play Protect may warn because it is not on the Play Store yet). Minimum Android ${ANDROID.minAndroid}. File: <code>${ANDROID.apkFile}</code> · <a href="${ANDROID.sha256Path}">SHA-256 checksum</a> · <a href="assets/img/android/android-mark-1024.png" target="_blank" rel="noopener">1024px icon master</a>.</p>
+        <p>${ANDROID.iconRatioNote} Package: <code>${ANDROID.appId}</code> · Version ${ANDROID.versionName} (debug-signed Beta preview unless release signing secrets are configured in CI, which produces a signed release APK + Play Store AAB). Minimum Android ${ANDROID.minAndroid}. File: <code>${ANDROID.apkFile}</code> · <a href="${ANDROID.sha256Path}">SHA-256 checksum</a> · <a href="assets/img/android/android-mark-1024.png" target="_blank" rel="noopener">1024px icon master</a>.</p>
       </details>
 
       <div class="pwa-device-grid" style="margin-top:24px">
