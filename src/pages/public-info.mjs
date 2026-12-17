@@ -1,5 +1,5 @@
 /* Personal Life OS — info pages: features, pricing, about, download, faq */
-import { publicShell, esc } from '../../scripts/lib/html.mjs';
+import { publicShell, esc, androidDownloadCard, ANDROID } from '../../scripts/lib/html.mjs';
 
 const check = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>`;
 const arrow = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
@@ -21,10 +21,10 @@ export function buildFeatures(modules) {
     <section class="pinfo-hero">
       <div class="kicker reveal">Features</div>
       <h1 class="reveal" style="--d:60ms">Everything a student needs, <em>in one calm place</em>.</h1>
-      <p class="reveal" style="--d:120ms">Personal Life OS brings your timetable, attendance, study time, tasks, habits and budget into one calm place — installable as a phone app, private by design, DPDP-ready. Naya: <b>Second Brain Quest</b> — top-3 quests, focus timer, daily check-in, brain dump, wins jar aur 2027 vision board, sab XP, streak aur badges ke saath. Baaki areas (travel, wellness, AI assistant) phases me ship honge.</p>
+      <p class="reveal" style="--d:120ms">Personal Life OS brings your timetable, attendance, study time, tasks, habits and budget into one calm place — installable as a phone app, private by design, DPDP-ready. Naya: <b>Second Brain Quest</b> — top-3 quests, focus timer, daily check-in, brain dump, wins jar aur 2027 vision board, sab XP, streak aur badges ke saath. Plus <b>Study Communities</b> (invite-code groups with a study-hours leaderboard) aur <b>Share</b> — app link + chhota animated video WhatsApp par. Ab <b>Android APK</b> bhi: browser se seedha download karo. Baaki areas (travel, wellness, AI assistant) phases me ship honge.</p>
       <div class="row reveal" style="--d:180ms">
         <a class="btn primary pill-lg" href="demo.html">Try demo — no account ${arrow}</a>
-        <a class="btn butter pill-lg" href="signup.html">Create free account</a>
+        <a class="btn butter pill-lg" href="download.html#android">Download Android app</a>
       </div>
     </section>
     <section class="pinfo-body">
@@ -258,7 +258,7 @@ export function buildAbout() {
           <h2>DPDP-ready from day one</h2>
           <p>We follow the Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025. That means a real age check at signup, verifiable parental consent for anyone under 18, and no tracking or targeted advertising for child accounts.</p>
           <h2>Where we’re headed</h2>
-          <p>Today the live app covers today's timetable, tasks, study timer, habits, attendance, budget and insights — plus the <b>Second Brain Quest</b>: a gentle, game-like layer with three daily quests, a focus timer, check-ins, a brain dump, a Wins jar and a 2027 vision board that all feed one XP and streak system. Everything installs as an app on your phone. Travel, wellness, the AI assistant and a native Android build are planned next.</p>
+          <p>Today the live app covers today's timetable, tasks, study timer, habits, attendance, budget and insights — plus the <b>Second Brain Quest</b>: a gentle, game-like layer with three daily quests, a focus timer, check-ins, a brain dump, a Wins jar and a 2027 vision board that all feed one XP and streak system. Everything installs as an app on your phone — and the Android APK is now available for direct download from the browser site. Travel, wellness and the AI assistant are planned next.</p>
         </div>
         <aside class="pabout-side reveal" style="--d:100ms">
           <h3>At a glance</h3>
@@ -268,7 +268,7 @@ export function buildAbout() {
           <div class="kv"><span>Status</span><span>Free beta</span></div>
           <div class="kv"><span>Coverage</span><span>Every part of student life</span></div>
           <div class="kv"><span>Screens designed</span><span>152</span></div>
-          <div class="kv"><span>Platforms</span><span>Web / PWA · Android APK (soon)</span></div>
+          <div class="kv"><span>Platforms</span><span>Web / PWA · Android APK</span></div>
           <div class="row" style="margin-top:14px">
             <a class="btn primary sm" href="signup.html">Join the beta</a>
             <a class="btn sm" href="contact.html">Say hello</a>
@@ -287,11 +287,11 @@ export function buildDownload() {
     <section class="pinfo-hero">
       <div class="kicker reveal">Download app</div>
       <h1 class="reveal" style="--d:60ms">Install Personal Life OS <em>on your phone</em>.</h1>
-      <p class="reveal" style="--d:120ms">It is a PWA (Progressive Web App) — no Play Store, no APK file, no storage bloat. Tap the install button, and the OS icon lands on your home screen like any app. Works on Android, iPhone, iPad and desktop.</p>
+      <p class="reveal" style="--d:120ms">Two ways to install — both free: the <b>Android APK</b> (direct download, Android ${ANDROID.minAndroid}+, no Play Store needed) or the <b>PWA</b> for iPhone, iPad and desktop. The app is the same everywhere; the <b>Android design</b> is its own layout (bottom navigation, Material-style cards) built for one-hand use.</p>
       <div class="row reveal" style="--d:180ms;margin-top:18px">
-        <button class="btn primary pill-lg" type="button" data-pwa-install>Install app <span aria-hidden="true">↓</span></button>
+        <a class="btn primary pill-lg" href="#android">Download Android APK <span aria-hidden="true">↓</span></a>
+        <button class="btn butter pill-lg" type="button" data-pwa-install>Install as web app</button>
         <a class="btn pill-lg" href="signup.html">Create free account</a>
-        <a class="btn pill-lg" href="today.html">Open the app</a>
       </div>
       <div class="reveal pwa-direct" style="--d:240ms;margin-top:14px">
         <p style="margin:0 0 8px;font-size:0.84rem">App link: <a href="./" id="pwa-app-link"><b id="pwa-app-url">this site</b></a></p>
@@ -303,16 +303,34 @@ export function buildDownload() {
       <script>(function(){var u=location.origin+location.pathname.replace(/download[.]html$/, '');var t=document.getElementById('pwa-app-url');if(t)t.textContent=u.split('://').pop();var c=document.getElementById('pwa-copy-link');if(c)c.addEventListener('click',function(){var done=function(){c.textContent='Copied';setTimeout(function(){c.textContent='Copy link';},1800);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done).catch(function(){window.prompt('Copy this link:',u);});}else{window.prompt('Copy this link:',u);}});})();</script>
     </section>
     <section class="pinfo-body">
-      <div class="pwa-device-grid">
+      <!-- ============ ANDROID APK (Step 23) ============ -->
+      <div class="psec-head reveal" id="android" style="max-width:none;margin-bottom:14px;scroll-margin-top:90px">
+        <div class="psec-kicker">Android app · direct APK</div>
+        <h2 class="psec-title" style="font-size:clamp(1.6rem,3.2vw,2.2rem)">The Android build, <em>one tap away</em>.</h2>
+        <p class="psec-sub">Built from the same codebase with Capacitor, signed with the standard Android debug key and published on every release. Download the APK from your phone browser, open it, allow “Install unknown apps” once, and the fox icon lands in your app drawer.</p>
+      </div>
+      ${androidDownloadCard()}
+      <div class="and-ratio-note reveal">
+        <b>Fixed Android icon ratio (${ANDROID.iconRatio}).</b> ${ANDROID.iconRatioNote} Every launcher density (mdpi 48dp → xxxhdpi 192dp) is generated from one square master, so the fox mark never looks squashed or cropped. <a href="assets/img/android/android-mark-1024.png" target="_blank" rel="noopener">Open the 1024px master</a>.
+      </div>
+      <div class="and-iconrow reveal" style="margin-top:14px" aria-label="Android icon set, all 1:1">
+        <figure><img src="assets/img/android/android-icon-192.png" alt="Android launcher icon 192 pixels" width="64" height="64" loading="lazy" decoding="async"><figcaption>Launcher · 48dp</figcaption></figure>
+        <figure><img src="assets/img/android/android-maskable-192.png" alt="Android maskable icon 192 pixels" width="64" height="64" loading="lazy" decoding="async"><figcaption>Maskable · 80%</figcaption></figure>
+        <figure><img src="assets/img/android/android-maskable-512.png" alt="Android maskable icon 512 pixels" width="64" height="64" loading="lazy" decoding="async"><figcaption>Adaptive · 108dp</figcaption></figure>
+        <figure><img src="assets/img/android/android-mark-512.png" alt="Android mark on transparent square" width="64" height="64" loading="lazy" decoding="async"><figcaption>Mark · 1:1</figcaption></figure>
+      </div>
+
+      <div class="pwa-device-grid" style="margin-top:24px">
         <div class="pdownload-card reveal">
           <span class="tag sage">Android</span>
-          <h3>Chrome on Android</h3>
+          <h3>Install the APK</h3>
           <ol class="pwa-steps">
-            <li>Open this page on your phone and tap <b>Install app</b> (or the <b>Download app</b> button in the top bar).</li>
-            <li>Chrome shows a small “Install Personal Life OS” prompt — tap <b>Install</b>.</li>
-            <li>The fox logo (butter square with a sleepy fox) appears on your home screen and in your app drawer.</li>
+            <li>Tap <b>Download APK</b> above on your Android phone (Chrome, Firefox, Edge or Samsung Internet).</li>
+            <li>Open the downloaded <span class="mono">${ANDROID.apkFile}</span> from the notification or <b>Files → Downloads</b>.</li>
+            <li>Android asks to allow installs from this app once → <b>Allow</b> → <b>Install</b>.</li>
+            <li>Open <b>Personal Life OS</b> — it runs its own Android design and works offline for everything stored on your device.</li>
           </ol>
-          <p class="muted" style="font-size:0.8rem;margin-top:9px">No install button? Chrome menu (⋮) → <b>Install app</b> / <b>Add to Home screen</b>. Works the same in Edge, Brave, Samsung Internet and Firefox.</p>
+          <p class="muted" style="font-size:0.8rem;margin-top:9px">Requires Android ${ANDROID.minAndroid}+ (minSdk ${ANDROID.minSdk}). Package: <span class="mono">${ANDROID.appId}</span> · Version ${ANDROID.versionName}. If Play Protect warns about an unknown app, choose <b>Install anyway</b> — the APK is debug-signed because it does not go through the Play Store.</p>
         </div>
         <div class="pdownload-card reveal" style="--d:70ms">
           <span class="tag blush">iPhone / iPad</span>
@@ -322,21 +340,21 @@ export function buildDownload() {
             <li>Tap the <b>Share</b> button in the toolbar.</li>
             <li>Scroll down → <b>Add to Home Screen</b> → <b>Add</b>.</li>
           </ol>
-          <p class="muted" style="font-size:0.8rem;margin-top:9px">The <b>Install app</b> button on this page also shows these steps on iPhone.</p>
+          <p class="muted" style="font-size:0.8rem;margin-top:9px">iOS has no APK — the PWA install gives you the same app with its own icon on the home screen.</p>
         </div>
         <div class="pdownload-card reveal" style="--d:140ms">
           <span class="tag butter">Desktop</span>
           <h3>Chrome / Edge on laptop</h3>
           <ol class="pwa-steps">
             <li>Click the <b>Install</b> icon at the right end of the address bar.</li>
-            <li>Or use the <b>Download app</b> button in the top bar.</li>
+            <li>Or use the <b>Install</b> button in the top bar.</li>
             <li>It opens in its own window with a desktop shortcut.</li>
           </ol>
         </div>
         <div class="pdownload-card reveal" style="--d:210ms">
           <span class="tag plain">Offline</span>
           <h3>What works without internet</h3>
-          <p>The app shell (Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights) is cached on your device, so the pages open offline. Your records live in Supabase under your account, so saving and loading data needs a connection; sign-in and guardian consent need internet too.</p>
+          <p>The app shell (Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights, Quest, Study Community, Share) is cached on your device, so the pages open offline. Your records live in Supabase under your account, so saving and loading data needs a connection; sign-in and guardian consent need internet too. Study Communities and the Share page work fully offline in the browser.</p>
         </div>
       </div>
 
@@ -344,7 +362,8 @@ export function buildDownload() {
         <h2 style="font-size:1.35rem">Already installed?</h2>
         <p>Open the OS icon from your home screen — or use the direct link on your phone.</p>
         <div class="row">
-          <button class="btn primary sm" type="button" data-pwa-install>Install app</button>
+          <button class="btn primary sm" type="button" data-pwa-install>Install web app</button>
+          <a class="btn sm butter" href="#android">Android APK</a>
           <a class="btn sm" href="today.html">Open Today</a>
         </div>
       </div>
@@ -360,9 +379,11 @@ export function buildDownload() {
       </div>
 
       <div class="card sticker reveal" style="margin-top:18px;padding:18px">
-        <div class="kicker">PWA files</div>
+        <div class="kicker">Install files</div>
         <p class="muted" style="font-size:0.86rem;margin:6px 0 12px">Everything the install uses is served from this site — you can self-check it from the browser.</p>
         <div class="row">
+          <a class="btn sm" href="${ANDROID.apkPath}" download="${ANDROID.apkFile}">Android APK</a>
+          <a class="btn sm" href="${ANDROID.sha256Path}">APK SHA-256</a>
           <a class="btn sm" href="manifest.json">manifest.json</a>
           <a class="btn sm" href="sw.js">sw.js (service worker)</a>
           <a class="btn sm" href="assets/img/pwa-512.png">512px icon</a>
@@ -370,7 +391,7 @@ export function buildDownload() {
       </div>
     </section>
   </main>`;
-  return publicShell({ title: 'Download app', description: 'Install Personal Life OS on your phone — PWA install for Android, iPhone and desktop. Free, offline-first, no APK needed.', page: 'download', main });
+  return publicShell({ title: 'Download app', description: 'Download Personal Life OS for Android (direct APK, Android 6.0+, fixed 1:1 icons) or install the PWA on iPhone and desktop. Free, offline-first.', page: 'download', main });
 }
 
 /* ---------- FAQ ---------- */
@@ -381,7 +402,7 @@ const FAQS = [
   ['What happens to my date of birth?', 'It is stored securely and used only to confirm your age and apply child protections if you are under 18. It is never shown publicly or used for profiling.'],
   ['Who can see my data?', 'Only you. Every record is protected by row-level security. We do not sell data and there are no ads.'],
   ['Can I export or delete my data?', 'Yes — anytime, from the app or through the Data Requests page. See our Data Requests guide for timelines.'],
-  ['Which devices are supported?', 'Any modern phone or computer via the web app / PWA — installable on Android, iPhone and desktop. A native Android build is planned later.'],
+  ['Which devices are supported?', 'Any modern phone or computer via the web app / PWA — installable on Android, iPhone and desktop. On Android you can also download the APK directly from the download page (Android 6.0+, no Play Store needed). The Android app has its own design — bottom navigation and Material-style cards — separate from the browser design.'],
   ['What is the Toolkit?', 'A set of small free tools for hard moments: a 5-step Emergency Reset, a “this task is too big” breakdown helper, ready scripts for messages you are avoiding (teacher, friend, parent, group project), a spin-the-wheel break picker, a 4-column dopamine menu, a reward shop for the coins you earn from XP, and the Wins jar. Nothing in the Toolkit costs money or needs a purchase.'],
   ['Is my journal private?', 'Yes. Every journal page, routine, goal, meal plan, self-care log and cycle entry is stored under your own account and protected by row-level security — only your login can read it. You can download it in your backup JSON or delete it anytime.'],
   ['Do themes and settings sync across devices?', 'Yes — your theme, style, title font, background, banner icon, section toggles, language choice, sound setting and display name are saved to your account, so a phone and a laptop show the same look. The UI copy is English / Hinglish for now; the language choice is stored for when translations ship.'],
@@ -391,6 +412,7 @@ const FAQS = [
   ['Do XP, coins or badges cost money?', 'No. XP, levels, coins, streaks and badges are motivational only — they cannot be bought, sold or transferred, and they have no monetary value. You can reset your quest progress at any time.'],
   ['What are Study Communities?', 'They are small study groups any user can create. The owner gets a 6-character invite code (and can add friends by name), and anyone with the code can join a community they did not create. Each community has a leaderboard ranked by study hours — the minutes members log to that community — plus a short study-status feed. Everything is local-first: it lives in the browser (and in a JSON file if you run the local preview server), with no cloud account needed.'],
   ['How does sharing work?', 'Open the Share page: the WhatsApp button opens WhatsApp with the app link and message ready to send. Attach the small animated intro video (7 seconds, ships with the app) using “Share video…” on a phone, or download it and drag it into the chat on a laptop. wa.me links cannot attach files themselves, so the page is honest about that and gives you the one extra tap.'],
+  ['Is there an Android app?', 'Yes — a real APK built from the same codebase with Capacitor. Download it from download.html#android; it installs like any app (Android 6.0+), runs its own Android design, and the icons are locked to a fixed 1:1 Android ratio at every density. Updates ship with each website release.'],
   ['Where is the website hosted?', 'The public website is hosted on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and app data lives in Supabase (PostgreSQL). Both are HTTPS-only services; we do not claim any extra encryption beyond what the providers offer by default.'],
   ['How do I contact you or raise a grievance?', 'Use the contact page (opens your mail app) or the Grievance Redressal page.'],
 ];

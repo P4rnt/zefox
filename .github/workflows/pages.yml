@@ -1,4 +1,13 @@
-name: Build & Deploy Personal Life OS to GitHub Pages
+name: Build, package the Android APK & deploy Personal Life OS
+
+# Step 23: one pipeline builds the static site, wraps it in the Capacitor Android
+# project, compiles a real installable APK (debug-signed), puts the APK inside
+# dist/downloads/ and publishes dist/ to gh-pages — so the website and the Android
+# download always ship from the same commit and never race on the branch.
+#
+# The APK lands at: https://p4rnt.github.io/zefox/downloads/personal-life-os-android.apk
+# The Android build steps are allowed to fail without blocking the website deploy;
+# the download page checks for the file and shows a "building" state until it exists.
 
 on:
   push:
@@ -30,13 +39,64 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build the site (home, template, gallery, 21 module pages, docs)
+      - name: Build the site (home, template, gallery, 21 module pages, docs, app pages)
         run: npm run build
 
       - name: Render the 152-screen gallery previews
         run: npm run gallery
 
-      - name: Publish site to the gh-pages branch
+      - name: Check the Android asset ratios (icons, launcher, splash)
+        run: node scripts/android-assets.mjs --check
+
+      - name: Hardening audit (fails the build if any check regresses)
+        run: node scripts/hardening-audit.mjs
+
+      # ---------- Android APK (Capacitor 7 → Gradle 8.11.1 → AGP 8.7.2 → JDK 21) ----------
+      - name: Sync web assets into the Android project
+        run: npx cap sync android
+        continue-on-error: true
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+        continue-on-error: true
+
+      - name: Setup Android SDK (platform 35 + build-tools 35)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+        continue-on-error: true
+
+      - name: Build the Android APK
+        id: apk
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+        continue-on-error: true
+
+      - name: Put the APK into dist/downloads/
+        if: steps.apk.outcome == 'success'
+        run: |
+          mkdir -p dist/downloads
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/downloads/personal-life-os-android.apk
+          sha256sum dist/downloads/personal-life-os-android.apk | awk '{print $1}' > dist/downloads/personal-life-os-android.apk.sha256
+          ls -lh dist/downloads/
+          cat dist/downloads/personal-life-os-android.apk.sha256
+
+      - name: Upload APK as a workflow artifact (kept even if the deploy step fails)
+        if: steps.apk.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-life-os-android-apk
+          path: |
+            dist/downloads/personal-life-os-android.apk
+            dist/downloads/personal-life-os-android.apk.sha256
+          retention-days: 90
+
+      - name: Publish site + APK to the gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

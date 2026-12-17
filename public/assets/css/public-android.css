@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Personal Life OS — Step 23: Android app download + design-switch UI
+   Loaded by BOTH designs (browser + Android). Holds the markup styles that are
+   shared: the "Android app ↓" pill in the top bar, the APK download card, the
+   fixed-ratio icon showcase, the bottom-nav placeholder and the design switcher.
+   Design-specific overrides live in assets/css/android.css (Android design only).
+   ========================================================================== */
+
+/* Top-bar pill that leads to the Android APK */
+.pnav-android {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--butter); color: var(--ink);
+  border: 1.5px solid var(--line); min-height: 34px; padding: 6px 12px 6px 8px;
+}
+.pnav-android img { width: 20px; height: 20px; aspect-ratio: 1 / 1; border-radius: 6px; display: block; flex: 0 0 20px; }
+.pnav-android:hover { background: var(--butter-deep); }
+/* The top bar is tight: the APK pill only shows when there is room for it (≥1400px).
+   Below that the hero buttons and the download page carry the link. On phones the
+   hamburger menu gets its own "Download Android app" entry. */
+@media (max-width: 1399px) {
+  .pnav-actions .pnav-android { display: none; }
+}
+.pnav-android-m { display: none !important; }
+@media (max-width: 860px) {
+  .pnav-links .pnav-android-m { display: inline-flex !important; }
+}
+
+/* Fixed-ratio icon showcase */
+.and-iconrow { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.and-iconrow figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.and-iconrow img,
+.and-iconrow svg {
+  width: 64px; height: 64px; aspect-ratio: 1 / 1; object-fit: contain;
+  border-radius: 16px; background: var(--butter); border: 1.5px solid var(--line);
+}
+.and-iconrow figcaption { font-size: 0.64rem; font-weight: 600; color: var(--ink-muted); text-align: center; }
+.and-ratio-note { font-size: 0.76rem; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.5; }
+
+/* Large Android download card */
+.and-dl {
+  display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff;
+  padding: 18px; box-shadow: 4px 4px 0 var(--line);
+}
+.and-dl-icon img { width: 72px; height: 72px; aspect-ratio: 1 / 1; object-fit: contain; display: block; border-radius: 18px; }
+.and-dl h3 { margin: 0 0 4px; font-size: 1.08rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.and-dl p { margin: 0 0 10px; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.5; }
+.and-dl-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.and-dl-meta { font-size: 0.7rem; color: var(--ink-muted); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.and-dl-meta code { font-family: ui-monospace, Menlo, monospace; font-size: 0.66rem; }
+.and-dl-state { font-size: 0.72rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; border: 1.5px solid var(--line); display: inline-flex; align-items: center; gap: 5px; }
+.and-dl-state.is-live { background: var(--sage); border-color: var(--sage-deep); }
+.and-dl-state.is-building { background: var(--butter); border-color: var(--butter-deep); }
+.and-dl-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+@media (max-width: 520px) {
+  .and-dl { grid-template-columns: 1fr; gap: 10px; }
+  .and-dl-icon img { width: 60px; height: 60px; }
+}
+
+/* Small pill pointing at the Android app */
+.and-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.78rem; font-weight: 600; text-decoration: none; color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 6px;
+  background: var(--butter); box-shadow: 2px 2px 0 var(--line);
+}
+.and-pill img { width: 22px; height: 22px; aspect-ratio: 1 / 1; border-radius: 6px; display: block; }
+
+/* Bottom nav is an Android-design element: hidden unless <html data-design="android"> */
+.and-bottomnav { display: none; }
+
+/* Android-only blocks (hidden on the browser design) */
+.and-only { display: none; }
+html.design-android .and-only { display: block; }
+html.design-android .and-only.inline { display: inline-flex; }
+html.design-android .web-only { display: none !important; }
+
+/* Design switcher (visible with ?design= or inside the Android app) */
+.design-switch {
+  position: fixed; right: 12px; bottom: 14px; z-index: 130;
+  display: none; gap: 4px; padding: 4px; border-radius: 999px;
+  background: var(--ink); color: var(--paper); box-shadow: 0 6px 20px rgba(20, 20, 20, 0.25);
+}
+.design-switch.show { display: inline-flex; }
+.design-switch button {
+  border: 0; background: transparent; color: inherit; font: inherit; font-size: 0.68rem; font-weight: 700;
+  border-radius: 999px; padding: 7px 12px; cursor: pointer; min-height: 32px;
+}
+.design-switch button.on { background: var(--butter); color: var(--ink); }
+html.design-android .design-switch { bottom: calc(var(--and-bar) + 12px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Landing "Android app" section ---------- */
+.pan-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.pan-h { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -0.02em; margin: 0 0 10px; }
+.pan-list { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 9px; }
+.pan-list li { position: relative; padding-left: 24px; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5; }
+.pan-list li::before { content: ''; position: absolute; left: 0; top: 0.42em; width: 10px; height: 10px; border-radius: 3px; background: var(--butter); border: 1.5px solid var(--line); }
+.pan-list b { color: var(--ink); }
+.pan-card { background: var(--paper-deep); border: 1.5px dashed var(--line); border-radius: var(--radius-lg); padding: 16px; }
+.pan-card .and-dl { box-shadow: none; }
+@media (max-width: 900px) {
+  .pan-grid { grid-template-columns: 1fr; }
+}
+html.design-android .pan-card { background: #fff; border: 1px solid var(--grid-line); border-radius: var(--and-radius); padding: 12px; }
+html.design-android .pan-grid { grid-template-columns: 1fr; }
+
+/* Sidebar link to the Android app (signed-in app shell) */
+.app-side-android { display: inline-flex; align-items: center; gap: 8px; }
+.app-side-android img { width: 18px; height: 18px; aspect-ratio: 1 / 1; border-radius: 5px; display: block; flex: 0 0 18px; }
+
+/* The top bar has 8 nav links; below 1100px they need a slightly smaller type size
+   to fit on one row (the HTML is identical on every page, so this is CSS only). */
+@media (min-width: 861px) and (max-width: 1150px) {
+  .pnav-in { padding: 12px 16px; gap: 10px; }
+  .pnav-links { gap: 0; }
+  .pnav-link { font-size: 0.78rem; padding: 7px 8px; }
+  .pnav .brand-name { font-size: 0.82rem; }
+}
+/* Below 1000px the 8 links + logo + Log in / Start free no longer fit on one row:
+   the links move into the hamburger menu (same markup, just earlier than 860px). */
+@media (max-width: 560px) {
+  .pnav-in { padding: 10px 14px; gap: 8px; }
+  .pnav .brand { gap: 8px; }
+  .pnav .brand-mark { width: 32px; height: 32px; }
+  .pnav .brand-name { font-size: 0.8rem; }
+  .pnav-actions { gap: 6px; }
+}
+@media (max-width: 1000px) {
+  .pnav-links {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 4px;
+    background: var(--paper); border-bottom: 1.5px solid var(--line); padding: 12px 18px 16px;
+    box-shadow: 0 20px 30px rgba(20, 20, 20, 0.12);
+  }
+  .pnav-links.open { display: flex; }
+  .pnav-links .pnav-link { font-size: 0.86rem; padding: 8px 12px; }
+  .pnav-burger { display: inline-flex; }
+  .pnav-links .pnav-android-m { display: inline-flex !important; }
+}

@@ -16,10 +16,19 @@
     "test:community": "node scripts/test-community-core.mjs",
     "e2e:quest": "node scripts/e2e-quest-smoke.mjs",
     "e2e:community": "node scripts/e2e-community-smoke.mjs",
-    "audit:write": "node scripts/hardening-audit.mjs --write"
+    "audit:write": "node scripts/hardening-audit.mjs --write",
+    "android:assets": "node scripts/android-assets.mjs",
+    "android:check": "node scripts/android-assets.mjs --check",
+    "android:sync": "npx cap sync android",
+    "e2e:android": "node scripts/e2e-android-design-smoke.mjs"
   },
   "devDependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3",
     "@sparticuz/chromium": "^131.0.0",
     "playwright-core": "^1.49.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3"
   }
 }

@@ -1,8 +1,12 @@
-# PWA install (Step 14) — "download the app" without an APK
+# PWA install (Step 14) + Android APK (Step 23)
 
-Personal Life OS is a **Progressive Web App**. There is no Play Store listing and no APK yet —
-instead the site ships a web app manifest, a service worker and install UI so the phone
-browser can put the app on the home screen with its own icon.
+> **Update (Step 23):** there **is** an Android APK now — a real Capacitor build published by CI at
+> `downloads/personal-life-os-android.apk` and linked from `download.html#android`, the landing page, the
+> top bar and the app sidebar. See `docs/STEP23-ANDROID.md`. The PWA install below still works for
+> iPhone, iPad, desktop and for Android users who prefer the browser install.
+
+Personal Life OS is also a **Progressive Web App**: the site ships a web app manifest, a service worker
+and install UI so the phone browser can put the app on the home screen with its own icon.
 
 ## What was added
 
@@ -48,7 +52,7 @@ Direct share link: `https://p4rnt.github.io/zefox/` (download page pe "Copy link
 
 ## Not done / limits
 
-- **No native APK / Play Store** — that needs a wrapper (Bubblewrap/TWA) + a Play Console account; the PWA covers install + offline today. Signing key decisions belong to the APK step.
+- **No Play Store listing** — the APK is a direct download (debug-signed); a Play Store release needs a Play Console account and an upload key. See `docs/STEP23-ANDROID.md`.
 - iOS install is manual (Apple does not expose `beforeinstallprompt`); our sheet explains it.
 - Push notifications are not implemented (would need a push service + VAPID keys).
 - Service worker only registers on HTTPS or localhost (GitHub Pages and Vercel are HTTPS).

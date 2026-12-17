@@ -1,7 +1,7 @@
 /* Personal Life OS — public website pages (landing + auth design previews).
    Imported by scripts/build.mjs. All pages use the public shell (top navbar,
    no sidebar) so a visitor sees the public website first. */
-import { publicShell, esc, inlineIcon } from '../../scripts/lib/html.mjs';
+import { publicShell, esc, inlineIcon, androidDownloadCard, ANDROID } from '../../scripts/lib/html.mjs';
 import { artStudy, artOffline, artShield, artAvatar } from './public-art.mjs';
 
 const TINT = (t) => (t === 'lav' ? 'lavender' : t);
@@ -28,8 +28,13 @@ export function buildLanding(modules) {
           <p class="phero-sub reveal" style="--d:120ms">Pehle apna timetable ya 25-minute study timer set karo — baaki (habits, budget, insights) baad me, jab zaroorat ho. Daily kaam ke liye naya <b>Second Brain Quest</b>: top 3 quests, focus ring, check-in, Wins jar — aur Calendar, Goals, Meals, Routines, Journal, Self-care, Toolkit ke saath. Chhote kadam, XP aur streak ke saath. Account banane se pehle sample space try karo.</p>
           <div class="phero-cta reveal" style="--d:180ms">
             <a class="btn primary pill-lg" href="demo.html">Try demo — no account ${arrow}</a>
-            <a class="btn butter pill-lg" href="signup.html">Create free account</a>
+            <a class="btn butter pill-lg" href="download.html#android">Download Android app</a>
+            <a class="btn pill-lg" href="signup.html">Create free account</a>
           </div>
+          <a class="and-pill reveal" style="--d:200ms;margin-top:12px" href="download.html#android">
+            <img src="assets/img/android/android-icon-192.png" alt="" width="22" height="22" loading="eager" decoding="async">
+            Android app · direct APK · Android ${ANDROID.minAndroid}+ · fixed ${ANDROID.iconRatio} icons ↓
+          </a>
           <div class="phero-trust reveal" style="--d:240ms">
             <span>${check} Demo me sample data — kuch save nahi hota</span>
             <span>${check} 2 minute me pehla result</span>
@@ -185,8 +190,8 @@ export function buildLanding(modules) {
     <!-- ============ NUMBERS BAND ============ -->
     <div class="pnumbers reveal">
       <div class="pnumbers-in">
-        <div class="pnum"><b data-count="5">5</b><span>things live today: timetable, tasks, timer, habits, budget</span></div>
-        <div class="pnum"><b data-count="2">2</b><span>minutes to your first result</span></div>
+        <div class="pnum"><b data-count="21">21</b><span>modules live: timetable, tasks, timer, habits, attendance, budget, Quest + more</span></div>
+        <div class="pnum"><b data-count="2">2</b><span>designs: browser website + Android app</span></div>
         <div class="pnum"><b data-count="0">0</b><span>ads or data selling</span></div>
         <div class="pnum"><b data-count="1">1</b><span>account — phone and laptop</span></div>
         <div class="pnum"><b data-count="3">3</b><span>top quests a day — plus XP, streak &amp; badges</span></div>
@@ -242,6 +247,38 @@ export function buildLanding(modules) {
           <div class="pstep reveal"><h3>Try demo or create an account</h3><p>Demo me sample space hai — kuch save nahi hota. Account ke liye email, password aur date of birth (age check ke liye). Under 18? Parent/guardian consent (DPDP Rule 10).</p></div>
           <div class="pstep reveal" style="--d:80ms"><h3>Pick ONE thing to start</h3><p>Timetable + attendance, study timer, habits ya tasks. Ya sirf Quest kholo aur aaj ke <b>top 3</b> likho — 30-second setup, baaki modules optional.</p></div>
           <div class="pstep reveal" style="--d:160ms"><h3>See your first result in Today</h3><p>Ek class, timer ya habit — turant Today page par. Pehla quest complete karte hi XP, streak aur Wins jar bhi start ho jate hain.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ANDROID APP (Step 23: browser page → Android download) ============ -->
+    <section class="psec" id="android">
+      <div class="psec-in">
+        <div class="psec-head reveal">
+          <div class="psec-kicker">Android app · two designs, one codebase</div>
+          <h2 class="psec-title">A website <em>and</em> an Android app.</h2>
+          <p>The browser site you are reading keeps its own editorial design. The Android app has a separate design — a bottom navigation bar, Material-style cards, pill buttons and one-hand reach — and every icon is locked to a fixed 1:1 Android ratio at mdpi → xxxhdpi. Download the APK right here from your browser.</p>
+        </div>
+        <div class="pan-grid reveal">
+          <div class="pan-copy">
+            <h3 class="pan-h">What the Android design changes</h3>
+            <ul class="pan-list">
+              <li><b>Bottom navigation</b> — Today, Quest, Study, Community, Share in reach of your thumb.</li>
+              <li><b>Material-style cards</b> — flat white surfaces with soft elevation instead of ink borders.</li>
+              <li><b>Fixed 1:1 icons</b> — launcher 48dp, adaptive foreground 108dp (66dp safe circle), maskable 80% safe zone. No squashing, ever.</li>
+              <li><b>Safe areas</b> — status bar and gesture bar respected; 48dp minimum touch targets.</li>
+              <li><b>All features included</b> — every module live today: Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights, Second Brain Quest (17 modules), Study Communities and Share.</li>
+            </ul>
+            <a class="btn butter sm" href="?design=android">Preview the Android design on this browser</a>
+          </div>
+          <div class="pan-card">
+            ${androidDownloadCard()}
+            <div class="and-iconrow" style="margin-top:14px" aria-label="Android icons, all 1:1">
+              <figure><img src="assets/img/android/android-icon-192.png" alt="Android launcher icon" width="64" height="64" loading="lazy" decoding="async"><figcaption>48dp</figcaption></figure>
+              <figure><img src="assets/img/android/android-mark-512.png" alt="Android fox mark" width="64" height="64" loading="lazy" decoding="async"><figcaption>1:1 mark</figcaption></figure>
+              <figure><img src="assets/img/android/android-maskable-512.png" alt="Android maskable icon" width="64" height="64" loading="lazy" decoding="async"><figcaption>maskable</figcaption></figure>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -354,7 +391,8 @@ export function buildLanding(modules) {
           <details><summary>Does it work without internet? <span class="plus">+</span></summary><div class="pfaq-a">Partly, and we are honest about it: once installed (PWA), the app pages open offline from your phone's cache. Your records live in Supabase under your account, so saving and loading data needs a connection. Full offline writes and sync are on the roadmap.</div></details>
           <details><summary>I’m under 18 — can I use it? <span class="plus">+</span></summary><div class="pfaq-a">You can, with a parent or guardian’s verifiable consent as required by the DPDP Act 2023 (Section 9) and DPDP Rules 2025 (Rule 10). We ask for your date of birth at signup and route under-18 accounts through a guardian consent flow. We never track children or show them targeted ads.</div></details>
           <details><summary>Who can see my data? <span class="plus">+</span></summary><div class="pfaq-a">Only you. Every record is tied to your account and protected with row-level security. We don’t sell data and there are no ads. You can export or delete everything anytime.</div></details>
-          <details><summary>Which devices are supported? <span class="plus">+</span></summary><div class="pfaq-a">Any modern phone or computer through the web app / PWA, and an Android APK is on the way. One account, synced across devices.</div></details>
+          <details><summary>Is the Android app different from the website? <span class="plus">+</span></summary><div class="pfaq-a">Yes — the Android app uses its own design (a bottom navigation bar, Material-style cards, pill buttons, 1:1 fixed-ratio icons) built for one-hand phone use, while the browser site keeps the editorial paper-and-pastel design. Same features, same account. You can compare both with <span class="mono">?design=android</span> on any page.</div></details>
+          <details><summary>Which devices are supported? <span class="plus">+</span></summary><div class="pfaq-a">Any modern phone or computer through the web app / PWA — plus a direct Android APK (Android ${ANDROID.minAndroid}+) you can download from the <a href="download.html#android">download page</a>. One account, synced across devices.</div></details>
           <details><summary>Where is it hosted? <span class="plus">+</span></summary><div class="pfaq-a">The public website is on GitHub Pages. Sign-in runs on Firebase Authentication (Google) and your records are stored in Supabase (PostgreSQL) with row-level security. Traffic is HTTPS; Supabase encrypts data at rest.</div></details>
         </div>
       </div>
