@@ -4,7 +4,7 @@
    - Static assets: stale-while-revalidate (fast paint, refresh in background).
    - API calls (Supabase / Firebase / Edge Functions): never cached — network only.
    Bump CACHE whenever the precache list or strategy changes. */
-const CACHE = 'zefox-pwa-v6';
+const CACHE = 'zefox-pwa-v7';
 const OFFLINE = 'offline.html';
 
 /* App shell: public + signed-in pages that make sense to open offline. */
@@ -20,13 +20,13 @@ const PRECACHE_PAGES = [
 ];
 const PRECACHE_ASSETS = [
   'assets/css/tokens.css', 'assets/css/main.css', 'assets/css/components.css',
-  'assets/css/public.css', 'assets/css/quest.css', 'assets/css/quest2.css', 'assets/css/screen.css', 'assets/css/community.css',
+  'assets/css/public.css', 'assets/css/quest.css', 'assets/css/quest2.css', 'assets/css/screen.css', 'assets/css/community.css', 'assets/css/public-android.css', 'assets/css/android.css',
   'assets/js/site-config.js', 'assets/js/monitor.js', 'assets/js/public.js',
   'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/quest2.js', 'assets/js/quest-modules.js', 'assets/js/demo.js', 'assets/js/onboarding-v2.js', 'assets/js/site.js', 'assets/js/icons.js',
-  'assets/js/community-core.js', 'assets/js/community.js',
+  'assets/js/community-core.js', 'assets/js/community.js', 'assets/js/design.js',
   'assets/js/modules.js', 'assets/js/samples.js', 'assets/js/screen-render.js',
   'assets/img/favicon.svg', 'assets/img/logo-mark.svg', 'assets/img/pwa-192.png', 'assets/img/pwa-512.png',
-  'assets/img/apple-touch-icon.png',
+  'assets/img/apple-touch-icon.png', 'assets/img/android/android-icon-192.png', 'assets/img/android/android-mark-512.png',
   'assets/fonts/archivo-black-400.woff2', 'assets/fonts/space-grotesk-400.woff2',
   'assets/fonts/space-grotesk-500.woff2', 'assets/fonts/playfair-700.woff2',
   'assets/fonts/caveat-700.woff2',
@@ -37,7 +37,7 @@ const PRECACHE = [...PRECACHE_PAGES, ...PRECACHE_ASSETS];
 /* Requests we must never serve from cache (auth + data). */
 const NETWORK_ONLY = [
   'supabase.co', 'googleapis.com', 'firebaseio.com', 'identitytoolkit',
-  '/rest/v1/', '/functions/v1/', '/auth/', 'api.resend.com',
+  '/rest/v1/', '/functions/v1/', '/auth/', 'api.resend.com', '/downloads/',
 ];
 
 self.addEventListener('install', (event) => {

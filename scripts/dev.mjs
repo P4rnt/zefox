@@ -88,8 +88,8 @@ const server = createServer(async (req, res) => {
     const s = await stat(file);
     if (s.isDirectory()) throw new Error('dir');
     const data = await readFile(file);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    res.end(data);
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Content-Length': data.length, 'Cache-Control': 'no-store' });
+    res.end(req.method === 'HEAD' ? undefined : data);
   } catch {
     try {
       const data = await readFile(resolve(DIST, '404.html'));

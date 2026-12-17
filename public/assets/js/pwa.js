@@ -111,4 +111,50 @@
   function init() { syncButtons(); netPill(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.zefoxInstall = promptInstall;
+
+  /* ---------- Step 23: Android APK download + design switcher ----------
+     - #and-dl-state / #and-dl-size: checks downloads/personal-life-os-android.apk with a
+       HEAD request so the pill says "live · 8.2 MB" only when the file really exists,
+       otherwise it stays "building APK (first CI run)".
+     - .design-switch: shown inside the demo/preview when the URL has ?design= or when the
+       page is running inside the Android app, so the two designs can be compared. */
+  function initAndroid() {
+    var card = document.getElementById('and-dl');
+    var state = document.getElementById('and-dl-state');
+    var size = document.getElementById('and-dl-size');
+    var btn = document.getElementById('and-dl-btn');
+    var href = (btn && btn.getAttribute('href')) || 'downloads/personal-life-os-android.apk';
+    function fmt(bytes) {
+      if (!bytes) return '';
+      var mb = bytes / (1024 * 1024);
+      return mb >= 0.1 ? mb.toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+    if (card || state) {
+      fetch(href, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        if (!r.ok) return;
+        var len = Number(r.headers.get('content-length')) || 0;
+        if (state) { state.className = 'and-dl-state is-live'; state.innerHTML = '<i></i>live · ready to install'; }
+        if (size) size.textContent = len ? 'Size: ' + fmt(len) : 'Size: ready';
+      }).catch(function () { /* keep the building state */ });
+    }
+    var sw = document.getElementById('design-switch');
+    var qs = '';
+    try { qs = new URLSearchParams(location.search).get('design') || ''; } catch (e) {}
+    var design = (window.LIFEOS_DESIGN && window.LIFEOS_DESIGN.design) || 'browser';
+    if (sw && (qs || (window.LIFEOS_DESIGN && window.LIFEOS_DESIGN.native))) {
+      sw.classList.add('show');
+      sw.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-design-set]') : null;
+        if (!b || !window.LIFEOS_DESIGN) return;
+        window.LIFEOS_DESIGN.set(b.getAttribute('data-design-set'));
+      });
+    }
+    if (sw) {
+      Array.prototype.forEach.call(sw.querySelectorAll('[data-design-set]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-design-set') === design);
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-design-set') === design));
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAndroid); else initAndroid();
 })();

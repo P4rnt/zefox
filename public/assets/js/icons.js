@@ -32,10 +32,51 @@
     layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
     palette: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/><circle cx="14" cy="15" r="1"/>',
   };
-  window.LIFEOS_ICONS = P;
-  window.icon = function (name, size) {
-    const d = P[name] || P.spark;
+  /* ---------- Step 23: fixed Android icon ratio ----------
+     Every icon, on both designs, is drawn inside ONE square viewBox (24×24, 1:1) and
+     rendered at an explicit square size — never stretched, squashed or cropped.
+     `LIFEOS_ICON_RATIO` is the documented contract (and what the download page cites):
+       - viewBox: 0 0 24 24   (1:1)
+       - render:  width === height, default 20px
+       - Android adaptive foreground: 108dp plate, 66dp safe circle, fox mark 52dp
+       - legacy launcher: 48dp square / 48dp round; maskable: 512px, 80% safe zone
+     `icon(name, size)` emits the line glyph; `icon('app', 48, 'android')` emits the
+     butter fox plate used for the Android home-screen icon (the same art as the APK). */
+  window.LIFEOS_ICON_RATIO = {
+    viewBox: [24, 24],
+    ratio: '1:1',
+    android: {
+      adaptivePlateDp: 108,
+      safeCircleDp: 66,
+      markDp: 52,
+      legacyLauncherDp: 48,
+      legacyRoundDp: 48,
+      maskablePx: 512,
+      maskableSafeZonePct: 80,
+      buckets: { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 },
+    },
+  };
+
+  /* The fox plate (same geometry as public/assets/img/logo-mark.svg, 64×64 → 1:1). */
+  const FOX_PLATE =
+    '<rect x="4" y="4" width="56" height="56" rx="16" fill="#fbe9a6" stroke="#141414" stroke-width="4"/>' +
+    '<path d="M15 31 L12.5 9 L30 20.5 Z" fill="#f39284" stroke="#141414" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<path d="M49 31 L51.5 9 L34 20.5 Z" fill="#f39284" stroke="#141414" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<path d="M13.6 13.6 L19.6 19.4 L14.8 22.6 Z" fill="#141414"/>' +
+    '<path d="M50.4 13.6 L44.4 19.4 L49.2 22.6 Z" fill="#141414"/>' +
+    '<path d="M11.6 30.5 Q16.5 23.5 32 23.5 Q47.5 23.5 52.4 30.5 L49.4 36.6 L51.4 39.6 Q44.5 48.6 32 56 Q19.5 48.6 12.6 39.6 L14.6 36.6 Z" fill="#fdf9f0" stroke="#141414" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<path d="M21.4 34.6 q3.2 -3.2 6.4 0" fill="none" stroke="#141414" stroke-width="3.1" stroke-linecap="round"/>' +
+    '<path d="M36.2 34.6 q3.2 -3.2 6.4 0" fill="none" stroke="#141414" stroke-width="3.1" stroke-linecap="round"/>' +
+    '<path d="M28.7 43.2 q3.3 2.3 6.6 0 q-1.4 3.7 -3.3 5.2 q-1.9 -1.5 -3.3 -5.2 Z" fill="#141414"/>';
+
+  window.icon = function (name, size, variant) {
     const s = size || 20;
+    if (name === 'app' || name === 'android') {
+      /* App-icon mark on a fixed 1:1 square. variant: 'plate' (default) | 'mark' (no plate) */
+      const inner = variant === 'mark' ? FOX_PLATE.replace(/^<rect[^>]*\/>/, '') : FOX_PLATE;
+      return '<svg class="ico ico-app" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" fill="none" aria-hidden="true">' + inner + '</svg>';
+    }
+    const d = P[name] || P.spark;
     return '<svg class="ico" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   };
 })();

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Zefox paper palette (same values as public/assets/css/tokens.css) -->
+    <color name="colorPrimary">#FDF9F0</color>
+    <color name="colorPrimaryDark">#F6EFDF</color>
+    <color name="colorAccent">#FBE9A6</color>
+    <color name="zefox_ink">#141414</color>
+    <color name="zefox_paper">#FDF9F0</color>
+    <color name="zefox_butter">#FBE9A6</color>
+</resources>

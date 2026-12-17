@@ -148,6 +148,7 @@ export function appShell({ title, page, heading, sub, body, active = 'today', ex
       <div class="app-side-foot">
         <a href="community.html">Study community</a>
         <a href="share.html">Share &amp; invite</a>
+        <a href="download.html#android" class="app-side-android" data-android-download><img src="assets/img/android/android-icon-192.png" alt="" width="18" height="18" loading="lazy" decoding="async">Get the Android app</a>
         <a href="onboarding.html?redo=1">Quick start</a>
         <a href="onboarding-classic.html?edit=1">Edit setup</a>
         <button type="button" id="side-feedback">Beta feedback</button>

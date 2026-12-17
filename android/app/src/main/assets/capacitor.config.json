@@ -1,0 +1,20 @@
+{
+	"appId": "io.zefox.lifeos",
+	"appName": "Personal Life OS",
+	"webDir": "dist",
+	"android": {
+		"androidScheme": "https",
+		"backgroundColor": "#fdf9f0",
+		"allowMixedContent": false
+	},
+	"server": {
+		"androidScheme": "https",
+		"appStartPath": "index.html"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchAutoHide": true,
+			"backgroundColor": "#fdf9f0"
+		}
+	}
+}
