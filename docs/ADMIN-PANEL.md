@@ -190,6 +190,27 @@ Keep the existing sidebar look; replace the single "Feedback moderation" card wi
 - Export of aggregate CSV (no personal content).
 - Admin invite flow (still SQL-only on purpose).
 
+## 7b. How to get access (operator checklist)
+
+1. **Sign up / log in** with the email that owns the admin row — right now only `f35M1viPRySXOK8yb6AEuxa0NMt1` (label “Owner — Harsh Mishra”, role `owner`).
+2. Open `https://p4rnt.github.io/zefox/login.html?next=admin.html` (or log in, then `admin.html`). The `next` allowlist now includes `admin.html`.
+3. After login you land on `admin.html`. The sidebar gets an **Admin** link on every app page (shown only when `zefox_admins` has your uid).
+4. First load writes `zefox_admins.last_seen_at` and one `zefox_admin_log` row — that is the proof the gate accepted you.
+
+**Add another admin (SQL editor only, by design):**
+```sql
+insert into public.zefox_admins (user_id, label, role) values ('<firebase uid>', 'Name', 'support'); -- or 'owner'
+```
+**Remove / change role:**
+```sql
+delete from public.zefox_admins where user_id = '<firebase uid>';
+update public.zefox_admins set role = 'support' where user_id = '<firebase uid>';
+```
+**See who is admin:** `select user_id, label, role, last_seen_at from public.zefox_admins;`
+**See access log:** `select admin_label, action, target, created_at from public.zefox_admin_log order by created_at desc limit 50;`
+
+If `admin.html` shows **“Not authorised”**: the signed-in Firebase uid is not in `zefox_admins` — log in with the right email, or insert the row above.
+
 ## 8. How an owner uses it
 
 1. Sign in at `login.html` with the admin account (`f35M1viPRySXOK8yb6AEuxa0NMt1`).

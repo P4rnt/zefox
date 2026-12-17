@@ -175,7 +175,7 @@
     try {
       const raw = new URLSearchParams(window.location.search).get('next') || '';
       if (!raw) return '';
-      const allowed = ['today.html', 'app.html', 'onboarding.html', 'auth-done.html'];
+      const allowed = ['today.html', 'app.html', 'onboarding.html', 'auth-done.html', 'admin.html', 'account.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html'];
       return allowed.indexOf(raw) >= 0 ? raw : '';
     } catch (e) { return ''; }
   }
