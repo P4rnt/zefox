@@ -80,16 +80,22 @@
       clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 6000);
     };
 
+    let mfaToken = '';
+    try { mfaToken = sessionStorage.getItem('zefox_admin_mfa_v1') || ''; } catch (e) { mfaToken = ''; }
+
     async function gate(body) {
       if (!currentUser) throw new Error('not-signed-in');
       const token = await currentUser.getIdToken();
+      const payload = Object.assign({}, body || {});
+      if (mfaToken && !String(payload.action || '').startsWith('mfa.')) payload.mfa = mfaToken;
       const res = await fetch(CFG.url + '/functions/v1/admin-api', {
         method: 'POST',
         headers: { apikey: CFG.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body || {}),
+        body: JSON.stringify(payload),
       });
       let data = {};
       try { data = await res.json(); } catch (e) {}
+      if (data.error === 'mfa-required') { clearMfa(); window.location.reload(); const err = new Error('mfa-required'); err.forbidden = true; throw err; }
       if (res.status === 401 || res.status === 403) { const err = new Error(data.error || 'forbidden'); err.forbidden = true; throw err; }
       if (!res.ok || data.error) throw new Error(data.error || ('http-' + res.status));
       return data;
@@ -103,6 +109,12 @@
         'cannot-target-self': 'Apne aap par ye action nahi ho sakta.',
         'rate-limited': 'Bahut zyada requests — 5 min ke baad try karo.',
         'not-an-admin': 'Aap admin list me nahi ho.',
+        'email-mismatch': 'Ye account is admin email se match nahi karta.',
+        'email-not-verified': 'Pehle apna email verify karo.',
+        'email-binding-required': 'Admin row me email_hash missing hai — SQL se bind karo.',
+        'mfa-required': '2-step verification code dobara daalo.',
+        'mfa-invalid': 'Code galat hai — phir try karo.',
+        'mfa-locked': 'Bahut galat codes — 15 min baad try karo.',
       };
       return map[String(e && e.message)] || ('Nahi hua: ' + String((e && e.message) || e).slice(0, 60));
     };
@@ -547,14 +559,123 @@
     /* ---------- deny (neutral: does not confirm what this page is) ---------- */
     const deny = () => fail('Page not available', 'This page is not open to this account.');
 
+    /* ---------- 2-step verification gate (Step 17) ----------
+       Runs before the panel markup is fetched. Handles: first-time authenticator setup (QR/secret),
+       code verify (TOTP 6-digit or 8 backup codes), and the 8-hour session token. */
+    const clearMfa = () => { mfaToken = ''; try { sessionStorage.removeItem('zefox_admin_mfa_v1'); } catch (e) {} };
+    const setMfa = (t) => { mfaToken = t; try { sessionStorage.setItem('zefox_admin_mfa_v1', t); } catch (e) {} };
+
+    async function mfaGate(user) {
+      return new Promise((resolve) => {
+        const done = (ok) => resolve(ok);
+        /* a live 8h 2FA session token: try straight through; if it expired the first gate() call
+           returns mfa-required, clears it and reloads into the code prompt. */
+        if (mfaToken) { done(true); return; }
+        const call = async (action, extra) => {
+          const token = await user.getIdToken();
+          const res = await fetch(CFG.url + '/functions/v1/admin-api', {
+            method: 'POST',
+            headers: { apikey: CFG.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ action }, extra || {})),
+          });
+          let data = {}; try { data = await res.json(); } catch (e) {}
+          return { ok: res.ok && !data.error, status: res.status, data };
+        };
+        const render = (html) => {
+          shell.innerHTML = '<section class="lite-card" id="ad-mfa-card" style="max-width:460px"><h3>Two-step verification</h3>' + html + '</section>';
+          shell.hidden = false;
+        };
+        const msg = (text, tone) => {
+          const el = shell.querySelector('#mfa-msg'); if (!el) return;
+          el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || '');
+        };
+        const finishWithToken = (t) => { setMfa(t); shell.innerHTML = ''; done(true); };
+
+        const verifyView = (locked) => {
+          render('<p class="ac-lead">Authenticator app me dikh raha 6-digit code daalo (ya backup code).</p>' +
+            '<label class="tt-lab">Code<input class="auth2-input" id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label>' +
+            '<p class="auth2-note" id="mfa-msg" role="status" hidden></p>' +
+            '<div class="onb-actions"><button class="auth2-submit" id="mfa-go" type="button">Verify &amp; open panel</button>' +
+            '<button class="btn" id="mfa-cancel" type="button">Log out</button></div>');
+          const go = shell.querySelector('#mfa-go');
+          const inp = shell.querySelector('#mfa-code');
+          if (inp) { inp.focus(); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } }); }
+          shell.querySelector('#mfa-cancel').addEventListener('click', async () => { try { await auth.signOut(); } catch (e) {} window.location.replace('login.html'); });
+          go.addEventListener('click', async () => {
+            const code = (inp.value || '').trim();
+            if (code.length < 6) { msg('6-digit code ya backup code daalo.', 'err'); return; }
+            go.disabled = true;
+            const r = await call('mfa.verify', { code });
+            go.disabled = false;
+            if (!r.ok) {
+              const er = (r.data || {}).error;
+              msg(er === 'mfa-locked' ? 'Bahut galat codes — 15 min baad try karo.'
+                : er === 'mfa-invalid' ? 'Code galat ya already use ho chuka hai — authenticator ka naya (agla) code daalo.'
+                : ('Verify nahi hua: ' + (er || r.status)), 'err');
+              inp.select(); return;
+            }
+            finishWithToken(r.data.token);
+          });
+        };
+
+        const setupView = async () => {
+          const r = await call('mfa.setup', {});
+          if (!r.ok) { msg('Setup shuru nahi hua: ' + ((r.data || {}).error || r.status), 'err'); return; }
+          const secret = r.data.secret;
+          const uri = r.data.uri;
+          render('<p class="ac-lead">Pehli baar: apne authenticator app (Google Authenticator / Authy / 1Password) me ye account add karo, phir 6-digit code daalo.</p>' +
+            '<div class="ad-fine">Setup key: <code id="mfa-secret" style="font-size:1.05rem;letter-spacing:.12em">' + esc(secret) + '</code></div>' +
+            '<p class="ad-fine" style="margin-top:6px">App me manual entry: account <b>Zefox Admin</b>, key upar wali, type Time-based.</p>' +
+            '<p class="ad-fine" style="margin-top:4px"><a href="' + esc(uri) + '">Open in authenticator app</a> (phone par kaam karta hai)</p>' +
+            '<label class="tt-lab" style="margin-top:10px">6-digit code<input class="auth2-input" id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>' +
+            '<p class="auth2-note" id="mfa-msg" role="status" hidden></p>' +
+            '<div class="onb-actions"><button class="auth2-submit" id="mfa-go" type="button">Enable 2FA &amp; open panel</button>' +
+            '<button class="btn" id="mfa-cancel" type="button">Log out</button></div>');
+          const go = shell.querySelector('#mfa-go');
+          const inp = shell.querySelector('#mfa-code');
+          inp.focus();
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+          shell.querySelector('#mfa-cancel').addEventListener('click', async () => { try { await auth.signOut(); } catch (e) {} window.location.replace('login.html'); });
+          go.addEventListener('click', async () => {
+            go.disabled = true;
+            const r2 = await call('mfa.enable', { code: (inp.value || '').trim() });
+            go.disabled = false;
+            if (!r2.ok) { msg((r2.data || {}).error === 'mfa-invalid' ? 'Code galat hai — app ka current code daalo.' : ('Nahi hua: ' + ((r2.data || {}).error || r2.status)), 'err'); return; }
+            const codes = r2.data.backup_codes || [];
+            render('<p class="ac-lead"><b>2FA on ho gaya.</b> Ye 8 backup codes abhi save kar lo — phone kho jaye to inhi se login hoga (har code ek baar).</p>' +
+              '<pre style="white-space:pre-wrap;font-size:.9rem;background:var(--paper-deep);padding:10px;border-radius:10px">' + esc(codes.join('\n')) + '</pre>' +
+              '<div class="onb-actions"><button class="auth2-submit" id="mfa-continue" type="button">I saved them — open panel</button></div>');
+            shell.querySelector('#mfa-continue').addEventListener('click', () => finishWithToken(r2.data.token));
+          });
+        };
+
+        (async () => {
+          const st = await call('mfa.status', {});
+          if (!st.ok) {
+            const err = (st.data || {}).error || '';
+            if (st.status === 401 || st.status === 403) { done(false); return; }
+            render('<p class="ac-lead">2FA status check nahi hua — refresh karo.</p><p class="auth2-note err" id="mfa-msg">' + esc(err) + '</p>');
+            return;
+          }
+          if (st.data.enrolled) verifyView(false);
+          else await setupView();
+        })();
+      });
+    }
+
     /* ---------- boot ---------- */
     auth.onAuthStateChanged(async (user) => {
-      if (!user) { window.location.replace('login.html?next=admin.html'); return; }
+      if (!user) { clearMfa(); window.location.replace('login.html?next=admin.html'); return; }
       currentUser = user;
+      /* 1) 2-step verification first (needs a verified admin email on the server side) */
+      const ok = await mfaGate(user);
+      if (!ok) { deny(); return; }
+      /* 2) fetch the admin-only panel markup (RLS: zefox_admin_ui) */
       let ui = '';
       try { ui = await fetchPanelUi(user); } catch (e) { ui = ''; }
       if (!ui) { deny(); return; }
-      shell.outerHTML = ui;
+      const oldShell = $('#ad-shell');
+      if (oldShell) oldShell.outerHTML = ui;
       const panel = $('#ad-panel');
       if (panel) panel.hidden = false;
       const dny = $('#ad-deny'); if (dny) dny.hidden = true;
@@ -566,7 +687,7 @@
       const sa = $('#app-avatar'); if (sa) sa.textContent = nm.slice(0, 2).toUpperCase();
       const fb = $('#side-feedback'); if (fb) fb.hidden = true;
       const lo = $('#today-logout');
-      if (lo && !lo.dataset.bound) { lo.dataset.bound = '1'; lo.addEventListener('click', async () => { try { await auth.signOut(); } catch (e) {} window.location.href = 'index.html'; }); }
+      if (lo && !lo.dataset.bound) { lo.dataset.bound = '1'; lo.addEventListener('click', async () => { try { await auth.signOut(); clearMfa(); } catch (e) {} window.location.href = 'index.html'; }); }
       const showTab = bootPanel();
       try {
         const d = await gate({ action: 'overview' });

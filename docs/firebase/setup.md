@@ -15,7 +15,7 @@
 
 ## Admin panel (Step 16 / 16b) — `admin.html` (neutral) + admin-only markup
 
-The operator cockpit. Every read and write goes through the **`admin-api` Edge Function** (`verify_jwt: false`; it verifies the Firebase ID token against Google's securetoken JWKS, checks `zefox_admins`, enforces a role, rate-limits 120 calls / 5 min per admin, and appends to `zefox_admin_log` on every call).
+The operator cockpit. Every read and write goes through the **`admin-api` Edge Function** (`verify_jwt: false`; it verifies the Firebase ID token against Google's securetoken JWKS, checks `zefox_admins` **and its `email_hash` binding + `email_verified`**, enforces a role, requires a **TOTP 2-step verification session token** for every non-MFA action, rate-limits 120 calls / 5 min per admin, and appends to `zefox_admin_log` on every call). **Step 17** added the email binding and self-hosted TOTP 2FA (`mfa.status|setup|enable|verify`, 8 one-time backup codes, 8-hour session token, `zefox_admin_mfa` table) — see `docs/ADMIN-PANEL.md` §7d.
 
 **Step 16b (privacy of the panel itself):** `dist/admin.html` is a neutral `Account` page — no admin markup, no tab names, no "Admin" link text in app HTML. The cockpit markup lives in `public.zefox_admin_ui` (`id='panel'`, gzip+base64; RLS `select` only when `auth.jwt()->>'sub'` is in `zefox_admins`; no anon grants; writes revoked). `admin.js` fetches it with the Firebase ID token, gunzips, injects, then boots. Direct URL guessing from any normal account → neutral "Page not available". `robots.txt` disallows `/admin.html`.
 
@@ -36,11 +36,22 @@ The operator cockpit. Every read and write goes through the **`admin-api` Edge F
 Admin accounts live in `public.zefox_admins (user_id = Firebase uid)`. The page lists pending/approved/all feedback with **Approve / Unpublish / Delete**. The sidebar link "Moderation" appears only for admins.
 Access is enforced in the database, not just the UI: RLS on `zefox_feedback` lets a user read only `approved = true` rows, while admins (sub present in `zefox_admins`) can read all rows and update/delete any. A non-admin opening `admin.html` sees "Not authorised" and the queries return nothing.
 
-**Who is admin:** the owner uid `f35M1viPRySXOK8yb6AEuxa0NMt1` (seeded). To add/remove an admin run SQL:
+**Who is admin (Step 17):** `xevronixtechnologiesprivatelim@gmail.com` — role `owner`, email-bound via
+`zefox_admins.email_hash = encode(sha256(lower(email)),'hex')` (`e75a4eaa…3769`), pending row
+`user_id = 'email:e75a4eaa…3769'` that claims itself on the first verified sign-in with that email.
+Every admin API call now requires (a) a Firebase token with `email_verified: true` whose email hashes to the
+row's `email_hash`, and (b) a 2-step verification session token from an authenticator app (TOTP, RFC 6238)
+— 8 backup codes are issued once at setup. `public.zefox_admin_mfa` holds the secrets (no grants to
+`anon`/`authenticated`; service role only). Reset a lost authenticator: `delete from public.zefox_admin_mfa
+where admin_uid = '<firebase uid>';` then re-run setup on `admin.html`. Full errors/detail: `docs/ADMIN-PANEL.md` §7b, §7d.
+
+To add/remove an admin run SQL (email hash, never the plaintext email):
 
 ```sql
-insert into public.zefox_admins (user_id, label) values ('<firebase uid>', 'Name');
-delete from public.zefox_admins where user_id = '<firebase uid>';
+insert into public.zefox_admins (user_id, email_hash, label, role)
+values ('email:' || encode(sha256(convert_to('person@example.com','UTF8')),'hex'),
+        encode(sha256(convert_to('person@example.com','UTF8')),'hex'), 'Name', 'support');
+delete from public.zefox_admins where user_id = '<firebase uid or email:<hash>>';
 ```
 
 **SQL fallback (still works):** to publish one:

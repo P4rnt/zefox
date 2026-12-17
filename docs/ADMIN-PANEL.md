@@ -185,31 +185,57 @@ Keep the existing sidebar look; replace the single "Feedback moderation" card wi
 3. Commit → PR → merge → Pages build check.
 
 ### Step E — after v1 (not in this pass)
-- TOTP/2FA for owners (Firebase MFA) — Firebase email/password + MFA enrollment needs console config; flag as next security step.
+- ~~TOTP/2FA for owners~~ — **done in Step 17** (self-built TOTP, RFC 6238, no console config; `zefox_admin_mfa` + `mfa.*` actions).
 - Real-time presence/analytics charts (needs more data volume to be useful).
 - Export of aggregate CSV (no personal content).
 - Admin invite flow (still SQL-only on purpose).
 
 ## 7b. How to get access (operator checklist)
 
-1. **Sign up / log in** with the email that owns the admin row — right now only `f35M1viPRySXOK8yb6AEuxa0NMt1` (label “Owner — Harsh Mishra”, role `owner`).
-2. Open `https://p4rnt.github.io/zefox/login.html?next=admin.html` (or log in, then `admin.html`). The `next` allowlist now includes `admin.html`.
-3. After login you land on `admin.html`. The sidebar gets an **Admin** link on every app page (shown only when `zefox_admins` has your uid).
-4. First load writes `zefox_admins.last_seen_at` and one `zefox_admin_log` row — that is the proof the gate accepted you.
+**Step 17 — email-bound admin + 2-step verification (TOTP).** An admin row is now bound to exactly one email
+(`zefox_admins.email_hash = encode(sha256(lower(email)),'hex')`) and the Firebase ID token must carry
+`email_verified: true` with that same email. Rows keyed by uid are checked against `email_hash` too: the
+uid alone is not enough any more. Pending rows use `user_id = 'email:<email_hash>'` and are claimed on the
+first verified sign-in with that email (`admin-api` swaps `user_id` to the Firebase uid, stamps `bound_at`,
+writes an `admin.claim` audit row). The email itself is never stored — only its SHA-256.
+
+**Owner for now:** `xevronixtechnologiesprivatelim@gmail.com` (label “Owner — Xevronix Technologies”,
+role `owner`, sha256 `e75a4eaa…3769`). This is the only row in `zefox_admins`.
+
+1. **Create/sign in the Firebase account** for that email on `signup.html` (or `login.html` → Create account), then click the verification link (site login already gates on `emailVerified`).
+2. Open `https://p4rnt.github.io/zefox/login.html?next=admin.html` (or log in, then `admin.html`). The `next` allowlist includes `admin.html`.
+3. First time on `admin.html`: the page asks you to **set up an authenticator app** — shows a setup key and an `otpauth://` link (Google Authenticator / Authy / 1Password / phone authenticator). Add it, enter the 6-digit code, save the 8 backup codes it shows once.
+4. After that, every fresh browser session asks for the 6-digit code (or an 8-backup-code). A verified session lasts **8 hours** (`sessionStorage` key `zefox_admin_mfa_v1`; closing the tab or logging out clears it; the server also rejects replayed time-steps).
+5. Every action except the `mfa.*` calls needs the 2FA session token (`body.mfa`). Wrong codes are rate-limited: 8 failures / 15 min → `429 mfa-locked`.
+6. First successful call claims the pending row, writes `last_seen_at` and an `admin_log` row.
 
 **Add another admin (SQL editor only, by design):**
 ```sql
-insert into public.zefox_admins (user_id, label, role) values ('<firebase uid>', 'Name', 'support'); -- or 'owner'
+-- preferred: pending row, claims on first verified sign-in with the email
+insert into public.zefox_admins (user_id, email_hash, label, role)
+values ('email:' || encode(sha256(convert_to('person@example.com','UTF8')),'hex'),
+        encode(sha256(convert_to('person@example.com','UTF8')),'hex'),
+        'Name', 'support'); -- or 'owner'
+-- only if the person already signed in and you have the uid:
+insert into public.zefox_admins (user_id, email_hash, label, role)
+values ('<firebase uid>', encode(sha256(convert_to('person@example.com','UTF8')),'hex'), 'Name', 'support');
 ```
 **Remove / change role:**
 ```sql
-delete from public.zefox_admins where user_id = '<firebase uid>';
-update public.zefox_admins set role = 'support' where user_id = '<firebase uid>';
+delete from public.zefox_admins where user_id = '<firebase uid or email:<hash>>';
+update public.zefox_admins set role = 'support' where user_id = '<firebase uid or email:<hash>>';
 ```
-**See who is admin:** `select user_id, label, role, last_seen_at from public.zefox_admins;`
+**See who is admin:** `select user_id, label, role, email_hash, bound_at, last_seen_at from public.zefox_admins;`
 **See access log:** `select admin_label, action, target, created_at from public.zefox_admin_log order by created_at desc limit 50;`
+**Reset someone's 2FA** (lost phone and lost backup codes):
+```sql
+delete from public.zefox_admin_mfa where admin_uid = '<firebase uid>';
+-- next admin.html visit starts setup again
+```
 
-If `admin.html` shows **“Not authorised”**: the signed-in Firebase uid is not in `zefox_admins` — log in with the right email, or insert the row above.
+Error map from the gate: `not-an-admin` (no row), `email-binding-required` (row has no `email_hash` — bind it),
+`email-mismatch` (signed-in email ≠ bound email), `email-not-verified`, `mfa-required` (2FA token missing/expired),
+`mfa-invalid`, `mfa-locked`. All show as a neutral “Page not available” on `admin.html`.
 
 ## 7c. Step 16b — public HTML is neutral, panel markup is admin-only
 
@@ -229,8 +255,8 @@ Canonical source copy kept at `supabase/admin/panel-body.html` (not in `dist/`, 
 
 ## 8. How an owner uses it
 
-1. Sign in at `login.html` with the admin account (`f35M1viPRySXOK8yb6AEuxa0NMt1`).
-2. Open `admin.html` (sidebar link "Admin" appears only for admins).
+1. Sign in at `login.html` with the admin email (`xevronixtechnologiesprivatelim@gmail.com`) — verified email required.
+2. Open `admin.html` (sidebar link "Admin" appears only for admins), enter the authenticator 6-digit code (or backup code).
 3. Overview → real numbers. Users → search, open a user drawer, act. Feedback/Beta/Errors → triage. Config → announcement/maintenance. Audit → who did what.
 
 ## 9. What admins can never see (repeat, because it matters)
@@ -239,3 +265,33 @@ Canonical source copy kept at `supabase/admin/panel-body.html` (not in `dist/`, 
 - another user's free-form feedback message is fine (they wrote it for us), but a user's private planning content is not.
 
 If a legal/DPDP request needs personal content, it is handled through the user's own export (`account.html`) or a documented DPDP request — not through this panel.
+
+## 7d. Step 17 — email-bound admins + TOTP 2-step verification
+
+**Schema.** `zefox_admins` gains `email_hash` (unique partial index when not null) and `bound_at`. New table
+`public.zefox_admin_mfa (admin_uid text pk, secret text, pending_secret text, codes jsonb, pending_codes jsonb,
+last_step bigint, enrolled_at timestamptz, updated_at timestamptz default now())` — RLS on, zero grants for
+`anon`/`authenticated`; only the service role (the gate) reads/writes it. TOTP secrets never reach the browser
+except once during setup (`mfa.setup` returns the config key for the authenticator app).
+
+**Gate order now** (`admin-api` v4): verify Firebase ID token (JWKS) → derive `email_hash` → claim pending
+`email:<hash>` row if present and email verified → confirm row `email_hash` matches and email is verified →
+rate limit 120/5 min per uid → role check → **2FA check** (all actions except `mfa.status|setup|enable|verify`
+need a valid 8h `body.mfa` token, HMAC-SHA256 over `{uid, exp, v}` with a key derived from the service-account
+private key) → action → `zefox_admin_log`.
+
+**MFA actions.** `mfa.status` → `{enrolled, pending}`. `mfa.setup` → generates 160-bit base32 secret (stored in
+`pending_secret`), returns `secret` + `otpauth://` URI. `mfa.enable` → verifies a 6-digit code against the pending
+secret, promotes it to `secret`, issues 8 one-time backup codes (only `sha256('backup:'+code)` stored), returns
+`backup_codes` once + an 8h session token. `mfa.verify` → accepts a TOTP (must be a step later than `last_step`,
+±1 window) or a backup code (single use), issues an 8h session token. 8 failures / 15 min → `mfa-locked`.
+`zefox_rate_events` kinds added: `admin_mfa_fail`.
+
+**Token design.** Stateless: `{uid, exp, v:1}` + HMAC. Key = HMAC-SHA256(`'zefox-admin-mfa-v1:' + FIREBASE private_key`).
+No new secret needed. A token is valid only for the uid it was issued to. TOTP replay is blocked by `last_step`
+(the same code cannot be used twice).
+
+**Why not Firebase MFA?** Enrolling Firebase multi-factor needs Identity Platform billing + console config;
+this keeps the gate self-contained in the existing Edge Function. Also binds the admin identity to an email
+(hash) rather than trusting a uid row alone — a copied/dangling uid row can no longer sign in from another
+Firebase account.
