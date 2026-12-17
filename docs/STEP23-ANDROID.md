@@ -73,7 +73,7 @@ The APK bundles `dist/` (the same build): Today, Timetable, Tasks, Study timer, 
 
 ## 6. Verification
 
-- `npm run build` → 82 pages
+- `npm run build` → 83 pages (82 + `sitemap.html`, Step 24)
 - `node scripts/hardening-audit.mjs` → 100/100 (22/22)
 - `node scripts/android-assets.mjs --check` → 31 assets on ratio
 - no horizontal overflow on browser design (320→1600px) and Android design (320→1280px) across public, signed-in, community, share, gallery and module pages

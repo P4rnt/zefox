@@ -147,6 +147,7 @@ the repository.
 | 152 screen designs + blueprint previews | ✅ Done |
 | Database blueprint reference (§7–8) | ✅ Documented |
 | Android APK (Capacitor 7) + separate Android design + fixed 1:1 icon set | ✅ Done (Step 23) |
+| Site map (`sitemap.html` + `sitemap.xml` from one registry, 82 pages / 9 sections) | ✅ Done (Step 24) |
 | React + TS + Vite app, SQLite/IndexedDB, sync engine | ⏭️ Next phase |
 
 MIT © 2026 Prashant Kumar · *Personal Life OS*
