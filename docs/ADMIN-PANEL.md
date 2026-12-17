@@ -1,0 +1,204 @@
+# Zefox Admin Panel — plan, security model & build log
+
+Status: **Plan written 16 Dec 2026. Building Step A (v1) now.** This file is the source of truth for what the admin panel can do, what it must never do, and how each guarantee is enforced.
+
+## 1. Why a new admin panel
+
+Today `admin.html` is **Feedback moderation only** (Step 10): approve/unpublish/delete rows of `zefox_feedback` with admin RLS. Everything else (users, funnel, beta feedback, errors, guardians) meant opening the Supabase SQL editor by hand.
+
+The new panel should be **the operator cockpit** for the beta:
+
+- See **real data** from every `zefox_*` table that matters (users, activity, feedback, funnel, errors, consent, guardians, audits).
+- **Change anything** an operator legitimately needs to change — feedback, beta feedback triage, waitlist intent, error status, safety/user controls (revoke guardians, send guardian events, force sign-out, delete an account), feature config, broadcast notice, audit log — **without ever touching the SQL editor**.
+- Be **hard to misuse and hard to attack**: server-side authorisation, least privilege, explicit confirmation for destructive actions, and a complete admin audit trail.
+
+## 2. Non-negotiable security rules (the "never" list)
+
+These come from the product's own promises (DPDP, privacy page, under-18 rules, "no data selling"). The panel must not break them:
+
+1. **No raw personal content for admins.** Admin tables/views never expose free-form user content: no task titles, timetable subjects, habit names, study labels, expense notes, notes/diary, guardian phone numbers. Only aggregate counts/sums and metadata.
+2. **No under-18 surveillance.** For minor accounts the admin sees only consent state (`consent_status`, guardian verified/declined/pending timestamps) — never what the minor planned or wrote. Guardian emails are masked (`a•••@domain`). Phone numbers are never shown.
+3. **No silent access.** Every admin write goes through one server-authorised gate (an Edge Function `admin-api`, or SECURITY DEFINER RPCs) that (a) verifies the Firebase ID token's signature, (b) checks the uid is in `zefox_admins`, (c) is rate-limited per admin, and (d) appends to `zefox_admin_log`.
+4. **Reads through a view, writes through the gate.** Admin reads use `admin_*` **views** (`security_invoker = false`) that only return whitelisted columns; admins can `SELECT` the view, but have **no direct `SELECT` on user data tables**. Writes go through the gate only (no admin `UPDATE`/`DELETE` grants on user content tables).
+5. **Service role / private keys never reach the browser.** The browser holds only the publishable key + the admin's own Firebase ID token.
+6. **Destructive actions need typed confirmation + reason** (account delete, guardian revoke, broadcast off) and are logged.
+7. **The gate is deny-by-default.** Non-admin, expired token, wrong `app` claim, rate-limited, or unknown action → `403`/`429` with no detail leak.
+8. **Least privilege for admin roles.** v1 has `owner` (everything) and `support` (read + feedback triage only). Roles live in `zefox_admins.role`.
+9. **The audit log itself is append-only** for admins: `INSERT` only by the gate, `SELECT` by admins, **no UPDATE/DELETE policy** for anyone (service role/SQL editor only).
+10. **The demo/sample space never touches admin.** `demo.html` is client-only.
+
+## 3. Threat model (short)
+
+| Threat | Mitigation |
+|---|---|
+| Stolen admin session/token | Firebase ID token (1h) + gate re-verifies signature/aud/project; rate limit per uid; force-sign-out control revokes Firebase refresh tokens (`accounts:update` `validSince`); `zefox_admin_log` shows what happened |
+| Non-admin calls REST directly | No admin RLS policies on user tables except the whitelisted views; every write goes through the gate, which re-checks `zefox_admins` |
+| Admin (or bug) leaks PII to browser | Admin views expose only counts + masked metadata, never free-form content or guardian phone |
+| CSRF | No cookies: `Authorization: Bearer <firebase id token>` + `Content-Type: application/json`; CORS restricted to the site origins in the gate |
+| Privilege escalation via admin table | Browser has **no write** on `zefox_admins` (SQL editor only); gate never exposes "add admin" |
+| Replay / enumeration | Gate checks `verify_jwt: false` but validates the Firebase JWT itself (same as `guardian-consent`) + rejects unknown actions; IDs are numeric/bigint |
+| XSS through admin UI | All dynamic values `esc()`-escaped; no `innerHTML` with raw server text except through `esc()`; CSP unchanged (no inline scripts are added beyond the built bundle) |
+
+## 4. Data model changes
+
+### 4.1 `zefox_admins` (alter)
+- add `role text not null default 'owner' check (role in ('owner','support'))`
+- add `last_seen_at timestamptz`
+- RLS unchanged (admin reads own row) + gate reads with service role.
+- **No** anon/authenticated INSERT/UPDATE/DELETE → adding an admin is SQL-editor only.
+
+### 4.2 `zefox_admin_log` (new, append-only)
+```
+id bigint generated always as identity primary key
+admin_uid text not null
+admin_label text
+action text not null            -- e.g. 'feedback.approve', 'user.delete', 'broadcast.set'
+target text                     -- table/id/uid (truncated)
+detail jsonb                    -- small structured payload, no personal content
+created_at timestamptz not null default now()
+```
+RLS: `SELECT` only for admins (`exists zefox_admins`), **no INSERT/UPDATE/DELETE policy** for anon/authenticated. The gate writes with the service role.
+
+### 4.3 `zefox_admin_config` (new, single row key/value)
+```
+key text primary key
+value jsonb not null
+updated_at timestamptz not null default now()
+updated_by text
+```
+Used for: `maintenance` (`{on:boolean, message:string}`), `announcement` (`{on:boolean, text:string, tone:'butter'|'sage'|'blush', id:string}`), `feature_flags` (`{ai:false, payments:false, ...}`), `beta_cap`.
+RLS: admins may `SELECT`; **writes only through the gate**. Public pages read one **public-safe** view `admin_public_config` (`announcement`, `maintenance` only) — no flags leak.
+
+### 4.4 Admin views (read-only, whitelisted columns only)
+All `create or replace view public.admin_* with (security_invoker = false) as ...`, `revoke all on ... from anon; grant select on ... to authenticated;` and the **view query itself** is what a logged-in non-admin CAN query — so the view must filter `where exists (select 1 from zefox_admins a where a.user_id = auth.jwt()->>'sub')`? Views with `security_invoker=false` can't reference `auth.jwt()` reliably in the same way; the safe pattern is: view is owned by `postgres`, **no grants to anon/authenticated at all**, and the gate reads them with the service role; **admins read through the gate** (`action:'overview'` etc.). That removes a whole class of "who can select from the view" bugs. → **Decision: admin reads go through the gate (Edge Function) with service role; browser has zero grants on `admin_*` views.** Simpler, one choke point, one audit trail.
+
+Views (gate-only, no grants):
+- `admin_users` — one row per `zefox_profiles`: id (short), email_masked (from `zefox_consents`? no email in DB → show uid prefix + full_name initial only, email comes from Firebase only for single-user lookup), full_name, age_band, consent_status, onboarding_completed_at, created_at, last_activity_at, counts: blocks, tasks_open, tasks_done, habits, study_sessions, study_minutes, subjects, attendance_rows, expenses_rows, has_settings. **No task/habit/subject/expense text.**
+- `admin_overview` — single row of totals: users, adults, minors, guardian_verified, guardian_pending, signups_7d, active_7d, sessions_total, study_minutes_total, tasks_total, habits_total, feedback_pending, beta_new, errors_24h, funnel counts by event (demo_view, onboarding_view, signup_created).
+- `admin_funnel_daily` — day, event, count (last 30 days).
+- `admin_activity_daily` — day, signups, study_sessions, tasks_done, habit_logs (last 30 days).
+- `admin_errors` — `zefox_client_errors` + status (`new`/`seen`/`ignored` via new `status` column, default `new`).
+- `admin_beta_feedback` — all cols of `zefox_beta_feedback` (already contains only what the user typed for feedback, which is meant to be read) + `status`.
+- `admin_feedback` — all cols of `zefox_feedback`.
+- `admin_guardians` — `zefox_guardians` with `guardian_email` masked, **no** `guardian_phone`, **no** token/otp hashes, plus last event.
+- `admin_audit_log` — last 200 rows of `zefox_admin_log` joined with admin label.
+
+### 4.5 Small schema additions for "change anything"
+- `zefox_client_errors`: add `status text not null default 'new' check (status in ('new','seen','ignored'))`.
+- `zefox_beta_feedback`: already has `status in ('new','seen','done')` ✅.
+- `zefox_profiles`: add `suspended boolean not null default false`, `suspended_reason text`, `suspended_at timestamptz` — **soft suspend** (app gate reads it; suspended users see a "contact us" screen; data stays until they ask for deletion). Gate-only writes.
+
+## 5. The gate: Edge Function `admin-api`
+
+`supabase/functions/admin-api/index.ts` — `verify_jwt: false` (verifies Firebase JWT itself, like `guardian-consent`), CORS allowlist = the two site origins.
+
+Request: `POST /functions/v1/admin-api` with `Authorization: Bearer <firebase id token>`, body `{ action, ...params }`.
+
+Every call:
+1. verify Firebase ID token (signature, exp, aud, iss, sub)
+2. look up `zefox_admins` by `sub` (service role) → role; else `403`
+3. rate limit: max 120 calls / 5 min per admin uid (in-memory + `zefox_rate_events` kind `admin_api`)
+4. role check per action (support: read + feedback/beta triage + errors triage only; owner: everything)
+5. perform action
+6. append `zefox_admin_log` (action, target, small detail) — **before returning**, even for failed destructive ops (with `detail.error`)
+7. return JSON
+
+### Actions (v1)
+
+**Read**
+- `overview` → totals + last-30-day activity + funnel counts
+- `users` → paginated/searchable list from `admin_users` (`q` on full_name/uid, `filter`: all|minor|guardian_pending|onboarded|suspended)
+- `user` → one user's safe detail: profile meta, consent rows, guardian requests (masked), counts, recent study minutes by day (aggregate), settings modules, **never** content text
+- `feedback` → all rows
+- `beta` → all rows
+- `funnel` → events grouped by day/event
+- `errors` → last 200
+- `guardians` → masked list
+- `audit` → last 200 admin log rows
+- `config` → current config rows
+
+**Write — feedback / triage (support+owner)**
+- `feedback.set` `{id, approved}` — publish/unpublish a public review
+- `feedback.delete` `{id}`
+- `beta.set` `{id, status}` — new|seen|done
+- `errors.set` `{id, status}` — new|seen|ignored
+
+**Write — user safety (owner only, typed confirmation + reason)**
+- `user.suspend` `{uid, reason}` / `user.unsuspend` `{uid}`
+- `user.delete` `{uid, confirm:'DELETE <uid8>', reason}` — calls the same deletion routine as `account-delete` (rows + Firebase user). **Refuses to delete an admin uid.**
+- `user.revoke_guardians` `{uid}` — mark all approved guardian consents `revoked`, profile back to `parental_pending`
+- `user.send_reset` `{uid}` — Firebase `accounts:sendOobCode` password reset email (needs the user's email; gate fetches it from Firebase user record by localId, never returns it in full)
+- `user.sign_out_all` `{uid}` — Firebase `accounts:update` with `validSince = now` (invalidates refresh tokens)
+
+**Write — config (owner only)**
+- `config.set` `{key, value}` for whitelisted keys (`announcement`, `maintenance`, `feature_flags`, `beta_cap`)
+
+**Write — audits**
+- `audit.record` `{score, checks, notes}` — persists the hardening audit JSON to `zefox_audits` (replaces "paste JSON in SQL editor")
+
+**Explicitly NOT in the gate** (kept in SQL editor, on purpose):
+- add/remove admins, change roles
+- any change to RLS/policies, DB schema, Edge secrets
+- reading free-form user content (tasks/habits/notes/expenses text)
+- bulk export of personal data (use per-user export from `account.html`, or a DPDP request process)
+
+## 6. Frontend `admin.html` (app shell, `assets/js/admin.js`)
+
+Keep the existing sidebar look; replace the single "Feedback moderation" card with an admin workspace:
+
+- **Tab bar**: Overview · Users · Feedback · Beta · Funnel · Errors · Guardians · Config · Audit
+- **Overview**: 10 stat cards (users, active 7d, minors, guardian pending, study minutes, tasks done, reviews pending, beta new, errors 24h, funnel events) + two small CSS bar charts (signups/activity 14 days; funnel by event). All numbers come from the gate — nothing hard-coded.
+- **Users**: search box (name / uid prefix), filter chips, table on desktop / cards on mobile: name, age band, consent badge, onboarding, created, counts summary. Row → **User drawer**: profile meta, consent history, guardian requests (masked), module settings; actions: *Sign out everywhere*, *Send reset email*, *Suspend/Unsuspend* (+ reason), *Revoke guardian consent*, *Delete account* (typed confirm). Every destructive button opens a confirm sheet showing exactly what will happen + a reason field.
+- **Feedback**: existing approve / unpublish / delete + filters (pending/approved/all).
+- **Beta**: problem/idea/review/waitlist chips + status select (new/seen/done) + mailto reply link (only if the user gave an email; shown to admin as typed by user).
+- **Funnel**: event totals + daily table (last 30 days), filter by event.
+- **Errors**: list with page, message, source:line, time, status toggle.
+- **Guardians**: masked list with status + last event; "Open user" link.
+- **Config**: announcement editor (on/off, text, tone), maintenance toggle + message, feature flags read (not editable in v1 beyond flags), Save → gate.
+- **Audit**: last 200 admin actions (who, what, target, when), read-only.
+
+**Admin UX rules**: role badge ("Owner" / "Support") in the header; support admins see destructive controls disabled with a tooltip; every action shows an inline success/error note; no modal without a keyboard-escapable close; everything wrapped in `esc()`.
+
+**Public announcement banner**: `public.js` + `app-lite.js` read `admin_public_config` (anon-readable view returning only `announcement` + `maintenance`) and show a dismissible paper banner on public pages / app pages. Maintenance = banner only (no lockout in v1 — a hard lockout is a foot-gun on a free beta).
+
+## 7. Build order (each step shippable)
+
+### Step A — DB foundation (now)
+1. `zefox_admins` + role/last_seen_at; `zefox_admin_log`; `zefox_admin_config`; `zefox_audits.notes` exists; `zefox_client_errors.status`; `zefox_profiles.suspended*`.
+2. Views: `admin_users`, `admin_overview`, `admin_funnel_daily`, `admin_activity_daily`, `admin_errors`, `admin_beta_feedback`, `admin_feedback`, `admin_guardians`, `admin_audit_log`, `admin_public_config`. Revoke all from `anon`/`authenticated` except `admin_public_config` (SELECT anon+authenticated).
+3. Verify with SQL: counts, view outputs, no grants to authenticated on private views, RLS on new tables.
+
+### Step B — Edge Function `admin-api`
+1. Write `supabase/functions/admin-api/index.ts` (Deno, same JWT verification helper as `guardian-consent`, CORS allowlist, rate limit, role checks, audit log, all actions in §5).
+2. Deploy via Supabase connector (`create_edge_function`, `verify_jwt: false`).
+3. Verify: unauthenticated → 401; non-admin token → 403 (can't test a real non-admin token from here, so assert function-level behaviour with curl using the publishable key only, and code-read the role gate); owner call from the UI works.
+
+### Step C — Admin frontend
+1. `src/pages/public-app.mjs` `buildAdmin()` rewritten (tabs + panels + drawers); sidebar label "Admin".
+2. New `public/assets/js/admin.js` (loaded only on `admin.html`): auth gate (Firebase + gate call), tab routing, renderers, actions, confirm sheets. `initAdmin()` removed from `app-lite.js` (so the old code can't drift). `initBetaFeedback()` is called from `admin.js` too if the trigger exists.
+3. CSS in `public.css` (admin uses `publicShell` → `public.css` is loaded; app-only rules live there already, e.g. `.ad-*`).
+4. Build + audit (h1 per page, no inline scripts, a11y).
+
+### Step D — Tests & docs
+1. Headless 390×844: admin as owner (stubbed gate) → tabs render, overview numbers, user drawer opens, feedback approve calls gate with right action, audit list; non-admin → "Not authorised"; support role → destructive buttons disabled.
+2. `docs/ROADMAP.md` Step 16, `docs/ADMIN-PANEL.md` (this file) build log, `docs/firebase/setup.md` admin section (roles, how to add an admin, what the gate can do).
+3. Commit → PR → merge → Pages build check.
+
+### Step E — after v1 (not in this pass)
+- TOTP/2FA for owners (Firebase MFA) — Firebase email/password + MFA enrollment needs console config; flag as next security step.
+- Real-time presence/analytics charts (needs more data volume to be useful).
+- Export of aggregate CSV (no personal content).
+- Admin invite flow (still SQL-only on purpose).
+
+## 8. How an owner uses it
+
+1. Sign in at `login.html` with the admin account (`f35M1viPRySXOK8yb6AEuxa0NMt1`).
+2. Open `admin.html` (sidebar link "Admin" appears only for admins).
+3. Overview → real numbers. Users → search, open a user drawer, act. Feedback/Beta/Errors → triage. Config → announcement/maintenance. Audit → who did what.
+
+## 9. What admins can never see (repeat, because it matters)
+- task titles, timetable blocks/subjects, habit names, study session labels, expense notes, future notes/diary
+- guardian phone numbers, OTP/token hashes, full guardian email
+- another user's free-form feedback message is fine (they wrote it for us), but a user's private planning content is not.
+
+If a legal/DPDP request needs personal content, it is handled through the user's own export (`account.html`) or a documented DPDP request — not through this panel.

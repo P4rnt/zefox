@@ -91,7 +91,7 @@ export function buildOnboardingClassic() {
 }
 
 /* ---------- APP SHELL (signed-in area) ---------- */
-function appShell({ title, page, heading, sub, body, active = 'today' }) {
+function appShell({ title, page, heading, sub, body, active = 'today', extraScripts = [] }) {
   return publicShell({
     title, description: 'Personal Life OS — your space.', page, bodyClass: 'public-body app-mode',
     main: `
@@ -116,7 +116,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
         <a href="onboarding-classic.html?edit=1">Edit setup</a>
         <button type="button" id="side-feedback">Beta feedback</button>
         <a href="account.html" data-nav="account">Account &amp; data</a>
-        <a href="admin.html" data-nav="admin" id="side-admin" hidden>Moderation</a>
+        <a href="admin.html" data-nav="admin" id="side-admin" hidden>Admin</a>
         <a href="index.html">Public site</a>
         <button type="button" id="today-logout">Log out</button>
       </div>
@@ -138,7 +138,7 @@ function appShell({ title, page, heading, sub, body, active = 'today' }) {
     </main>
   </div>
   <p class="app-lite-note" id="today-guest" hidden>You are not logged in. <a href="login.html?next=today.html">Log in</a> to open your space.</p>`,
-    scripts: SCRIPTS,
+    scripts: SCRIPTS.concat(extraScripts),
   });
 }
 
@@ -604,31 +604,207 @@ export function buildAccount() {
 }
 
 
-/* ---------- ADMIN: feedback moderation (Step 10) ---------- */
+/* ---------- ADMIN: operator panel (Step 16) — all data via the admin-api Edge Function ---------- */
 export function buildAdmin() {
   const body = `
       <section class="lite-card ad-card" id="ad-deny" hidden>
         <h3>Not authorised</h3>
-        <p class="ac-lead">This page is only for the site owner’s accounts. If you think you should have access, check that you are signed in with the right email.</p>
+        <p class="ac-lead">This area is only for Zefox operator accounts. If you think you should have access, check that you are signed in with the right email.</p>
         <a class="btn primary sm" href="today.html">Back to Today</a>
       </section>
 
-      <section class="lite-card ad-card" id="ad-panel" hidden>
-        <div class="app-card-head">
-          <h3>User feedback</h3>
-          <span class="app-count" id="ad-counts"></span>
+      <section class="ad-wrap" id="ad-panel" hidden>
+        <div class="ad-toolbar">
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <span class="tag butter" id="ad-role">Loading…</span>
+            <span class="ad-fine">Har action <b>zefox_admin_log</b> me record hota hai. Personal content (tasks, habits, expenses) kabhi nahi dikhta.</span>
+          </div>
+          <button type="button" class="btn sm" id="ad-refresh">Refresh</button>
         </div>
-        <p class="ac-lead" style="margin-bottom:10px">Feedback arrives hidden (<b>pending</b>). Approve it to publish the review on the public site, or delete it to throw it away.</p>
-        <div class="ad-tabs" id="ad-filter" role="tablist" aria-label="Filter feedback">
-          <button type="button" data-filter="pending" class="on">Pending <b id="ad-n-pending">0</b></button>
-          <button type="button" data-filter="approved">Approved <b id="ad-n-approved">0</b></button>
-          <button type="button" data-filter="all">All <b id="ad-n-all">0</b></button>
+
+        <nav class="ad-tabs ad-nav" id="ad-tabs" aria-label="Admin sections">
+          <button type="button" data-ad-tab="overview" class="on">Overview</button>
+          <button type="button" data-ad-tab="users">Users</button>
+          <button type="button" data-ad-tab="feedback">Feedback</button>
+          <button type="button" data-ad-tab="beta">Beta</button>
+          <button type="button" data-ad-tab="funnel">Funnel</button>
+          <button type="button" data-ad-tab="errors">Errors</button>
+          <button type="button" data-ad-tab="guardians">Guardians</button>
+          <button type="button" data-ad-tab="config">Config</button>
+          <button type="button" data-ad-tab="audit">Audit log</button>
+        </nav>
+
+        <div class="ad-panel" data-ad-panel="overview">
+          <div class="ad-stats" id="ad-stats"></div>
+          <div class="ad-two">
+            <section class="lite-card ad-card">
+              <div class="app-card-head"><h3>Activity — last 30 days</h3><span class="app-count" id="ad-act-note"></span></div>
+              <div class="ad-chart" id="ad-chart-activity" aria-label="Daily activity chart"></div>
+              <p class="ad-fine">Bars = study minutes per day. Line = signups.</p>
+            </section>
+            <section class="lite-card ad-card">
+              <div class="app-card-head"><h3>Funnel events</h3><span class="app-count">all time</span></div>
+              <ul class="ad-ftot" id="ad-chart-funnel"></ul>
+            </section>
+          </div>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Latest admin actions</h3><span class="app-count">audit</span></div>
+            <ul class="ad-list" id="ad-overview-audit"></ul>
+            <p class="app-empty" id="ad-overview-audit-empty">No admin action yet.</p>
+          </section>
         </div>
-        <ul class="ad-list" id="ad-list"></ul>
-        <p class="app-empty" id="ad-empty">Nothing here yet.</p>
-        <p class="auth2-note" id="ad-msg" role="status" aria-live="polite" hidden></p>
-      </section>`;
+
+        <div class="ad-panel" data-ad-panel="users" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Users</h3><span class="app-count" id="ad-users-count"></span></div>
+            <div class="ad-searchrow">
+              <input class="auth2-input" id="ad-user-q" type="search" placeholder="Search by uid (exact 8+ chars)…" aria-label="Search users by uid" autocomplete="off">
+              <button type="button" class="btn primary sm" id="ad-user-go">Search</button>
+            </div>
+            <div class="ad-tabs" id="ad-user-filter" role="tablist" aria-label="Filter users">
+              <button type="button" data-ufilter="all" class="on">All</button>
+              <button type="button" data-ufilter="minor">Under 18</button>
+              <button type="button" data-ufilter="guardian_pending">Guardian pending</button>
+              <button type="button" data-ufilter="onboarded">Onboarded</button>
+              <button type="button" data-ufilter="suspended">Suspended</button>
+            </div>
+            <ul class="ad-ulist" id="ad-users-list"></ul>
+            <p class="app-empty" id="ad-users-empty">No users match.</p>
+            <p class="ad-fine">Email aur full name admin panel me nahi dikhte — sirf initial, age band, consent state aur activity counts (privacy rule).</p>
+          </section>
+        </div>
+
+        <div class="ad-panel" data-ad-panel="feedback" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Public reviews</h3><span class="app-count" id="ad-counts"></span></div>
+            <p class="ad-fine" style="margin-bottom:10px">Feedback arrives hidden (<b>pending</b>). Approve it to publish the review on the public site, or delete it.</p>
+            <div class="ad-tabs" id="ad-filter" role="tablist" aria-label="Filter feedback">
+              <button type="button" data-filter="pending" class="on">Pending <b id="ad-n-pending">0</b></button>
+              <button type="button" data-filter="approved">Approved <b id="ad-n-approved">0</b></button>
+              <button type="button" data-filter="all">All <b id="ad-n-all">0</b></button>
+            </div>
+            <ul class="ad-list" id="ad-list"></ul>
+            <p class="app-empty" id="ad-empty">Nothing here yet.</p>
+          </section>
+        </div>
+
+        <div class="ad-panel" data-ad-panel="beta" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Beta feedback</h3><span class="app-count" id="ad-beta-count"></span></div>
+            <div class="ad-tabs" id="ad-beta-filter" role="tablist" aria-label="Filter beta feedback">
+              <button type="button" data-bfilter="all" class="on">All</button>
+              <button type="button" data-bfilter="problem">Problem</button>
+              <button type="button" data-bfilter="idea">Idea</button>
+              <button type="button" data-bfilter="review">Review</button>
+              <button type="button" data-bfilter="waitlist">Plus waitlist</button>
+            </div>
+            <ul class="ad-list" id="ad-beta-list"></ul>
+            <p class="app-empty" id="ad-beta-empty">No beta feedback yet.</p>
+          </section>
+        </div>
+
+        <div class="ad-panel" data-ad-panel="funnel" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Funnel events</h3><span class="app-count">anonymous</span></div>
+            <ul class="ad-ftot" id="ad-funnel-totals"></ul>
+            <div class="table-scroll" style="margin-top:12px">
+              <table class="ad-table">
+                <thead><tr><th>Day</th><th>Event</th><th style="text-align:right">Count</th></tr></thead>
+                <tbody id="ad-funnel-table"></tbody>
+              </table>
+            </div>
+            <p class="app-empty" id="ad-funnel-empty">No funnel events yet.</p>
+          </section>
+        </div>
+
+        <div class="ad-panel" data-ad-panel="errors" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Client errors</h3><span class="app-count" id="ad-err-count"></span></div>
+            <ul class="ad-list" id="ad-err-list"></ul>
+            <p class="app-empty" id="ad-err-empty">No errors reported. Good sign.</p>
+          </section>
+        </div>
+
+        <div class="ad-panel" data-ad-panel="guardians" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Guardian consent requests</h3><span class="app-count" id="ad-g-count"></span></div>
+            <ul class="ad-list" id="ad-g-list"></ul>
+            <p class="app-empty" id="ad-g-empty">No guardian requests yet.</p>
+            <p class="ad-fine">Emails masked, phone numbers never shown. Status lives in <b>zefox_guardians</b>.</p>
+          </section>
+        </div>
+
+        <div class="ad-panel" data-ad-panel="config" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Announcement banner</h3><span class="app-count">public</span></div>
+            <label class="ad-check"><input type="checkbox" id="ad-cfg-ann-on"> Show banner on public + app pages</label>
+            <label class="tt-lab">Text (max 240 chars)
+              <textarea class="auth2-input" id="ad-cfg-ann-text" rows="2" maxlength="240" placeholder="e.g. Beta update: study timer now has 45-min preset."></textarea>
+            </label>
+            <label class="tt-lab">Tone
+              <select class="auth2-input" id="ad-cfg-ann-tone">
+                <option value="butter">Butter</option><option value="sage">Sage</option><option value="blush">Blush</option><option value="sky">Sky</option>
+              </select>
+            </label>
+            <button type="button" class="btn primary sm" id="ad-cfg-ann-save">Save announcement</button>
+          </section>
+          <section class="lite-card ad-card" style="margin-top:12px">
+            <div class="app-card-head"><h3>Maintenance banner</h3><span class="app-count">banner only</span></div>
+            <label class="ad-check"><input type="checkbox" id="ad-cfg-maint-on"> Show maintenance notice</label>
+            <label class="tt-lab">Message
+              <input class="auth2-input" id="ad-cfg-maint-msg" type="text" maxlength="240" placeholder="e.g. Sync is slow for 10 minutes while we update the database.">
+            </label>
+            <button type="button" class="btn primary sm" id="ad-cfg-maint-save">Save maintenance notice</button>
+            <p class="ad-fine">Maintenance sirf notice dikhata hai — app lock nahi hota (free beta me lockout risk nahi lena).</p>
+          </section>
+          <section class="lite-card ad-card" style="margin-top:12px">
+            <div class="app-card-head"><h3>Feature flags</h3><span class="app-count">owner only</span></div>
+            <div class="chip-grid" id="ad-cfg-flags"></div>
+            <button type="button" class="btn sm" id="ad-cfg-flags-save" style="margin-top:10px">Save flags</button>
+          </section>
+        </div>
+
+        <div class="ad-panel" data-ad-panel="audit" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Admin audit log</h3><span class="app-count">append-only</span></div>
+            <ul class="ad-list" id="ad-audit-list"></ul>
+            <p class="app-empty" id="ad-audit-empty">No admin action yet.</p>
+          </section>
+        </div>
+      </section>
+
+      <div class="ad-drawer" id="ad-drawer" hidden>
+        <div class="ad-drawer-in" role="dialog" aria-modal="true" aria-labelledby="ad-drawer-title">
+          <button type="button" class="bf-x" id="ad-drawer-close" aria-label="Close user details">×</button>
+          <div id="ad-drawer-title" class="ad-drawer-title">User</div>
+          <div id="ad-drawer-body"></div>
+          <hr class="ad-hr">
+          <h4 class="ad-h4">Owner actions</h4>
+          <p class="ad-fine" id="ad-drawer-role-note"></p>
+          <label class="tt-lab">Reason (required for destructive actions)
+            <input class="auth2-input" id="ad-drawer-reason" type="text" maxlength="200" placeholder="e.g. User asked us to remove the account by email">
+          </label>
+          <div class="ad-drawer-acts" id="ad-drawer-acts">
+            <button type="button" class="btn sm" data-ad-act="user.sign_out_all">Sign out everywhere</button>
+            <button type="button" class="btn sm" data-ad-act="user.send_reset">Send password reset email</button>
+            <button type="button" class="btn sm" data-ad-act="user.suspend">Suspend</button>
+            <button type="button" class="btn sm" data-ad-act="user.unsuspend">Unsuspend</button>
+            <button type="button" class="btn sm ghost" data-ad-act="user.revoke_guardians">Revoke guardian consent</button>
+          </div>
+          <details class="ad-danger">
+            <summary>Delete this account (permanent)</summary>
+            <label class="tt-lab">Type <b id="ad-del-hint">DELETE xxxxxxxx</b> to confirm
+              <input class="auth2-input" id="ad-drawer-confirm" type="text" autocomplete="off" placeholder="DELETE …">
+            </label>
+            <button type="button" class="btn sm ad-del" data-ad-act="user.delete">Delete account + all data</button>
+          </details>
+          <p class="auth2-note" id="ad-drawer-msg" role="status" aria-live="polite" hidden></p>
+        </div>
+      </div>
+
+      <div class="ad-toast" id="ad-toast" role="status" aria-live="polite" hidden></div>`;
   return appShell({
-    title: 'Moderation', page: 'admin', heading: 'Feedback moderation', sub: 'Approve or delete user feedback before it appears on the public site.', body, active: 'admin',
+    title: 'Admin', page: 'admin', heading: 'Admin panel', sub: 'Operators only — real data from Supabase, every action logged.', body, active: 'admin',
+    extraScripts: ['assets/js/admin.js'],
   });
 }
