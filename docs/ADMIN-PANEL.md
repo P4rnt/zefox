@@ -200,10 +200,11 @@ first verified sign-in with that email (`admin-api` swaps `user_id` to the Fireb
 writes an `admin.claim` audit row). The email itself is never stored — only its SHA-256.
 
 **Owner for now:** `xevronixtechnologiesprivatelim@gmail.com` (label “Owner — Xevronix Technologies”,
-role `owner`, sha256 `e75a4eaa…3769`). This is the only row in `zefox_admins`.
+role `owner`, sha256 `e75a4eaa…3769`), bound to Firebase uid `FnA1pDkoEjcwYWyu8XYN4wnN2Mj1`. This is the
+only row in `zefox_admins`.
 
 1. **Create/sign in the Firebase account** for that email on `signup.html` (or `login.html` → Create account), then click the verification link (site login already gates on `emailVerified`).
-2. Open `https://p4rnt.github.io/zefox/login.html?next=admin.html` (or log in, then `admin.html`). The `next` allowlist includes `admin.html`.
+2. Open `https://p4rnt.github.io/zefox/login.html?next=admin.html` (or log in, then `admin.html`, or use the **Admin** link in the sidebar). The `next` allowlist includes `admin.html`.
 3. First time on `admin.html`: the page asks you to **set up an authenticator app** — shows a setup key and an `otpauth://` link (Google Authenticator / Authy / 1Password / phone authenticator). Add it, enter the 6-digit code, save the 8 backup codes it shows once.
 4. After that, every fresh browser session asks for the 6-digit code (or an 8-backup-code). A verified session lasts **8 hours** (`sessionStorage` key `zefox_admin_mfa_v1`; closing the tab or logging out clears it; the server also rejects replayed time-steps).
 5. Every action except the `mfa.*` calls needs the 2FA session token (`body.mfa`). Wrong codes are rate-limited: 8 failures / 15 min → `429 mfa-locked`.
