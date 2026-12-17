@@ -14,9 +14,18 @@
   const upsert = (table, conflict, user, body, prefer) => Q.api('POST', table + '?on_conflict=' + conflict, user, body, prefer || 'resolution=merge-duplicates,return=representation');
 
   function bootPage(fn) {
-    const a = Q.auth(); if (!a) return;
-    /* wait one tick so quest.js has had its chance to init the auth listener too */
-    a.onAuthStateChanged((user) => { if (!user) return; fn(user); });
+    const start = () => {
+      if (typeof window.LIFEOS_ON_AUTH === 'function') { window.LIFEOS_ON_AUTH(fn); return; }
+      const a = Q.auth(); if (!a) return;
+      let bootedUid = null;
+      a.onAuthStateChanged((user) => {
+        if (!user) { bootedUid = null; return; }
+        if (bootedUid === user.uid) return;
+        bootedUid = user.uid;
+        fn(user);
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
   }
 
   /* ====================================================================== */
@@ -26,16 +35,24 @@
     const root = $('#cal-grid'); if (!root) return;
     let data = null, mode = 'month', cursor = todayISO(), selected = todayISO();
     const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const monthTitle = (iso) => { const p = iso.split('-').map(Number); const d = new Date(Date.UTC(p[0], p[1] - 1, 1)); return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }); };
     const load = async () => {
+      if (!data) {
+        const mEl = $('#cal-month'); if (mEl && (!mEl.textContent.trim() || mEl.textContent.trim() === '—')) mEl.textContent = monthTitle(cursor);
+        root.innerHTML = DOW.map((d) => `<span class="cal-dow">${d}</span>`).join('') + Q.skeleton(14, 'sk-cal');
+      }
+      let failed = 0;
+      const safe = (p) => p.catch(() => { failed++; return []; });
       const [quests, reminders, blocks] = await Promise.all([
-        get('zefox_quests?select=id,title,due_date,status,plan_time,energy,minutes&order=due_date.asc&limit=600', user).catch(() => []),
-        get('zefox_reminders?select=id,title,due_date,kind,amount,done,recurrence&order=due_date.asc&limit=300', user).catch(() => []),
-        get('zefox_timetable_blocks?select=id,title,start_time,end_time,day_of_week&limit=200', user).catch(() => []),
+        safe(get('zefox_quests?select=id,title,due_date,status,plan_time,energy,minutes&order=due_date.asc&limit=600', user)),
+        safe(get('zefox_reminders?select=id,title,due_date,kind,amount,done,recurrence&order=due_date.asc&limit=300', user)),
+        safe(get('zefox_timetable_blocks?select=id,title,start_time,end_time,day_of_week&limit=200', user)),
       ]);
       data = { quests: quests || [], reminders: reminders || [], blocks: blocks || [] };
       renderGrid();
+      if (failed === 3) Q.showLoadError(load, 'Calendar events load nahi hue — internet check karke Retry karo.');
+      else Q.clearLoadError();
     };
-    const monthTitle = (iso) => { const p = iso.split('-').map(Number); const d = new Date(Date.UTC(p[0], p[1] - 1, 1)); return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }); };
     const eventsFor = (day) => {
       const out = [];
       data.quests.forEach((q) => { if ((q.due_date || '').slice(0, 10) === day) out.push({ kind: 'quest', label: q.title, time: q.plan_time, status: q.status, energy: q.energy, id: q.id }); });
@@ -43,7 +60,7 @@
         if (r.done) return;
         if ((r.due_date || '').slice(0, 10) === day) out.push({ kind: 'bill', label: r.title, time: null, amount: r.amount, kind2: r.kind, id: r.id });
       });
-      const wd = dayOfWeek(day); /* 0=Sun..6=Sat → our 1..7 Mon-first */
+      const wd = dayOfWeek(day) || 7; /* 0=Sun..6=Sat → 1=Mon..7=Sun to match timetable_blocks */
       data.blocks.forEach((b) => {
         const bw = b.day_of_week == null ? null : (Number(b.day_of_week) === 0 ? 7 : Number(b.day_of_week));
         if (bw === wd) out.push({ kind: 'class', label: b.title, time: b.start_time, end: b.end_time, id: b.id });
@@ -81,13 +98,13 @@
       } else if (mode === 'day') {
         const day = selected;
         if (monthEl) monthEl.textContent = fmtDateLong(day);
+        const dayEvs = eventsFor(day);
         const evs = [];
         for (let h = 6; h <= 23; h++) {
-          const hr = pad(h) + ':';
-          const here = eventsFor(day).filter((e) => e.kind !== 'class' && e.kind !== 'bill' ? String(e.time || '').slice(0, 2) === pad(h) : false);
+          const here = dayEvs.filter((e) => e.time && String(e.time).slice(0, 2) === pad(h));
           evs.push(`<div class="cal-hour"><span class="cal-hour-lab">${fmt12(pad(h) + ':00')}</span><div>${here.length ? here.map((e) => `<span class="cal-ev ${e.kind}" style="margin-right:4px">${esc(e.label)}</span>`).join('') : '<span class="m2-empty">—</span>'}</div></div>`);
         }
-        const untimed = eventsFor(day).filter((e) => !e.time);
+        const untimed = dayEvs.filter((e) => !e.time);
         grid.className = ''; grid.innerHTML = (untimed.length ? `<div class="m2-row" style="margin-bottom:8px;flex-wrap:wrap"><b>Anytime:</b> ${untimed.map((e) => `<span class="cal-ev ${e.kind}">${esc(e.label)}</span>`).join(' ')}</div>` : '') + evs.join('');
       } else { /* year */
         const y = Number(selected.slice(0, 4));
@@ -529,23 +546,52 @@
       $('#rt-min').textContent = minPlanned;
       $('#rt-today-count').textContent = active.length ? active.length + ' today' : '';
     };
+    const builder = $('#rt-builder');
+    const addStepRow = (nameVal, minVal) => {
+      if (!builder) return;
+      const row = document.createElement('div');
+      row.className = 'rt-b-row';
+      row.innerHTML = `<input class="auth2-input rt-b-name" maxlength="80" placeholder="Step name (e.g. Drink water)" aria-label="Step name"><input class="auth2-input rt-b-min" type="number" min="1" max="600" placeholder="min" aria-label="Minutes"><button type="button" class="m2-del rt-b-del" aria-label="Remove step">✕</button>`;
+      if (nameVal) row.querySelector('.rt-b-name').value = nameVal;
+      if (minVal) row.querySelector('.rt-b-min').value = String(minVal);
+      builder.appendChild(row);
+    };
+    const resetBuilder = () => { if (!builder) return; builder.innerHTML = ''; addStepRow('', 5); addStepRow('', 5); };
+    resetBuilder();
+    if ($('#rt-add-step')) $('#rt-add-step').addEventListener('click', () => addStepRow('', 5));
+    if (builder) builder.addEventListener('click', (ev) => {
+      const d = ev.target.closest('.rt-b-del'); if (!d) return;
+      if (builder.children.length > 1) d.closest('.rt-b-row').remove();
+      else { d.closest('.rt-b-row').querySelector('.rt-b-name').value = ''; }
+    });
     $$('#rt-days input[type="checkbox"]').forEach((cb) => cb.addEventListener('change', () => { const lab = cb.closest('.thm-opt'); if (lab) lab.classList.toggle('on', cb.checked); }));
     $('#rt-form').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const name = $('#rt-name').value.trim(); if (!name) { note('#rt-msg', 'Routine ka naam likho.', 'err'); return; }
       const days = $$('#rt-days input:checked').map((i) => Number(i.value));
       if (!days.length) { note('#rt-msg', 'Kam se kam ek din chuno.', 'err'); return; }
-      const lines = $('#rt-steps').value.split('\n').map((l) => l.trim()).filter(Boolean);
+      const parsed = [];
+      $$('#rt-builder .rt-b-row').forEach((r) => {
+        const sn = r.querySelector('.rt-b-name').value.trim();
+        if (!sn) return;
+        const mn = Math.max(1, Math.min(600, Number(r.querySelector('.rt-b-min').value) || 5));
+        parsed.push({ name: sn.slice(0, 80), minutes: mn });
+      });
+      const bulkEl = $('#rt-steps');
+      if (bulkEl && bulkEl.value.trim()) {
+        bulkEl.value.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
+          const m = line.match(/^(\d+)\s*\|\s*(.+)$/);
+          parsed.push({ name: (m ? m[2] : line).slice(0, 80), minutes: m ? Math.max(1, Math.min(600, Number(m[1]))) : 5 });
+        });
+      }
       try {
         const res = await post('zefox_routines', user, { user_id: user.uid, name: name.slice(0, 60), time_of_day: $('#rt-time').value, days: days, icon: '🔁' });
         const rid = (res && res[0] && res[0].id) || null;
-        if (rid) for (let i = 0; i < lines.length; i++) {
-          const m = lines[i].match(/^(\d+)\s*\|\s*(.+)$/);
-          const minutes = m ? Math.min(600, Number(m[1])) : 5;
-          const sName = (m ? m[2] : lines[i]).slice(0, 80);
-          await post('zefox_routine_steps', user, { user_id: user.uid, routine_id: rid, name: sName, minutes: minutes, position: i }, 'return=minimal');
+        if (rid) for (let i = 0; i < parsed.length; i++) {
+          await post('zefox_routine_steps', user, { user_id: user.uid, routine_id: rid, name: parsed[i].name, minutes: parsed[i].minutes, position: i }, 'return=minimal');
         }
-        $('#rt-form').reset(); $$('#rt-days input').forEach((i) => { i.checked = true; }); $$('#rt-days .thm-opt').forEach((l) => l.classList.add('on'));
+        $('#rt-form').reset(); resetBuilder(); if ($('#rt-bulk')) $('#rt-bulk').open = false;
+        $$('#rt-days input').forEach((i) => { i.checked = true; }); $$('#rt-days .thm-opt').forEach((l) => l.classList.add('on'));
         note('#rt-msg', 'Routine save ho gayi.', 'ok'); load();
       } catch (e) { note('#rt-msg', 'Save nahi hua.', 'err'); }
     });
@@ -782,15 +828,15 @@
     const renderWater = () => {
       $('#sc-water-n').textContent = todayGlasses; $('#sc-water-goal').textContent = goal;
       const n = Math.max(goal, 8);
-      let html = ''; for (let i = 0; i < Math.min(20, n); i++) html += `<button type="button" class="wt-glass${i < todayGlasses ? ' on' : ''}" data-glass="${i + 1}" aria-label="${i + 1} glass${i < todayGlasses ? ' (filled)' : ''}" aria-pressed="${i < todayGlasses}">${i < todayGlasses ? '💧' : '○'}</button>`;
+      const dropOn = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6C12 2.6 5.5 10 5.5 14.8a6.5 6.5 0 0013 0C18.5 10 12 2.6 12 2.6z"/></svg>';
+      const dropOff = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.6C12 2.6 5.5 10 5.5 14.8a6.5 6.5 0 0013 0C18.5 10 12 2.6 12 2.6z"/></svg>';
+      let html = ''; for (let i = 0; i < Math.min(20, n); i++) html += `<button type="button" class="wt-glass${i < todayGlasses ? ' on' : ''}" data-glass="${i + 1}" aria-label="${i + 1} glass${i < todayGlasses ? ' (filled)' : ''}" aria-pressed="${i < todayGlasses}">${i < todayGlasses ? dropOn : dropOff}</button>`;
       wgrid.innerHTML = html;
       const last7 = []; for (let i = 6; i >= 0; i--) last7.push(daysAgo(i));
       $('#sc-water-week').innerHTML = last7.map((d) => { const row = water.find((x) => x.day === d); const g = row ? Number(row.glasses) || 0 : 0; const gl = row && row.goal ? Number(row.goal) : goal; const pct = Math.min(100, Math.round((g / Math.max(1, gl)) * 100)); return `<div title="${d} — ${g}/${gl}" style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="height:44px;width:100%;max-width:18px;border-radius:6px;border:1.5px solid var(--ink);background:var(--sky,#dce9fb);position:relative;overflow:hidden;display:block"><i style="position:absolute;bottom:0;left:0;right:0;height:${pct}%;background:var(--c-accent);display:block"></i></span><small style="font-size:.58rem;color:var(--ink-soft,#5b5b5b)">${d.slice(8)}</small></div>`; }).join('');
     };
-    wgrid.addEventListener('click', async (ev) => {
-      const b = ev.target.closest('[data-glass]'); if (!b) return;
-      const v = Number(b.getAttribute('data-glass'));
-      todayGlasses = todayGlasses === v ? v - 1 : v;
+    const setWater = async (next) => {
+      todayGlasses = Math.max(0, Math.min(20, next));
       try {
         const res = await upsert('zefox_selfcare_water', 'user_id,day', user, { user_id: user.uid, day: todayISO(), glasses: todayGlasses, goal: goal });
         const row = (res && res[0]) || { day: todayISO(), glasses: todayGlasses, goal: goal };
@@ -798,7 +844,14 @@
         if (todayGlasses >= goal) { await award(user, 'water', 5, todayISO()); xpToast(5, 'water goal met'); }
         renderWater();
       } catch (e) { note('#sc-move-msg', 'Water save nahi hua.', 'err'); }
+    };
+    wgrid.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-glass]'); if (!b) return;
+      const v = Number(b.getAttribute('data-glass'));
+      setWater(todayGlasses === v ? v - 1 : v);
     });
+    if ($('#sc-water-dec')) $('#sc-water-dec').addEventListener('click', () => setWater(todayGlasses - 1));
+    if ($('#sc-water-inc')) $('#sc-water-inc').addEventListener('click', () => setWater(todayGlasses + 1));
     $('#sc-water-save').addEventListener('click', async () => {
       goal = Math.max(1, Math.min(20, Number($('#sc-water-goal-in').value) || 8));
       try { const res = await upsert('zefox_selfcare_water', 'user_id,day', user, { user_id: user.uid, day: todayISO(), glasses: todayGlasses, goal: goal }); const row = (res && res[0]) || { day: todayISO(), glasses: todayGlasses, goal: goal }; water = water.filter((x) => x.day !== todayISO()); water.push(row); renderWater(); note('#sc-move-msg', 'Goal save ho gaya.', 'ok'); } catch (e) {}
@@ -811,7 +864,8 @@
     $$('#sc-move-chips [data-kind]').forEach((b) => b.addEventListener('click', () => { $$('#sc-move-chips [data-kind]').forEach((x) => x.classList.toggle('on', x === b)); $('#sc-move-kind').value = b.getAttribute('data-kind'); }));
     $('#sc-move-form').addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      const kind = ($('#sc-move-kind').value || $('#sc-move-chips .on') ? ($('#sc-move-kind').value || 'Walk') : 'Walk').trim().slice(0, 30);
+      const activeChip = $('#sc-move-chips .on');
+      const kind = ($('#sc-move-kind').value.trim() || (activeChip && activeChip.getAttribute('data-kind')) || 'Walk').slice(0, 30);
       const minutes = Number($('#sc-move-min').value); if (!minutes || minutes < 1) { note('#sc-move-msg', 'Minutes likho.', 'err'); return; }
       try {
         const res = await post('zefox_selfcare_movement', user, { user_id: user.uid, day: todayISO(), kind: kind, minutes: Math.min(300, minutes) });
@@ -973,7 +1027,7 @@
           <li>Aaj ka sabse chhota kaam chuno (2 min wala).</li>
           <li>Baaki sab 5 min ke liye side me rakho.</li>
           <li>Wo ek kaam shuru karo — bas shuru.</li></ol>
-          <button type="button" class="btn primary sm" id="tk-reset-done">Done — +10 XP</button>`, 'Emergency Reset');
+          <button type="button" class="btn primary sm" id="tk-reset-done">Done — +10 XP</button>`, 'Calm reset');
         $('#tk-reset-done').addEventListener('click', async () => { await award(user, 'reset-tool', 10, todayISO()); xpToast(10, 'reset done'); note('#tk-sheet-msg', 'Bas — ek chhota step aur. Tum kar loge.', 'ok'); });
       } else if (tool === 'break') {
         openSheet(`<form id="tk-break-form" class="m2-form"><label class="tt-lab">Bada kaam <input class="auth2-input" id="tk-big" maxlength="120" placeholder="e.g. Physics chapter 4 revise karna"></label><button class="auth2-submit" type="submit">Break it down</button></form><div id="tk-break-out" style="margin-top:10px"></div>`, 'This task is too big');
@@ -1016,9 +1070,21 @@
   const shortDate = (d) => { const p = String(d).slice(0, 10).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
   function remindersPage(user) {
     const form = $('#rm-form'); if (!form) return;
-    let rows = [];
+    let rows = [], loaded = false;
     const load = async () => {
-      rows = await get('zefox_reminders?select=*&order=due_date.asc&limit=200', user).catch(() => []) || [];
+      const list = $('#rm-list');
+      if (!loaded && list && !list.children.length) {
+        const em = $('#rm-empty'); if (em) em.hidden = true;
+        list.innerHTML = Q.skeleton(3, 'sk-row');
+      }
+      try {
+        rows = await get('zefox_reminders?select=*&order=due_date.asc&limit=200', user) || [];
+        loaded = true;
+        Q.clearLoadError();
+      } catch (e) {
+        rows = [];
+        Q.showLoadError(load, 'Reminders load nahi hue — internet check karke Retry karo.');
+      }
       render();
     };
     const render = () => {
@@ -1073,20 +1139,24 @@
   /* ====================================================================== */
   function customizePage(user) {
     const grid = $('#thm-grid'); if (!grid) return;
-    const s = Q.settings();
+    let profileName = '';
     const syncUI = () => {
+      const s = Q.settings();
       $$('#thm-grid .thm-card').forEach((c) => c.classList.toggle('on', c.getAttribute('data-theme') === s.theme));
       $$('#thm-style .thm-opt').forEach((b) => b.classList.toggle('on', b.getAttribute('data-style') === s.style));
       $$('#thm-title-font .thm-opt').forEach((b) => b.classList.toggle('on', b.getAttribute('data-font') === s.title_font));
       $$('#thm-bg .thm-swatch').forEach((b) => b.classList.toggle('on', b.getAttribute('data-bg') === s.background));
       $$('#thm-banner .thm-banner-ico').forEach((b) => b.classList.toggle('on', b.getAttribute('data-icon') === s.banner_icon));
       $$('#thm-sections [data-section]').forEach((b) => { const on = s.sections[b.getAttribute('data-section')] !== false; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
-      $('#set-name').value = s.name || '';
+      $('#set-name').value = s.name || profileName || (user && user.displayName) || '';
       $('#set-lang').value = s.language || 'hinglish';
       const snd = $('#set-sound'); snd.classList.toggle('on', s.sound !== false); snd.setAttribute('aria-checked', s.sound !== false ? 'true' : 'false');
       const nOn = Object.keys(s.sections).filter((k) => s.sections[k] !== false).length;
       $('#thm-section-count').textContent = nOn + ' / ' + Object.keys(s.sections).length + ' on';
     };
+    get('zefox_profiles?select=full_name&id=eq.' + encodeURIComponent(user.uid) + '&limit=1', user).then((rows) => {
+      if (rows && rows[0] && rows[0].full_name) { profileName = rows[0].full_name; if (!$('#set-name').value.trim()) syncUI(); }
+    }).catch(() => {});
     const update = (patchObj, msg) => { Q.saveSettings(user, patchObj).then(() => { syncUI(); if (msg) note('#thm-msg', msg, 'ok'); }); };
     grid.addEventListener('click', (ev) => { const c = ev.target.closest('.thm-card'); if (!c) return; update({ theme: c.getAttribute('data-theme') }, 'Theme: ' + c.querySelector('.thm-name').textContent); });
     $('#thm-style').addEventListener('click', (ev) => { const b = ev.target.closest('.thm-opt'); if (b) update({ style: b.getAttribute('data-style') }, 'Style updated.'); });
@@ -1100,22 +1170,40 @@
     });
     $('#thm-sections').addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-section]'); if (!b) return;
-      const key = b.getAttribute('data-section'); const on = s.sections[key] === false; /* flip */
+      const s = Q.settings();
+      const key = b.getAttribute('data-section'); const on = s.sections[key] === false;
       const next = Object.assign({}, s.sections); next[key] = on;
       update({ sections: next }, '');
+    });
+    if ($('#thm-sec-all')) $('#thm-sec-all').addEventListener('click', () => {
+      const next = Object.assign({}, Q.settings().sections);
+      Object.keys(next).forEach((k) => { next[k] = true; });
+      update({ sections: next }, 'All sections enabled.');
+    });
+    if ($('#thm-sec-min')) $('#thm-sec-min').addEventListener('click', () => {
+      const next = Object.assign({}, Q.settings().sections);
+      const off = { home_vision: 1, home_wins: 1, nav_vision: 1, nav_meals: 1, nav_cleaning: 1, nav_selfcare: 1 };
+      Object.keys(next).forEach((k) => { next[k] = !off[k]; });
+      update({ sections: next }, 'Minimal student layout enabled.');
     });
     $('#set-save').addEventListener('click', async () => {
       const name = $('#set-name').value.trim().slice(0, 40);
       const lang = $('#set-lang').value;
       Q.blip();
-      boostToast();
       await Q.saveSettings(user, { name: name, language: lang });
       const g = $('#thm-greeting');
       if (g && g.value.trim()) { try { await upsert('zefox_home_banner', 'user_id', user, { user_id: user.uid, greeting: g.value.trim().slice(0, 60), icon: Q.settings().banner_icon }, 'resolution=merge-duplicates,return=minimal'); } catch (e) {} }
-      note('#set-msg', 'Settings save ho gayi.', 'ok');
-      if (name) { try { await patch('zefox_profiles?id=eq.' + encodeURIComponent(user.uid), user, { full_name: name }); const el = $('#app-user-name'); if (el) el.textContent = name; } catch (e) {} }
+      let profileOk = true;
+      if (name) {
+        try {
+          await patch('zefox_profiles?id=eq.' + encodeURIComponent(user.uid), user, { full_name: name });
+          profileName = name;
+          const el = $('#app-user-name'); if (el) el.textContent = name;
+          const av = $('#app-avatar'); if (av) av.textContent = name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+        } catch (e) { profileOk = false; }
+      }
+      note('#set-msg', profileOk ? 'Settings save ho gayi.' : 'Theme saved, but profile name could not sync — try again.', profileOk ? 'ok' : 'err');
     });
-    function boostToast() { /* tiny visual feedback that sound is on/off */ }
     $('#set-sound').addEventListener('click', () => { const next = Q.settings().sound === false; update({ sound: next }, next ? 'Sound on.' : 'Sound off.'); if (next) Q.blip(); });
     /* backup */
     const bkMsg = (t, tone) => note('#bk-msg', t, tone);
@@ -1158,12 +1246,17 @@
     /* cloud settings win over the local cache */
     get('zefox_theme_settings?select=*&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', user).then((rows) => {
       const r = (rows || [])[0];
-      if (r) Object.assign(s, { theme: r.theme || s.theme, style: r.style || s.style, title_font: r.title_font || s.title_font, background: r.background || s.background, banner_icon: r.banner_icon || s.banner_icon, sections: Object.assign({}, s.sections, r.sections || {}), language: r.language || s.language, sound: r.sound !== false, name: r.name || s.name });
+      const cur = Q.settings();
+      if (r) {
+        Object.assign(cur, { theme: r.theme || cur.theme, style: r.style || cur.style, title_font: r.title_font || cur.title_font, background: r.background || cur.background, banner_icon: r.banner_icon || cur.banner_icon, sections: Object.assign({}, cur.sections, r.sections || {}), language: r.language || cur.language, sound: r.sound !== false, name: r.name || cur.name });
+        if (Q.applyTheme) Q.applyTheme();
+      }
       syncUI();
       $('#app-chips') && Q.applyHeaderChips(user);
     }).catch(() => syncUI());
     syncUI();
-    if (s.name || s.language || s.theme) $('#thm-greeting').placeholder = 'e.g. Ek kadam aur, chalte raho';
+    const cur0 = Q.settings();
+    if (cur0.name || cur0.language || cur0.theme) $('#thm-greeting').placeholder = 'e.g. Ek kadam aur, chalte raho';
   }
 
   /* ====================================================================== */

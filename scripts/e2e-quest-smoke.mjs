@@ -54,17 +54,28 @@ const DB = {
 
 const STUB_FIREBASE = `
 (function(){
+  if (window.firebase) return;
   var listeners = [];
+  var apps = [];
   var user = { uid: '${FAKE_UID}', email: 'e2e@example.com', displayName: 'E2E Tester', emailVerified: true,
     getIdToken: function(){ return Promise.resolve('stub-token'); }, getIdTokenResult: function(){ return Promise.resolve({ claims: { role: 'authenticated' } }); } };
-  function auth(){ return {
+  var authInst = {
     currentUser: user,
     onAuthStateChanged: function(cb){ listeners.push(cb); setTimeout(function(){ cb(user); }, 0); return function(){}; },
     signOut: function(){ return Promise.resolve(); },
     sendEmailVerification: function(){ return Promise.resolve(); },
-  }; }
+  };
+  function auth(){
+    if (!apps.length) throw new Error('Firebase: No Firebase App created');
+    return authInst;
+  }
   auth.EmailAuthProvider = {}; auth.GoogleAuthProvider = {};
-  window.firebase = { initializeApp: function(){}, apps: [1], auth: auth };
+  /* Match real Firebase compat SDK: apps starts EMPTY until initializeApp() is called. */
+  window.firebase = {
+    initializeApp: function(cfg){ if (!apps.length) apps.push(cfg || { name: '[DEFAULT]' }); return apps[0]; },
+    apps: apps,
+    auth: auth,
+  };
 })();`;
 
 const pageErrors = [];
@@ -261,6 +272,14 @@ for (const name of ['calendar', 'goals', 'vision', 'meals', 'routines', 'journal
   await page.waitForTimeout(400);
   const n = await page.locator('#sc-water-n').textContent();
   check('selfcare: tapping a glass updates water count', String(n).trim() === '3', 'water=' + n);
+  await page.locator('#sc-water-inc').click();
+  await page.waitForTimeout(300);
+  const nInc = await page.locator('#sc-water-n').textContent();
+  check('selfcare: +1 water stepper increments count', String(nInc).trim() === '4', 'water=' + nInc);
+  await page.locator('#sc-water-dec').click();
+  await page.waitForTimeout(300);
+  const nDec = await page.locator('#sc-water-n').textContent();
+  check('selfcare: -1 water stepper decrements count', String(nDec).trim() === '3', 'water=' + nDec);
   await page.locator('[data-kind="Yoga"]').click();
   await page.locator('#sc-move-min').fill('45');
   await page.locator('#sc-move-form button[type="submit"]').click();
@@ -293,6 +312,17 @@ for (const name of ['calendar', 'goals', 'vision', 'meals', 'routines', 'journal
   const page = await newPage();
   await page.goto(`http://127.0.0.1:${PORT}/customize.html`, { waitUntil: 'load' });
   await page.waitForTimeout(400);
+  const defTheme = await page.locator('.app-mode').getAttribute('data-theme');
+  check('customize: default theme is zefox-clean', defTheme === 'zefox-clean', 'default=' + defTheme);
+  check('customize: no dead #set-dark switch, plain-text backup warning shown', (await page.locator('#set-dark').count()) === 0 && (await page.locator('.bk-warn').count()) >= 1);
+  await page.locator('#thm-sec-all').click();
+  await page.waitForTimeout(250);
+  const allTxt = await page.locator('#thm-section-count').textContent();
+  check('customize: Show all turns on all 18 sections', /^18\s*\/\s*18/.test((allTxt || '').trim()), 'count=' + allTxt);
+  await page.locator('#thm-sec-min').click();
+  await page.waitForTimeout(250);
+  const minTxt = await page.locator('#thm-section-count').textContent();
+  check('customize: Minimal keeps 12/18 core sections', /^12\s*\/\s*18/.test((minTxt || '').trim()), 'count=' + minTxt);
   await page.locator('#thm-grid .thm-card[data-theme="matcha"]').click();
   await page.waitForTimeout(400);
   const theme = await page.locator('.app-mode').getAttribute('data-theme');
@@ -346,11 +376,15 @@ for (const name of ['calendar', 'goals', 'vision', 'meals', 'routines', 'journal
   await page.goto(`http://127.0.0.1:${PORT}/routines.html`, { waitUntil: 'load' });
   await page.waitForTimeout(400);
   await page.locator('#rt-name').fill('Morning reset');
-  await page.locator('#rt-steps').fill('2 | Drink water\n5 | Wash face');
+  const rows = page.locator('#rt-builder .rt-b-row');
+  await rows.nth(0).locator('.rt-b-name').fill('Drink water');
+  await rows.nth(0).locator('.rt-b-min').fill('2');
+  await rows.nth(1).locator('.rt-b-name').fill('Wash face');
+  await rows.nth(1).locator('.rt-b-min').fill('5');
   await page.locator('#rt-form button[type="submit"]').click();
   await page.waitForTimeout(700);
   const steps = await page.locator('#rt-list .rt-step').count();
-  check('routines: creating a routine saves its steps', steps >= 2, 'steps=' + steps);
+  check('routines: step builder saves its steps', steps >= 2, 'steps=' + steps);
   await page.close();
 }
 {
@@ -405,6 +439,88 @@ for (const name of ['calendar', 'goals', 'vision', 'meals', 'routines', 'journal
   const tiles = await page.locator('#vb-grid .vb-tile').count();
   check('vision: adding a tile adds it to the board', tiles >= 1, 'tiles=' + tiles);
   await page.close();
+}
+
+/* ---------- Step 1 regression checks (real apps:[] boot, profile card, Sunday class, demo reload, DOB max, sample name) ---------- */
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/today.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  const tName = (await page.locator('#today-name').textContent() || '').trim();
+  const tEmail = (await page.locator('#today-email').textContent() || '').trim();
+  const tCourse = (await page.locator('#today-course').textContent() || '').trim();
+  check('today: profile name populated (not dash)', tName === 'E2E Tester', 'name=' + tName);
+  check('today: profile email populated (not dash)', tEmail === 'e2e@example.com', 'email=' + tEmail);
+  check('today: profile course populated (not dash)', tCourse === 'B.Tech', 'course=' + tCourse);
+  const appCount = await page.evaluate(() => window.firebase && window.firebase.apps ? window.firebase.apps.length : 0);
+  check('auth: firebase initialized exactly once from empty apps[]', appCount === 1, 'apps=' + appCount);
+  await page.close();
+}
+{
+  // Seed a Sunday class (day_of_week: 7) and verify it appears in month & day view on a Sunday
+  DB.zefox_timetable_blocks.push({ id: 9991, user_id: FAKE_UID, title: 'Sunday Revision', start_time: '10:00', end_time: '11:00', day_of_week: 7, tint: 'sage' });
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/calendar.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  const hasSunInMonth = (await page.locator('#cal-grid .cal-ev.class', { hasText: 'Sunday Revision' }).count()) >= 4;
+  check('calendar: Sunday class (day_of_week=7) renders in month view', hasSunInMonth, 'found=' + hasSunInMonth);
+  // Click the first visible Sunday cell (every 7th .cal-cell in Mon-first grid)
+  await page.locator('#cal-grid .cal-cell').nth(6).click();
+  await page.locator('#cal-card [data-mode="day"]').click();
+  await page.waitForTimeout(200);
+  const hasSunInDay = (await page.locator('#cal-grid .cal-hour .cal-ev.class', { hasText: 'Sunday Revision' }).count()) >= 1;
+  check('calendar: timed class renders in Day view', hasSunInDay, 'found=' + hasSunInDay);
+  DB.zefox_timetable_blocks = DB.zefox_timetable_blocks.filter((b) => b.id !== 9991);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/demo.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const coldCount = await page.locator('#demo-blocks li').count();
+  const coldErrHidden = await page.locator('#demo-blocks-empty').isHidden();
+  check('demo: cold load renders sample timetable without error', coldCount >= 1 && coldErrHidden, `items=${coldCount} errHidden=${coldErrHidden}`);
+  const bannerTxt = (await page.locator('.demo-banner').textContent() || '').toLowerCase();
+  check('demo: banner honestly states local browser persistence + max 5 habits', bannerTxt.includes('local') && bannerTxt.includes('max 5'), bannerTxt.slice(0, 120));
+  // Reload & corrupted localStorage recovery
+  await page.evaluate(() => localStorage.setItem('zefox_demo_v1', '{broken-json'));
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const reloadCount = await page.locator('#demo-blocks li').count();
+  const reloadErrHidden = await page.locator('#demo-blocks-empty').isHidden();
+  check('demo: reload recovers from corrupt localStorage & renders timetable', reloadCount >= 1 && reloadErrHidden, `items=${reloadCount} errHidden=${reloadErrHidden}`);
+  await page.close();
+}
+{
+  const page = await newPage();
+  await page.goto(`http://127.0.0.1:${PORT}/signup.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(200);
+  const dobMax = await page.locator('#dob').getAttribute('max');
+  const expected = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+  check('signup: DOB max is set dynamically to today', dobMax === expected, `max=${dobMax} expected=${expected}`);
+  await page.close();
+}
+{
+  const indexHtml = await readFile(join(DIST, 'index.html'), 'utf8');
+  const samplesJs = await readFile(join(DIST, 'assets/js/samples.js'), 'utf8');
+  const renderJs = await readFile(join(DIST, 'assets/js/screen-render.js'), 'utf8');
+  check('privacy: no personal Prashant name in landing or sample renderers', !/Prashant/i.test(indexHtml + samplesJs + renderJs));
+}
+
+{
+  const readDist = (f) => readFile(join(DIST, f), 'utf8');
+  const [hab, bud, tt, qst, ins, acc, cust] = await Promise.all([
+    readDist('habits.html'), readDist('budget.html'), readDist('timetable.html'),
+    readDist('quest.html'), readDist('insights.html'), readDist('account.html'), readDist('customize.html'),
+  ]);
+  check('step3: sidebar uses inline SVG icons (no raw emojis in .nav-ico)', !/<span class="nav-ico[^"]*"[^>]*>[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(hab) && /<span class="nav-ico[^"]*"[^>]*><svg /.test(hab));
+  check('step3: habits uses Habit calendar (not Journal calendar)', hab.includes('Habit calendar') && !hab.includes('Journal calendar'));
+  check('step3: budget removes duplicate Where it went headings', bud.includes('By category') && bud.includes('Spending share') && !bud.includes('Where it went'));
+  check('step3: timetable removes roadmap leak and links to Calendar', !tt.includes('come in later steps') && tt.includes('href="calendar.html"'));
+  check('step3: quest uses Calm pause and Let go chip (not Emergency reset / Cancel)', qst.includes('Calm pause (30s)') && !qst.includes('Emergency reset') && qst.includes('>Let go</button>'));
+  check('step3: insights separates Week & report preferences with link to Customize', ins.includes('Week &amp; report preferences') && ins.includes('href="customize.html"'));
+  check('step3: account includes plain-text backup warning', acc.includes('bk-warn') && /not encrypted/i.test(acc));
+  check('step3: customize removes hardcoded Supporting card caption', !cust.includes('>Supporting</b>') && cust.includes('>Card tint</b>'));
 }
 
 check('no uncaught page errors', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));

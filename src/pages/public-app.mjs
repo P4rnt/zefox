@@ -3,39 +3,67 @@ import { publicShell, esc } from '../../scripts/lib/html.mjs';
 
 const SCRIPTS = ['assets/js/site-config.js', 'assets/vendor/firebase-app-compat.js', 'assets/vendor/firebase-auth-compat.js', 'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/quest2.js', 'assets/js/quest-modules.js'];
 
+/* Crisp 14x14 inline SVG glyphs for the sidebar & mobile sheet (never render OS-missing emoji boxes). */
+const NAV_ICONS = {
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  quest: '<path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/>',
+  progress: '<path d="M4 19h16M7 15l3-4 3 2 4-6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  quests: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
+  goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  routines: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>',
+  habits: '<path d="M12 22v-9"/><path d="M12 13C12 8 16 5 20 5c0 4-3 8-8 8z"/><path d="M12 15C12 11 8 8 4 8c0 4 3 7 8 7z"/>',
+  timetable: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
+  tasks: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  budget: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>',
+  meals: '<path d="M4 11h16a8 8 0 01-16 0zM8 7v1M12 6v2M16 7v1"/>',
+  cleaning: '<path d="M12 3v9M5 12h14l-1.5 9h-11L5 12z"/>',
+  selfcare: '<path d="M12 21s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.4-7 10-7 10z"/>',
+  journal: '<path d="M5 4h11a3 3 0 013 3v13H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 4v16M11 9h5M11 13h4"/>',
+  vision: '<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="10" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="16" width="8" height="4" rx="1.5"/>',
+  focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+  study: '<path d="M2 6a2 2 0 012-2h6a3 3 0 013 3v12a2 2 0 00-2-2H4a2 2 0 01-2-2V6z"/><path d="M22 6a2 2 0 00-2-2h-6a3 3 0 00-3 3v12a2 2 0 012-2h7a2 2 0 002-2V6z"/>',
+  attendance: '<path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+  insights: '<path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/>',
+  toolkit: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/>',
+  reminders: '<path d="M18 16v-5a6 6 0 10-12 0v5l-2 2h16l-2-2z"/><path d="M10 20a2 2 0 004 0"/>',
+  customize: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9c.2.6.8 1 1.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/>',
+};
+const navSvg = (key) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[key] || NAV_ICONS.today}</svg>`;
+
 /* Step 20: sidebar with per-icon colours (--ic-1..8) and labelled groups.
    `section` matches a toggle key in Customize (zefox_theme_settings.sections) — quest2.js hides disabled ones. */
 const NAV_GROUPS = [
   { label: 'Today', items: [
-    { key: 'today', href: 'today.html', label: 'Today', emoji: '\u2b50', ic: 1 },
-    { key: 'quest', href: 'quest.html', label: 'Quest home', emoji: '\ud83e\udde0', ic: 6 },
-    { key: 'progress', href: 'progress.html', label: 'Progress', emoji: '\ud83d\udcc8', ic: 3 },
+    { key: 'today', href: 'today.html', label: 'Today', ic: 1 },
+    { key: 'quest', href: 'quest.html', label: 'Quest home', ic: 6 },
+    { key: 'progress', href: 'progress.html', label: 'Progress', ic: 3 },
   ] },
   { label: 'Plan', items: [
-    { key: 'calendar', href: 'calendar.html', label: 'Calendar', emoji: '\ud83d\udcc5', ic: 2, section: 'nav_calendar' },
-    { key: 'quests', href: 'quests.html', label: 'Quests', emoji: '\u2705', ic: 4 },
-    { key: 'goals', href: 'goals.html', label: 'Goals', emoji: '\ud83c\udfaf', ic: 1, section: 'nav_goals' },
-    { key: 'routines', href: 'routines.html', label: 'Routines', emoji: '\ud83d\udd01', ic: 5, section: 'nav_routines' },
-    { key: 'habits', href: 'habits.html', label: 'Habits', emoji: '\ud83c\udf31', ic: 6 },
-    { key: 'timetable', href: 'timetable.html', label: 'Timetable', emoji: '\ud83d\uddd3', ic: 7 },
-    { key: 'tasks', href: 'tasks.html', label: 'Tasks', emoji: '\ud83d\udccb', ic: 8 },
+    { key: 'calendar', href: 'calendar.html', label: 'Calendar', ic: 2, section: 'nav_calendar' },
+    { key: 'quests', href: 'quests.html', label: 'Quests', ic: 4 },
+    { key: 'goals', href: 'goals.html', label: 'Goals', ic: 1, section: 'nav_goals' },
+    { key: 'routines', href: 'routines.html', label: 'Routines', ic: 5, section: 'nav_routines' },
+    { key: 'habits', href: 'habits.html', label: 'Habits', ic: 6 },
+    { key: 'timetable', href: 'timetable.html', label: 'Timetable', ic: 7 },
+    { key: 'tasks', href: 'tasks.html', label: 'Tasks', ic: 8 },
   ] },
   { label: 'Life', items: [
-    { key: 'budget', href: 'budget.html', label: 'Budget', emoji: '\ud83d\udcb0', ic: 5 },
-    { key: 'meals', href: 'meals.html', label: 'Meals', emoji: '\ud83c\udf5c', ic: 2, section: 'nav_meals' },
-    { key: 'cleaning', href: 'cleaning.html', label: 'Cleaning', emoji: '\ud83e\uddf9', ic: 8, section: 'nav_cleaning' },
-    { key: 'selfcare', href: 'selfcare.html', label: 'Self-care', emoji: '\ud83c\udf3f', ic: 4, section: 'nav_selfcare' },
-    { key: 'journal', href: 'journal.html', label: 'Journal', emoji: '\ud83d\udcd4', ic: 3, section: 'nav_journal' },
-    { key: 'vision', href: 'vision.html', label: 'Vision board', emoji: '\ud83c\udf08', ic: 7, section: 'nav_vision' },
+    { key: 'budget', href: 'budget.html', label: 'Budget', ic: 5 },
+    { key: 'meals', href: 'meals.html', label: 'Meals', ic: 2, section: 'nav_meals' },
+    { key: 'cleaning', href: 'cleaning.html', label: 'Cleaning', ic: 8, section: 'nav_cleaning' },
+    { key: 'selfcare', href: 'selfcare.html', label: 'Self-care', ic: 4, section: 'nav_selfcare' },
+    { key: 'journal', href: 'journal.html', label: 'Journal', ic: 3, section: 'nav_journal' },
+    { key: 'vision', href: 'vision.html', label: 'Vision board', ic: 7, section: 'nav_vision' },
   ] },
   { label: 'Focus & admin', items: [
-    { key: 'focus', href: 'focus.html', label: 'Focus timer', emoji: '\u23f1\ufe0f', ic: 2 },
-    { key: 'study', href: 'study.html', label: 'Study timer', emoji: '\ud83d\udcd6', ic: 6 },
-    { key: 'attendance', href: 'attendance.html', label: 'Attendance', emoji: '\ud83c\udf93', ic: 8 },
-    { key: 'insights', href: 'insights.html', label: 'Insights', emoji: '\ud83d\udd0d', ic: 3 },
-    { key: 'toolkit', href: 'toolkit.html', label: 'Toolkit', emoji: '\ud83e\uddf0', ic: 1, section: 'nav_toolkit' },
-    { key: 'reminders', href: 'reminders.html', label: 'Reminders', emoji: '\ud83d\udd14', ic: 4 },
-    { key: 'customize', href: 'customize.html', label: 'Customize', emoji: '\ud83c\udfa8', ic: 5 },
+    { key: 'focus', href: 'focus.html', label: 'Focus timer', ic: 2 },
+    { key: 'study', href: 'study.html', label: 'Study timer', ic: 6 },
+    { key: 'attendance', href: 'attendance.html', label: 'Attendance', ic: 8 },
+    { key: 'insights', href: 'insights.html', label: 'Insights', ic: 3 },
+    { key: 'toolkit', href: 'toolkit.html', label: 'Toolkit', ic: 1, section: 'nav_toolkit' },
+    { key: 'reminders', href: 'reminders.html', label: 'Reminders', ic: 4 },
+    { key: 'customize', href: 'customize.html', label: 'Customize', ic: 5 },
   ] },
 ];
 
@@ -60,7 +88,7 @@ export function buildOnboardingClassic() {
 
           <!-- step 2: date of birth -->
           <div class="onb-step" data-step="2">
-            <div class="auth2-inputwrap"><input class="auth2-input" id="onb-dob" type="date" max="2026-12-16" aria-label="Date of birth"></div>
+            <div class="auth2-inputwrap"><input class="auth2-input" id="onb-dob" type="date" aria-label="Date of birth"></div>
             <div class="age-result" id="onb-age-result" hidden role="status" aria-live="polite"></div>
             <label class="auth2-checkrow" id="onb-minor-row" hidden>
               <input type="checkbox" id="onb-minor-ack">
@@ -127,10 +155,31 @@ export function buildOnboardingClassic() {
 }
 
 /* ---------- APP SHELL (signed-in area) ---------- */
+const BOTTOM_TAB_MAP = {
+  today: 'today',
+  quest: 'quest', quests: 'quest', progress: 'quest',
+  study: 'study', focus: 'study',
+  community: 'community',
+};
 export function appShell({ title, page, heading, sub, body, active = 'today', extraScripts = [] }) {
+  const bottomActive = BOTTOM_TAB_MAP[active] || 'menu';
   return publicShell({
     title, description: 'Personal Life OS — your space.', page, bodyClass: 'public-body app-mode',
+    active: bottomActive, appMode: true,
     main: `
+  <div class="and-appbar" id="and-appbar">
+    <a class="and-appbar-brand" href="today.html" aria-label="Personal Life OS Today">
+      <img src="assets/img/android/android-icon-192.png" alt="" width="30" height="30" loading="eager" decoding="async">
+      <span class="and-appbar-title" id="and-appbar-title">${esc(title)}</span>
+    </a>
+    <div class="and-appbar-actions">
+      <a class="and-appbar-av" id="and-appbar-av" href="account.html" aria-label="Account and data">OS</a>
+      <button type="button" class="and-appbar-menu" id="and-appbar-menu" aria-label="Open all pages" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="app-side-scrim" id="app-side-scrim" hidden></div>
   <div class="app-wrap">
     <aside class="app-side" aria-label="App navigation">
       <a class="app-side-brand" href="index.html" aria-label="Personal Life OS home">
@@ -143,7 +192,7 @@ export function appShell({ title, page, heading, sub, body, active = 'today', ex
       </div>
       <div class="app-nav">
         ${NAV_GROUPS.map((g) => `<span class="nav-group">${g.label}</span>
-        ${g.items.map((it) => `<a href="${it.href}" data-nav="${it.key}"${it.section ? ` data-section="${it.section}"` : ''} class="${active === it.key ? 'on' : ''}"><span class="nav-ico i${it.ic}" aria-hidden="true">${it.emoji}</span><span class="nav-txt">${it.label}</span></a>`).join('\n        ')}`).join('\n        ')}
+        ${g.items.map((it) => `<a href="${it.href}" data-nav="${it.key}"${it.section ? ` data-section="${it.section}"` : ''} class="${active === it.key ? 'on' : ''}"><span class="nav-ico i${it.ic}" aria-hidden="true">${navSvg(it.key)}</span><span class="nav-txt">${it.label}</span></a>`).join('\n        ')}`).join('\n        ')}
       </div>
       <div class="app-side-foot">
         <a href="community.html">Study community</a>
@@ -283,7 +332,7 @@ export function buildTimetable() {
           <section class="lite-card tt-goals">
             <div class="app-card-head"><h3>Goals this week</h3><a class="app-count link" href="onboarding.html?edit=1">Edit goal</a></div>
             <p class="tt-goal-line" id="tt-goal">—</p>
-            <p class="auth2-fine" style="text-align:left;margin-top:6px">A calendar view and drag-and-drop come in later steps. You can edit every block here today.</p>
+            <p class="auth2-fine" style="text-align:left;margin-top:6px">These blocks appear automatically in <a href="today.html">Today</a> and <a href="calendar.html">Calendar</a> alongside your quests and bills. Edit or remove any block here.</p>
           </section>
         </aside>
       </div>`;
@@ -298,7 +347,7 @@ export function buildTasks() {
   const body = `
       <div class="app-grid">
         <section class="lite-card app-card" id="card-tasks">
-          <div class="app-card-head"><h3>All tasks</h3><span class="app-count" id="tasks-count"></span></div>
+          <div class="app-card-head"><h3>All tasks</h3><div class="row" style="gap:10px;align-items:baseline"><span class="app-count" id="tasks-count"></span><a class="app-count link" href="quests.html">Quest Top 3 →</a></div></div>
           <form class="app-add" id="task-form" novalidate>
             <input class="auth2-input" id="task-title" type="text" placeholder="Add a task — e.g. Revise Thermo unit 3" maxlength="200" aria-label="Task title" autocomplete="off">
             <input class="auth2-input t-date" id="task-due" type="date" aria-label="Due date">
@@ -421,7 +470,7 @@ export function buildHabits() {
 
       <section class="lite-card hb-cal-card">
         <div class="hb-cal-head">
-          <h3>Journal calendar</h3>
+          <h3>Habit calendar</h3>
           <div class="hb-cal-nav">
             <button type="button" class="hb-cal-btn" id="hb-prev" aria-label="Previous month">←</button>
             <span class="hb-cal-month" id="hb-month">—</span>
@@ -557,7 +606,7 @@ export function buildBudget() {
         </section>
 
         <section class="lite-card bg-card">
-          <div class="app-card-head"><h3>Where it went</h3></div>
+          <div class="app-card-head"><h3>By category</h3></div>
           <ul class="bg-bars" id="bg-bars"></ul>
           <p class="app-empty" id="bg-bars-empty">No spending to break down yet.</p>
         </section>
@@ -577,7 +626,7 @@ function budgetExtrasHTML() {
   return `
       <div class="m2-stats" id="bgx-stats">
         <div class="m2-stat"><b id="bgx-in">₹0</b><span>money in (this month)</span></div>
-        <div class="m2-stat"><b id="bgx-bills">₹0</b><span>bills due (this month)</span></div>
+        <a class="m2-stat" href="reminders.html" style="text-decoration:none;color:inherit"><b id="bgx-bills">₹0</b><span>bills due · view reminders →</span></a>
         <div class="m2-stat"><b id="bgx-spent">₹0</b><span>spent (this month)</span></div>
         <div class="m2-stat"><b id="bgx-left">₹0</b><span>left (in − out)</span></div>
       </div>
@@ -600,7 +649,7 @@ function budgetExtrasHTML() {
         </section>
 
         <section class="lite-card bg-card">
-          <div class="app-card-head"><h3>Where it went</h3><span class="app-count" id="bgx-donut-count"></span></div>
+          <div class="app-card-head"><h3>Spending share</h3><span class="app-count" id="bgx-donut-count"></span></div>
           <div class="bg-donut" id="bgx-donut"><span><b id="bgx-donut-total">₹0</b><small>spent</small></span></div>
           <div id="bgx-donut-cats"></div>
           <div class="bg-legend" id="bgx-donut-legend"></div>
@@ -659,18 +708,18 @@ export function buildInsights() {
         </section>
 
         <section class="lite-card in-card">
-          <div class="app-card-head"><h3>Settings</h3></div>
+          <div class="app-card-head"><h3>Week &amp; report preferences</h3><a class="app-count link" href="customize.html">Customize app →</a></div>
           <form id="in-settings" novalidate>
             <label class="in-lab" for="in-weekstart">Week starts on</label>
             <select class="auth2-input" id="in-weekstart">
               <option value="1">Monday</option>
               <option value="0">Sunday</option>
             </select>
-            <span class="in-lab">Modules I use</span>
+            <span class="in-lab">Areas shown in summary</span>
             <div class="in-mods" id="in-mods">
               ${mods.map(([id, label]) => `<label class="in-mod"><input type="checkbox" value="${id}" checked><span>${label}</span></label>`).join('')}
             </div>
-            <button class="auth2-submit" type="submit">Save settings</button>
+            <button class="auth2-submit" type="submit">Save preferences</button>
           </form>
           <p class="auth2-note" id="in-msg" role="status" aria-live="polite" hidden></p>
         </section>
@@ -696,6 +745,7 @@ export function buildAccount() {
             <li><b>Consents</b> — what you agreed to and when</li>
           </ul>
           <button class="auth2-submit" type="button" id="ac-export">Download my data (JSON)</button>
+          <p class="bk-warn" role="note"><b>Plain-text file:</b> this export is not encrypted and contains your private profile, journal and budget entries. Store it safely and do not share it publicly.</p>
           <p class="auth2-note" id="ac-export-msg" role="status" aria-live="polite" hidden></p>
           <p class="auth2-fine" style="text-align:left">The file is created on your device from your own data — nothing is emailed anywhere.</p>
         </section>

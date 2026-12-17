@@ -49,7 +49,7 @@
     try { return window.LIFEOS_RENDER.renderPhone(d); } catch (e) { return '<div class="ph-note" style="padding:16px">Preview loading…</div>'; }
   }
 
-  /* ---------- navbar ---------- */
+  /* ---------- navbar + mobile drawer (X button, backdrop, Escape, scroll lock) ---------- */
   function initNav() {
     const nav = $('#pnav'); const burger = $('#pnav-burger'); const links = $('#pnav-links');
     if (nav) {
@@ -57,11 +57,49 @@
       onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
     }
     if (burger && links) {
-      burger.addEventListener('click', () => {
-        const open = links.classList.toggle('open');
+      let backdrop = $('#pnav-backdrop');
+      if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'pnav-backdrop';
+        backdrop.className = 'pnav-backdrop';
+        backdrop.hidden = true;
+        document.body.appendChild(backdrop);
+      }
+      let head = links.querySelector('.pnav-drawer-head');
+      if (!head) {
+        head = document.createElement('div');
+        head.className = 'pnav-drawer-head';
+        head.innerHTML = '<b>Menu</b><button type="button" class="pnav-drawer-x" aria-label="Close menu">×</button>';
+        links.insertBefore(head, links.firstChild);
+      }
+      const closeBtn = head.querySelector('.pnav-drawer-x');
+      let prevOverflow = '';
+      const setOpen = (open, restoreFocus) => {
+        const wasOpen = links.classList.contains('open');
+        if (open === wasOpen) return;
+        links.classList.toggle('open', open);
+        backdrop.hidden = !open;
         burger.setAttribute('aria-expanded', String(open));
-      });
-      links.addEventListener('click', (e) => { if (e.target.tagName === 'A') { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); } });
+        burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        if (open) {
+          prevOverflow = document.body.style.overflow;
+          document.body.style.overflow = 'hidden';
+          if (closeBtn) closeBtn.focus();
+        } else {
+          document.body.style.overflow = prevOverflow;
+          if (restoreFocus) burger.focus();
+        }
+      };
+      burger.addEventListener('click', () => setOpen(!links.classList.contains('open'), false));
+      if (closeBtn) closeBtn.addEventListener('click', () => setOpen(false, true));
+      backdrop.addEventListener('click', () => setOpen(false, true));
+      links.addEventListener('click', (e) => { if (e.target.closest('a[href]')) setOpen(false, false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && links.classList.contains('open')) setOpen(false, true); });
+      window.addEventListener('resize', () => {
+        if (links.classList.contains('open') && window.innerWidth > 1000 && document.documentElement.getAttribute('data-design') !== 'android') {
+          setOpen(false, false);
+        }
+      }, { passive: true });
     }
   }
 

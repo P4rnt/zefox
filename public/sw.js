@@ -4,7 +4,7 @@
    - Static assets: stale-while-revalidate (fast paint, refresh in background).
    - API calls (Supabase / Firebase / Edge Functions): never cached — network only.
    Bump CACHE whenever the precache list or strategy changes. */
-const CACHE = 'zefox-pwa-v8';
+const CACHE = 'zefox-pwa-v13';
 const OFFLINE = 'offline.html';
 
 /* App shell: public + signed-in pages that make sense to open offline. */

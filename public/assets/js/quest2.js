@@ -25,7 +25,19 @@
   /* ---------- auth + REST ---------- */
   function auth() {
     try {
-      if (!window.firebase || !(window.firebase.apps && window.firebase.apps.length)) return null;
+      if (typeof window.LIFEOS_GET_AUTH === 'function') {
+        const shared = window.LIFEOS_GET_AUTH();
+        if (shared) return shared;
+      }
+      if (!window.firebase) return null;
+      if (!(window.firebase.apps && window.firebase.apps.length)) {
+        const FB = CFG.firebase || {};
+        if (!(FB.apiKey && FB.projectId)) return null;
+        window.firebase.initializeApp({
+          apiKey: FB.apiKey, authDomain: FB.authDomain, projectId: FB.projectId,
+          storageBucket: FB.storageBucket, messagingSenderId: FB.messagingSenderId, appId: FB.appId,
+        });
+      }
       return window.firebase.auth();
     } catch (e) { return null; }
   }
@@ -94,31 +106,33 @@
   const DEFAULT_SECTIONS = {
     home_missions: true, home_checkin: true, home_top3: true, home_braindump: true, home_plan: true,
     home_xp: true, home_vision: true, home_reminders: true, home_wins: true,
-    nav_calendar: true, nav_goals: true, nav_vision: true, nav_meals: true, nav_routines: true,
-    nav_journal: true, nav_cleaning: true, nav_selfcare: true, nav_toolkit: true,
+    nav_calendar: true, nav_goals: true, nav_vision: false, nav_meals: false, nav_routines: true,
+    nav_journal: true, nav_cleaning: false, nav_selfcare: false, nav_toolkit: true,
   };
   const DEFAULT_SETTINGS = {
-    theme: 'lavender-cloud', style: 'soft', title_font: 'display', background: 'plain', banner_icon: '🌙',
-    sections: DEFAULT_SECTIONS, language: 'hinglish', currency: 'INR', sound: true, name: '',
+    theme: 'zefox-clean', style: 'soft', title_font: 'display', background: 'plain', banner_icon: '🌙',
+    sections: Object.assign({}, DEFAULT_SECTIONS), language: 'hinglish', currency: 'INR', sound: true, name: '',
   };
   let settings = Object.assign({}, DEFAULT_SETTINGS);
   try { const raw = localStorage.getItem(LS_KEY); if (raw) Object.assign(settings, JSON.parse(raw) || {}); } catch (e) {}
   settings.sections = Object.assign({}, DEFAULT_SECTIONS, settings.sections || {});
 
   const THEME_FALLBACK = {
-    'lavender-cloud': ['#e5e0fb', '#dce9fb', '#7c66e0'], blossom: ['#f9d0e2', '#f9d9e1', '#d9558f'],
-    'powder-blue': ['#cfe2fb', '#e3f0ff', '#3f7dd9'], matcha: ['#d2ead8', '#e3f1e4', '#3f8f5f'],
-    butter: ['#fbe9a6', '#fbe0c6', '#c98a12'], mocha: ['#e2cfbd', '#eeded1', '#8a5a3c'],
-    cherry: ['#fbd2d2', '#fde3e3', '#d43c3c'], 'grape-classic': ['#d9d3fb', '#e8ddff', '#6c4ad6'],
+    'zefox-clean': ['#fbe9a6', '#f6efdf', '#141414', '#fdf9f0'],
+    'lavender-cloud': ['#e5e0fb', '#dce9fb', '#7c66e0', '#ffffff'], blossom: ['#f9d0e2', '#f9d9e1', '#d9558f', '#ffffff'],
+    'powder-blue': ['#cfe2fb', '#e3f0ff', '#3f7dd9', '#ffffff'], matcha: ['#d2ead8', '#e3f1e4', '#3f8f5f', '#ffffff'],
+    butter: ['#fbe9a6', '#fbe0c6', '#c98a12', '#141414'], mocha: ['#e2cfbd', '#eeded1', '#8a5a3c', '#ffffff'],
+    cherry: ['#fbd2d2', '#fde3e3', '#d43c3c', '#ffffff'], 'grape-classic': ['#d9d3fb', '#e8ddff', '#6c4ad6', '#ffffff'],
   };
   function applyTheme() {
     const root = document.querySelector('.app-mode') || document.body;
-    root.setAttribute('data-theme', settings.theme || 'lavender-cloud');
+    const themeKey = settings.theme && THEME_FALLBACK[settings.theme] ? settings.theme : 'zefox-clean';
+    root.setAttribute('data-theme', themeKey);
     root.setAttribute('data-style', settings.style || 'soft');
     root.setAttribute('data-bg', settings.background || 'plain');
     const f = document.documentElement.style;
-    const t = THEME_FALLBACK[settings.theme] || THEME_FALLBACK['lavender-cloud'];
-    f.setProperty('--c-secondary', t[0]); f.setProperty('--c-tertiary', t[1]); f.setProperty('--c-accent', t[2]);
+    const t = THEME_FALLBACK[themeKey];
+    f.setProperty('--c-secondary', t[0]); f.setProperty('--c-tertiary', t[1]); f.setProperty('--c-accent', t[2]); f.setProperty('--c-accent-ink', t[3]);
     const fonts = { display: "'Archivo Black', system-ui, sans-serif", serif: "Georgia, 'Times New Roman', serif", sans: "system-ui, -apple-system, 'Segoe UI', sans-serif", mono: "ui-monospace, 'SF Mono', Menlo, monospace" };
     f.setProperty('--font-display', fonts[settings.title_font] || fonts.display);
     /* section toggles: hide disabled home blocks + sidebar links */
@@ -133,7 +147,17 @@
     applyHomeBanner();
   }
   function applyHomeBanner() {
-    const ico = $('#q-hero-ico'); if (ico) ico.textContent = settings.banner_icon || '🌙';
+    const ico = $('#q-hero-ico');
+    if (ico) {
+      const bi = settings.banner_icon || '🌙';
+      const svgMap = {
+        '🌙': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>',
+        '✨': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>',
+        '⭐': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>',
+      };
+      if (svgMap[bi]) ico.innerHTML = svgMap[bi];
+      else ico.textContent = bi;
+    }
     const g = $('#q-hero-greet');
     if (g) { const custom = g.getAttribute('data-custom'); if (custom) g.textContent = custom; }
   }
@@ -199,11 +223,17 @@
       const streak = CORE.streakFromDays ? CORE.streakFromDays(days, todayISO()) : 0;
       const today = todayISO();
       const due = (reminders || []).filter((r) => r.due_date && r.due_date <= addDays(today, 7)).length;
+      const CHIP_ICO = {
+        streak: '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2s.5 3.5-2 6c-1.8 1.8-4.5 3.2-4.5 7a6 6 0 0012 0c0-4.5-3.2-8.2-5.5-13z"/></svg>',
+        coins: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/></svg>',
+        star: '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.2L21 10.5l-5.2 4.1L17.4 21 12 17.4 6.6 21l1.6-6.4L3 10.5l6.6-2.3L12 2z"/></svg>',
+        bell: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 16v-5a6 6 0 10-12 0v5l-2 2h16l-2-2z"/><path d="M10 20a2 2 0 004 0"/></svg>',
+      };
       box.innerHTML =
-        `<a class="hchip" href="progress.html" title="Day streak — do something small today"><i class="i1">🔥</i>${streak}</a>` +
-        `<a class="hchip" href="toolkit.html" title="Coins — from XP, motivational only, no money value"><i class="i2">🪙</i>${coins}</a>` +
-        `<a class="hchip" href="progress.html" title="Level ${lvl.level}"><i class="i3">★</i>L${lvl.level}</a>` +
-        `<a class="hchip" href="reminders.html" title="Reminders due in the next 7 days"><i class="i4">🔔</i>${due}</a>`;
+        `<a class="hchip" href="progress.html" title="Day streak — do something small today"><i class="i1">${CHIP_ICO.streak}</i>${streak}</a>` +
+        `<a class="hchip" href="toolkit.html" title="Coins — from XP, motivational only, no money value"><i class="i2">${CHIP_ICO.coins}</i>${coins}</a>` +
+        `<a class="hchip" href="progress.html" title="Level ${lvl.level}"><i class="i3">${CHIP_ICO.star}</i>L${lvl.level}</a>` +
+        `<a class="hchip" href="reminders.html" title="Reminders due in the next 7 days"><i class="i4">${CHIP_ICO.bell}</i>${due}</a>`;
     } catch (e) { box.innerHTML = ''; }
   }
 
@@ -260,23 +290,70 @@
   }
   const catColors = { food: '#e8896b', travel: '#6f9ceb', stationery: '#9b86e8', recharge: '#4fb383', fun: '#e7b23c', health: '#d9739a', other: '#4aa8b8' };
 
+  /* ---------- shared loading skeleton + non-blocking retry banner ---------- */
+  function skeleton(count, cls) {
+    let out = '';
+    for (let i = 0; i < (count || 3); i++) out += `<div class="sk-pulse ${cls || 'sk-line'}" aria-hidden="true"></div>`;
+    return out;
+  }
+  function showLoadError(retryFn, msg) {
+    const host = $('.app-main'); if (!host) return;
+    let bar = $('#app-net-err');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'app-net-err';
+      bar.className = 'app-net-err';
+      bar.setAttribute('role', 'alert');
+      const head = $('.app-head', host);
+      if (head && head.nextSibling) host.insertBefore(bar, head.nextSibling);
+      else host.insertBefore(bar, host.firstChild);
+    }
+    bar.innerHTML = `<span>${esc(msg || 'Data load nahi hua — internet check karke dubara try karo.')}</span><button type="button" class="btn sm" id="app-net-retry">Retry</button>`;
+    bar.hidden = false;
+    const btn = $('#app-net-retry', bar);
+    if (btn) btn.onclick = () => {
+      bar.hidden = true;
+      if (typeof retryFn === 'function') retryFn();
+      else location.reload();
+    };
+  }
+  function clearLoadError() {
+    const bar = $('#app-net-err');
+    if (bar) bar.hidden = true;
+  }
+
   /* ---------- boot: run on every signed-in page ---------- */
   function boot() {
     applyTheme();
-    const a = auth();
-    if (!a) return;
-    a.onAuthStateChanged((user) => {
-      if (!user) return;
+    let settingsBound = false;
+    const start = (user) => {
       loadSettings(user);
       loadBanner(user);
-      document.addEventListener('zefox:settings-changed', () => applyHeaderChips(user));
+      if (!settingsBound) {
+        settingsBound = true;
+        document.addEventListener('zefox:settings-changed', () => {
+          const cur = (auth() && auth().currentUser) || user;
+          if (cur) applyHeaderChips(cur);
+        });
+      }
+    };
+    if (typeof window.LIFEOS_ON_AUTH === 'function') { window.LIFEOS_ON_AUTH(start); return; }
+    const a = auth();
+    if (!a) return;
+    let bootedUid = null;
+    a.onAuthStateChanged((user) => {
+      if (!user) { bootedUid = null; return; }
+      if (bootedUid === user.uid) return;
+      bootedUid = user.uid;
+      start(user);
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 
   window.ZefoxQ2 = {
     CFG, CORE, $, $$, esc, pad, iso, todayISO, addDays, dayOfWeek, fmtTime, fmt12, fmtDate, fmtDateLong, money, monthStart, daysAgo,
     auth, headers, api, get, post, patch, del, note, award, toast, xpToast, blip,
+    skeleton, showLoadError, clearLoadError,
     settings: () => settings, applyTheme, loadSettings, saveSettings, loadBanner, applyHeaderChips,
     buildBackup, restoreBackup, barList, catColors,
   };

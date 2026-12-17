@@ -9,6 +9,10 @@
 
   function authApi() {
     try {
+      if (typeof window.LIFEOS_GET_AUTH === 'function') {
+        const shared = window.LIFEOS_GET_AUTH();
+        if (shared) return shared;
+      }
       if (!window.firebase || !(window.firebase.apps && window.firebase.apps.length)) return null;
       return window.firebase.auth();
     } catch (e) { return null; }

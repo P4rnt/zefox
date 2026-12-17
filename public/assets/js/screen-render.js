@@ -222,7 +222,7 @@
   function renderSettings(d) {
     return `
       <div class="ph-head"><span class="ph-k">${esc(d.screenId)} · SETTINGS</span><span class="ph-k">PROFILE</span></div>
-      <div class="ph-profile"><div class="ph-avatar" style="background:${TINTS[d.tint]}">PK</div><div><b>Prashant Kumar</b><span>prashant@example.com · Asia/Kolkata</span></div></div>
+      <div class="ph-profile"><div class="ph-avatar" style="background:${TINTS[d.tint]}">AS</div><div><b>Aarav Sharma</b><span>aarav@example.com · Asia/Kolkata</span></div></div>
       <div class="ph-block">
         ${d.rows.map(([k, v]) => `<div class="ph-setrow"><b>${esc(k)}</b><span>${esc(v)} ›</span></div>`).join('')}
       </div>`;

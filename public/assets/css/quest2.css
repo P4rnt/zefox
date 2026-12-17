@@ -3,7 +3,8 @@
    (tokens in tokens.css: --ratio-* + --c-*). Themes below only re-map those four roles.
    Per-icon palette: --ic-1..--ic-8 (tokens.css) — sidebar/card icons each get their own hue. */
 
-/* ---------- 8 theme presets (base / secondary / tertiary / accent) ---------- */
+/* ---------- 9 theme presets (base / secondary / tertiary / accent) ---------- */
+.app-mode[data-theme="zefox-clean"]    { --c-secondary: #fbe9a6; --c-tertiary: #f6efdf; --c-accent: #141414; --c-accent-soft: #fff6d1; --c-accent-ink: #fdf9f0; }
 .app-mode[data-theme="lavender-cloud"] { --c-secondary: #e5e0fb; --c-tertiary: #dce9fb; --c-accent: #7c66e0; --c-accent-soft: #efeaff; --c-accent-ink: #fff; }
 .app-mode[data-theme="blossom"]        { --c-secondary: #f9d0e2; --c-tertiary: #f9d9e1; --c-accent: #d9558f; --c-accent-soft: #ffe6f0; --c-accent-ink: #fff; }
 .app-mode[data-theme="powder-blue"]    { --c-secondary: #cfe2fb; --c-tertiary: #e3f0ff; --c-accent: #3f7dd9; --c-accent-soft: #e6f1ff; --c-accent-ink: #fff; }
@@ -33,7 +34,7 @@
 .thm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .thm-card { text-align: left; cursor: pointer; border: 2px solid var(--ink); border-radius: 18px; background: #fff; padding: 12px; box-shadow: 4px 4px 0 var(--line, #e3dcca); font: inherit; color: inherit; }
 .thm-card:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--line, #e3dcca); }
-.thm-card.on { outline: 3px solid var(--focus); outline-offset: 2px; }
+.thm-card.on { outline: 3px solid var(--c-accent, var(--ink)); outline-offset: 2px; }
 .thm-preview { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .thm-preview b { display: block; border-radius: 10px; padding: 8px 10px; font-size: .8rem; font-weight: 700; border: 1.5px solid rgba(20, 20, 20, .18); }
 .thm-strips { display: flex; gap: 5px; }
@@ -126,8 +127,8 @@
 .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .cal-nav { display: flex; align-items: center; gap: 6px; }
 .cal-month { font-weight: 800; font-size: 1.05rem; min-width: 150px; text-align: center; }
-.cal-modes { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
-.cal-modes button { border: 0; background: #fff; padding: 6px 14px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.cal-modes { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1.5px solid var(--ink); border-radius: 16px; overflow: hidden; background: #fff; }
+.cal-modes button { border: 0; background: #fff; padding: 6px 12px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; flex: 1 0 auto; white-space: nowrap; }
 .cal-modes button.on { background: var(--ink); color: #fff; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .cal-dow { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft, #5b5b5b); text-align: center; padding: 4px 0; }
@@ -325,3 +326,65 @@ body.bg-dots .app-wrap, body.bg-grid .app-wrap, body.bg-lines .app-wrap, body.bg
 .m2-modal { position: fixed; inset: 0; background: rgba(20, 20, 20, .45); z-index: 80; display: grid; place-items: center; padding: 16px; }
 .m2-modal[hidden] { display: none; }
 .m2-modal-card { background: var(--paper, #fdf9f0); border: 2px solid var(--ink); border-radius: 20px; padding: 16px; max-width: 520px; width: 100%; max-height: 80vh; overflow: auto; box-shadow: 6px 6px 0 rgba(20, 20, 20, .2); }
+
+/* ---------- Step 3: App pages polish, crisp SVGs, domain UX & narrow guards ---------- */
+.app-nav .nav-ico svg { width: 14px; height: 14px; display: block; }
+.hchip i svg { width: 11px; height: 11px; display: block; }
+.wt-glass { display: inline-grid; place-items: center; color: var(--ink-soft, #5b5b5b); }
+.wt-glass.on { color: var(--c-accent-ink, #fdf9f0); background: var(--c-accent, #141414); }
+.app-card-head { flex-wrap: wrap; gap: 6px 10px; }
+.app-count.link { color: var(--ink); text-decoration: none; font-weight: 700; border-bottom: 1.5px solid var(--line, #d8d0be); padding-bottom: 1px; }
+.app-count.link:hover { border-bottom-color: var(--ink); }
+.cal-top, .hb-cal-head { flex-wrap: wrap; gap: 8px; }
+.cal-top > .row, .cal-top > .cal-nav { display: flex; align-items: center; flex-wrap: wrap; max-width: 100%; min-width: 0; gap: 6px; }
+.cal-top .cal-month { min-width: 0; flex: 1 1 110px; text-align: center; font-size: .92rem; line-height: 1.2; }
+.m2-inline > div { min-width: 0; max-width: 100%; }
+body[data-page="journal"] .m2-inline > div { flex: 1 1 240px; }
+body[data-page="journal"] .m2-inline .cal-modes { width: 100%; }
+.m2-sect-ico svg { width: 15px; height: 15px; display: block; }
+.q-hero-ico svg { width: 20px; height: 20px; display: block; }
+
+/* Timetable semantic empty day */
+.tt-rest { margin: 0; padding: 14px 12px; text-align: center; border-radius: 12px; background: var(--paper, #fdf9f0); border: 1.5px dashed var(--line, #d8d0be); color: var(--ink); font-size: .88rem; }
+.tt-rest strong { display: block; font-weight: 700; }
+.tt-rest-note { margin: 4px 0 0; font-size: .78rem; color: var(--ink-soft, #5b5b5b); }
+
+/* Today empty state: clear 2-row action hierarchy */
+.today-empty-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.today-empty-primary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.today-empty-primary .btn { width: 100%; justify-content: center; text-align: center; }
+.today-empty-secondary { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 2px; }
+.today-empty-link { background: transparent; border: 0; padding: 6px 2px; font: inherit; font-size: .82rem; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line, #d8d0be); }
+.today-empty-link:hover { text-decoration-color: var(--ink); }
+@media (max-width: 420px) { .today-empty-primary { grid-template-columns: 1fr; } }
+
+/* Self-care water stepper */
+.wt-stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; margin: 8px 0 10px; border-radius: 14px; background: var(--c-tertiary, #f6efdf); border: 1.5px solid var(--ink); }
+.wt-readout { font-size: 1rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.wt-readout small { font-weight: 600; font-size: .76rem; color: var(--ink-soft, #5b5b5b); }
+
+/* Routines visual step builder */
+.rt-builder { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.rt-b-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 34px; gap: 6px; align-items: center; }
+.rt-b-row .auth2-input { margin: 0; min-width: 0; }
+.rt-b-min { text-align: center; }
+.rt-b-del { width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; }
+.rt-bulk { margin-top: 4px; font-size: .78rem; color: var(--ink-soft, #5b5b5b); }
+.rt-bulk summary { cursor: pointer; font-weight: 600; padding: 4px 0; user-select: none; }
+.rt-bulk[open] textarea { margin-top: 6px; }
+
+/* Plain-text JSON backup warning (Customize + Account) */
+.bk-warn { margin: 8px 0 6px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #c98a12; background: #fff6d6; color: #3d2a00; font-size: .78rem; line-height: 1.45; }
+.bk-warn b { font-weight: 800; }
+.thm-sec-sub { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft, #5b5b5b); margin: 2px 0 6px; }
+
+/* Subtle domain-specific top-strip accents on app headers (Zefox Clean rhythm) */
+body[data-page="budget"] .app-head, body[data-page="reminders"] .app-head { border-left: 4px solid #c98a12; padding-left: 12px; }
+body[data-page="study"] .app-head, body[data-page="focus"] .app-head, body[data-page="attendance"] .app-head { border-left: 4px solid #3f7dd9; padding-left: 12px; }
+body[data-page="habits"] .app-head, body[data-page="selfcare"] .app-head, body[data-page="routines"] .app-head, body[data-page="meals"] .app-head { border-left: 4px solid #3f8f5f; padding-left: 12px; }
+body[data-page="journal"] .app-head, body[data-page="toolkit"] .app-head, body[data-page="vision"] .app-head { border-left: 4px solid #7c66e0; padding-left: 12px; }
+body[data-page="quest"] .app-head, body[data-page="quests"] .app-head, body[data-page="goals"] .app-head { border-left: 4px solid var(--c-accent, #141414); padding-left: 12px; }
+@media (max-width: 768px) {
+  body[data-page] .app-head { border-left-width: 3px; padding-left: 10px; }
+}
+

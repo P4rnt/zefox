@@ -99,7 +99,7 @@
       pill.className = 'pwa-net';
       pill.hidden = true;
       pill.setAttribute('role', 'status');
-      pill.textContent = 'You are offline — your space keeps working, changes sync when you reconnect.';
+      pill.textContent = 'You are offline — cached pages can open, but saving changes needs internet.';
       document.body.appendChild(pill);
     }
     var update = function () { pill.hidden = navigator.onLine !== false; };
@@ -131,28 +131,50 @@
     }
     if (card || state) {
       fetch(href, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-        if (!r.ok) return;
-        var len = Number(r.headers.get('content-length')) || 0;
-        if (state) { state.className = 'and-dl-state is-live'; state.innerHTML = '<i></i>live · ready to install'; }
-        if (size) size.textContent = len ? 'Size: ' + fmt(len) : 'Size: ready';
+        if (r.ok) {
+          var len = Number(r.headers.get('content-length')) || 0;
+          if (state) { state.className = 'and-dl-state is-live'; state.innerHTML = '<i></i>live · ready to install'; }
+          if (size) size.textContent = len ? 'Size: ' + fmt(len) : 'Size: ready';
+          return null;
+        }
+        return fetch('downloads/apk-status.json', { cache: 'no-store' }).then(function (sr) {
+          return sr.ok ? sr.json() : null;
+        }).catch(function () { return null; });
+      }).then(function (st) {
+        if (!st || st.status !== 'failed') return;
+        if (state) { state.className = 'and-dl-state is-failed'; state.innerHTML = '<i></i>build failed · use web app'; }
+        if (btn) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('is-disabled'); btn.addEventListener('click', function (ev) { ev.preventDefault(); }); }
+        if (size) {
+          size.textContent = 'Unavailable in latest build';
+          if (typeof st.run_url === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions\/runs\/\d+$/.test(st.run_url)) {
+            var a = document.createElement('a');
+            a.href = st.run_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.textContent = ' · Build log';
+            size.appendChild(a);
+          }
+        }
       }).catch(function () { /* keep the building state */ });
     }
     var sw = document.getElementById('design-switch');
     var qs = '';
     try { qs = new URLSearchParams(location.search).get('design') || ''; } catch (e) {}
-    var design = (window.LIFEOS_DESIGN && window.LIFEOS_DESIGN.design) || 'browser';
-    if (sw && (qs || (window.LIFEOS_DESIGN && window.LIFEOS_DESIGN.native))) {
+    var api = window.LIFEOS_DESIGN || {};
+    var design = api.design || 'browser';
+    var source = api.source || 'auto';
+    if (sw && (qs || api.native || source === 'manual')) {
       sw.classList.add('show');
+    }
+    if (sw) {
       sw.addEventListener('click', function (e) {
         var b = e.target && e.target.closest ? e.target.closest('[data-design-set]') : null;
         if (!b || !window.LIFEOS_DESIGN) return;
         window.LIFEOS_DESIGN.set(b.getAttribute('data-design-set'));
       });
-    }
-    if (sw) {
+      var activeKey = source === 'auto' ? 'auto' : design;
       Array.prototype.forEach.call(sw.querySelectorAll('[data-design-set]'), function (b) {
-        b.classList.toggle('on', b.getAttribute('data-design-set') === design);
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-design-set') === design));
+        var on = b.getAttribute('data-design-set') === activeKey;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
       });
     }
   }

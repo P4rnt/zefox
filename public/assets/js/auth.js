@@ -34,6 +34,28 @@
       return fbAuth;
     } catch (e) { fbAuth = null; return null; }
   }
+  // Expose shared lazy initializer & bootstrap synchronously so downstream classic scripts
+  // (app-lite.js, quest.js, quest2.js, quest-modules.js) always see an initialized Firebase app.
+  window.LIFEOS_GET_AUTH = auth;
+  window.LIFEOS_ON_AUTH = function (cb) {
+    if (typeof cb !== 'function') return function () {};
+    let bootedUid = null;
+    let unsub = function () {};
+    const attach = () => {
+      const a = auth();
+      if (!a || typeof a.onAuthStateChanged !== 'function') return;
+      unsub = a.onAuthStateChanged((user) => {
+        if (!user) { bootedUid = null; return; }
+        if (bootedUid === user.uid) return;
+        bootedUid = user.uid;
+        cb(user);
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach, { once: true });
+    else attach();
+    return function () { try { unsub(); } catch (e) {} };
+  };
+  auth();
 
   /* ---------- small UI helpers ---------- */
   const toastEl = () => $('#auth-toast');
@@ -1079,17 +1101,26 @@
     if (lo) lo.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} fill(null); window.location.href = 'index.html'; });
   }
 
-  /* ---------- TODAY (gate only; the page data is handled by app-lite.js) ---------- */
+  /* ---------- TODAY / APP GATE (the page data is handled by app-lite.js) ---------- */
   function initToday() {
     const hello = $('#today-hello'); if (!hello) return;
     const a = auth();
     if (!a) { const guest = $('#today-guest'); if (guest) guest.hidden = false; hello.textContent = 'Space unavailable'; return; }
+    const cur = (location.pathname.split('/').pop() || 'today.html');
+    const next = encodeURIComponent(cur + (location.search || ''));
     a.onAuthStateChanged((user) => {
-      if (!user) window.location.replace('login.html?next=today.html');
+      if (!user) window.location.replace('login.html?next=' + next);
     });
   }
 
+  function syncDobMax() {
+    const d = new Date();
+    const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    ['#dob', '#onb-dob'].forEach((sel) => { const el = $(sel); if (el) el.max = today; });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    syncDobMax();
     initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initLoginPasskey(); initForgot(); initReset(); initDone(); initOnboarding(); initParentalConsent(); initGuardianConsent(); initToday(); initNavAuth(); initMinorGate();
   });
 })();

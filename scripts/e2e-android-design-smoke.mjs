@@ -266,6 +266,265 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
   }
 }
 
+/* ---------- 8. Step 2: automatic device detection, live resize, 5-tab app shell, delegated #and-sheet, drawers ---------- */
+{
+  // 8a. Auto-detect on laptop (1280x900) vs Android phone (412x915 Android UA) vs narrow mobile (390x844) vs tablet (900x1180)
+  const laptop = await open('index.html', { width: 1280, height: 900 });
+  const lInfo = await laptop.page.evaluate(() => ({
+    d: document.documentElement.getAttribute('data-design'),
+    vp: document.documentElement.getAttribute('data-viewport'),
+    src: document.documentElement.getAttribute('data-design-source'),
+    sw: document.getElementById('design-switch').classList.contains('show'),
+  }));
+  check('auto-detect laptop (1280px): browser design, desktop viewport, hidden switcher', lInfo.d === 'browser' && lInfo.vp === 'desktop' && lInfo.src === 'auto' && !lInfo.sw, JSON.stringify(lInfo));
+
+  // Live resize 1280 -> 390 -> 1280 without reload
+  await laptop.page.setViewportSize({ width: 390, height: 844 });
+  await laptop.page.waitForTimeout(260);
+  const shrunk = await laptop.page.evaluate(() => document.documentElement.getAttribute('data-design') + '|' + document.documentElement.getAttribute('data-viewport'));
+  await laptop.page.setViewportSize({ width: 1280, height: 900 });
+  await laptop.page.waitForTimeout(260);
+  const grown = await laptop.page.evaluate(() => document.documentElement.getAttribute('data-design') + '|' + document.documentElement.getAttribute('data-viewport'));
+  check('auto-detect live resize switches browser -> android -> browser', shrunk === 'android|phone' && grown === 'browser|desktop', `${shrunk} -> ${grown}`);
+  await laptop.ctx.close();
+
+  // Android phone UA (no ?design= param)
+  const andCtx = await browser.newContext({
+    viewport: { width: 412, height: 915 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
+  });
+  const andPage = await andCtx.newPage();
+  andPage.on('pageerror', (e) => pageErrors.push('android-ua: ' + ((e && e.message) || e)));
+  await andPage.route('**/*', (r) => (r.request().url().startsWith(BASE) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
+  await andPage.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+  await andPage.waitForTimeout(300);
+  const aInfo = await andPage.evaluate(() => ({
+    d: document.documentElement.getAttribute('data-design'),
+    dev: document.documentElement.getAttribute('data-device'),
+    vp: document.documentElement.getAttribute('data-viewport'),
+    src: document.documentElement.getAttribute('data-design-source'),
+    css: !!document.getElementById('lifeos-android-css') && !document.getElementById('lifeos-android-css').disabled,
+    sw: document.getElementById('design-switch').classList.contains('show'),
+    ov: document.documentElement.scrollWidth <= window.innerWidth,
+  }));
+  check('auto-detect Android phone UA (no query param): android design, zero setup', aInfo.d === 'android' && aInfo.dev === 'android' && aInfo.vp === 'phone' && aInfo.src === 'auto' && aInfo.css && !aInfo.sw && aInfo.ov, JSON.stringify(aInfo));
+
+  // Public mobile drawer: open, backdrop + X present, Escape & backdrop close
+  await andPage.click('#pnav-burger');
+  await andPage.waitForTimeout(120);
+  const dOpen = await andPage.evaluate(() => ({
+    open: document.getElementById('pnav-links').classList.contains('open'),
+    bg: !document.getElementById('pnav-backdrop').hidden,
+    x: !!document.querySelector('.pnav-drawer-x'),
+  }));
+  await andPage.keyboard.press('Escape');
+  await andPage.waitForTimeout(100);
+  const dClosed = await andPage.evaluate(() => !document.getElementById('pnav-links').classList.contains('open') && document.getElementById('pnav-backdrop').hidden);
+  check('public mobile drawer opens with X + backdrop and closes on Escape', dOpen.open && dOpen.bg && dOpen.x && dClosed, JSON.stringify({ dOpen, dClosed }));
+  await andCtx.close();
+
+  // Tablet viewport (900px, desktop UA) -> browser design + tablet viewport
+  const tab = await open('index.html', { width: 900, height: 1180 });
+  const tInfo = await tab.page.evaluate(() => ({
+    d: document.documentElement.getAttribute('data-design'),
+    vp: document.documentElement.getAttribute('data-viewport'),
+    ov: document.documentElement.scrollWidth <= window.innerWidth,
+  }));
+  check('auto-detect tablet (900px): browser design, tablet viewport, no overflow', tInfo.d === 'browser' && tInfo.vp === 'tablet' && tInfo.ov, JSON.stringify(tInfo));
+  await tab.ctx.close();
+
+  // ?design=auto clears manual override
+  const ov = await open('index.html?design=android', { width: 1280, height: 900 });
+  await ov.page.goto(BASE + '/index.html?design=auto', { waitUntil: 'domcontentloaded' });
+  await ov.page.waitForTimeout(200);
+  const resetInfo = await ov.page.evaluate(() => ({
+    d: document.documentElement.getAttribute('data-design'),
+    src: document.documentElement.getAttribute('data-design-source'),
+    ls: localStorage.getItem('zefox_design_v1'),
+  }));
+  check('?design=auto clears saved manual override', resetInfo.d === 'browser' && resetInfo.src === 'auto' && resetInfo.ls === null, JSON.stringify(resetInfo));
+  await ov.ctx.close();
+}
+
+{
+  // 8b. Signed-in app shell on Android (360px): 5 tabs (Menu), active forwarding, visible app-head + appbar, delegated #and-sheet, zero dup IDs
+  const STUB = `(function(){
+    var apps=[];
+    var u={uid:'u1',email:'u@example.com',displayName:'Aarav',emailVerified:true,getIdToken:function(){return Promise.resolve('t');},getIdTokenResult:function(){return Promise.resolve({claims:{role:'authenticated'}});}};
+    var ai={currentUser:u,onAuthStateChanged:function(cb){setTimeout(function(){cb(u);},0);return function(){};},signOut:function(){return Promise.resolve();}};
+    function auth(){if(!apps.length)throw new Error('no app');return ai;}
+    auth.EmailAuthProvider={};auth.GoogleAuthProvider={};
+    window.firebase={initializeApp:function(c){if(!apps.length)apps.push(c||{});return apps[0];},apps:apps,auth:auth};
+  })();`;
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => pageErrors.push('app-android: ' + ((e && e.message) || e)));
+  await page.route('**/*', (r) => {
+    const u = r.request().url();
+    // Fulfill Supabase REST calls with [] so app-lite/auth never bounces/stalls on aborted requests
+    if (u.includes('supabase.co/rest/v1/')) return r.fulfill({ contentType: 'application/json', body: '[]' });
+    if (/firebase-.*-compat\.js/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: STUB });
+    if (u.startsWith(BASE) || u.startsWith('data:')) return r.continue();
+    return r.abort();
+  });
+
+  await page.goto(BASE + '/today.html', { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  const sInfo = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.and-nav-item')];
+    const bar = document.getElementById('and-appbar');
+    const head = document.querySelector('.app-head');
+    return {
+      d: document.documentElement.getAttribute('data-design'),
+      count: items.length,
+      labels: items.map((i) => i.textContent.trim()),
+      todayOn: items[0] && items[0].classList.contains('on'),
+      barVis: bar ? getComputedStyle(bar).display : 'none',
+      headVis: head ? getComputedStyle(head).display : 'none',
+      ov360: document.documentElement.scrollWidth <= window.innerWidth,
+      dupAdmin: document.querySelectorAll('#side-admin').length,
+      dupLogout: document.querySelectorAll('#today-logout').length,
+      offlineTxt: (document.getElementById('pwa-net') || {}).textContent || '',
+    };
+  });
+  check('signed-in Android today.html: 5 tabs ending in Menu, Today active', sInfo.d === 'android' && sInfo.count === 5 && sInfo.labels[4] === 'Menu' && sInfo.todayOn, JSON.stringify(sInfo.labels));
+  check('signed-in Android today.html: top appbar & page header both visible', sInfo.barVis === 'flex' && sInfo.headVis === 'flex', `bar=${sInfo.barVis} head=${sInfo.headVis}`);
+  check('signed-in Android today.html: zero overflow at 360px & unique IDs', sInfo.ov360 && sInfo.dupAdmin === 1 && sInfo.dupLogout === 1, JSON.stringify({ ov360: sInfo.ov360, dupAdmin: sInfo.dupAdmin, dupLogout: sInfo.dupLogout }));
+  check('offline banner copy is honest (needs internet to save)', /needs internet/i.test(sInfo.offlineTxt), sInfo.offlineTxt);
+
+  // Unhide #side-admin, spy on real #today-logout (capture to keep page on today.html), open #and-sheet, verify zero dup IDs + delegation
+  await page.evaluate(() => {
+    const sa = document.getElementById('side-admin');
+    sa.textContent = 'Admin'; sa.hidden = false;
+    window.__logoutClicks = 0;
+    document.getElementById('today-logout').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopImmediatePropagation(); window.__logoutClicks++;
+    }, { capture: true });
+    // Also stub signOut as a fallback in case listener order fires first
+    const lo = document.getElementById('today-logout');
+    lo.onclick = null;
+  });
+  await page.click('#and-menu-btn');
+  await page.waitForTimeout(150);
+  const sheetOpen = await page.evaluate(() => ({
+    vis: !document.getElementById('and-sheet').hidden,
+    dupAdmin: document.querySelectorAll('#side-admin').length,
+    dupLogout: document.querySelectorAll('#today-logout').length,
+    adminShownInSheet: !document.querySelector('#and-sheet [data-orig-id="side-admin"]').hidden,
+  }));
+  // Escape closes the sheet
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  const sheetEscClosed = await page.evaluate(() => document.getElementById('and-sheet').hidden);
+  // Re-open via top appbar menu button and click cloned Log out
+  await page.click('#and-appbar-menu');
+  await page.waitForTimeout(120);
+  await page.click('#and-sheet button[data-orig-id="today-logout"]');
+  await page.waitForTimeout(120);
+  const afterLogout = await page.evaluate(() => ({
+    clicks: window.__logoutClicks,
+    closed: document.getElementById('and-sheet').hidden,
+  }));
+  check('bottom sheet syncs #side-admin, has zero duplicate IDs, closes on Escape, and delegates #today-logout', sheetOpen.vis && sheetOpen.dupAdmin === 1 && sheetOpen.dupLogout === 1 && sheetOpen.adminShownInSheet && sheetEscClosed && afterLogout.clicks === 1 && afterLogout.closed, JSON.stringify({ sheetOpen, sheetEscClosed, afterLogout }));
+
+  // Secondary page forwards active -> Menu tab is highlighted, 0 overflow at 360px
+  await page.goto(BASE + '/timetable.html', { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const ttInfo = await page.evaluate(() => ({
+    url: location.href,
+    menuOn: !!(document.getElementById('and-menu-btn') && document.getElementById('and-menu-btn').classList.contains('on')),
+    title: (document.getElementById('and-appbar-title') || {}).textContent || '',
+    ov360: document.documentElement.scrollWidth <= window.innerWidth,
+  }));
+  check('timetable.html on Android: Menu tab active, topbar title set, no overflow at 360px', ttInfo.menuOn && /timetable/i.test(ttInfo.title) && ttInfo.ov360, JSON.stringify(ttInfo));
+
+  // Browser-mode tablet (820px): slide-over sidebar drawer opens & closes on Escape
+  await page.setViewportSize({ width: 820, height: 1100 });
+  await page.goto(BASE + '/today.html?design=browser', { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  await page.click('#and-appbar-menu');
+  await page.waitForTimeout(150);
+  const drOpen = await page.evaluate(() => document.querySelector('.app-side').classList.contains('is-open') && !document.getElementById('app-side-scrim').hidden);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(120);
+  const drClosed = await page.evaluate(() => !document.querySelector('.app-side').classList.contains('is-open') && document.getElementById('app-side-scrim').hidden);
+  check('tablet browser mode (820px): sidebar slide-over drawer opens and closes on Escape', drOpen && drClosed, `${drOpen} -> ${drClosed}`);
+  await ctx.close();
+}
+
+/* ---------- Step 4: Public Web, Hero, Login & Footer polish ---------- */
+{
+  const idxHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
+  check('step4: landing removes Planned AI assistant card and 21-modules stat', !/Planned\s*[—-]\s*AI assistant/i.test(idxHtml) && !/>\s*21\s*<\/b>\s*<span>modules/i.test(idxHtml));
+  check('step4: landing Android section drops developer jargon (mdpi/xxxhdpi/48dp/108dp)', !/mdpi|xxxhdpi|48dp|108dp|66dp|minSdk/i.test(idxHtml));
+  check('step4: reviews carousel hidden initially and empty state shown (no blank arrow flash)', /<div class="previews-wrap reveal" hidden>/.test(idxHtml) && /<div class="beta-empty reveal" id="reviews-empty">/.test(idxHtml));
+  check('step4: footer simplified to 15 column links in 3 groups (no duplicate Screen previews)', (() => {
+    const m = idxHtml.match(/<div class="pfooter-in">([\s\S]*?)<\/div>\s*<div class="pfooter-base">/);
+    if (!m) return false;
+    const cols = (m[1].match(/<h4>/g) || []).length;
+    const links = (m[1].match(/<a href=/g) || []).length;
+    const dupScreen = (m[1].match(/Screen previews/g) || []).length;
+    return cols === 3 && links === 15 && dupScreen === 0;
+  })());
+  const { ctx, page } = await open('index.html', { width: 1280, height: 900 });
+  const navInfo = await page.evaluate(() => ({
+    links: [...document.querySelectorAll('#pnav-links .pnav-link:not(.pnav-android-m)')].map((a) => a.textContent.trim()),
+    heroBtns: document.querySelectorAll('.phero-cta a.btn').length,
+    bentoCards: document.querySelectorAll('.pbento .pbento-card').length,
+    numCols: document.querySelectorAll('.pnumbers-in .pnum').length,
+  }));
+  check('step4: desktop nav has 5 clean links, hero has 2 CTAs, bento 8 balanced cards, 4 numbers', navInfo.links.length === 5 && navInfo.heroBtns === 2 && navInfo.bentoCards === 8 && navInfo.numCols === 4, JSON.stringify(navInfo));
+  await ctx.close();
+
+  const { ctx: lctx, page: lp } = await open('login.html', { width: 1280, height: 900 });
+  const loginInfo = await lp.evaluate(() => {
+    const main = document.querySelector('.auth-page');
+    const card = document.querySelector('.auth2-card').getBoundingClientRect();
+    const deadSocial = document.querySelectorAll('.social-soon-btn').length;
+    return { align: getComputedStyle(main).alignItems, top: Math.round(card.top), deadSocial };
+  });
+  check('step4: login page vertically centers card on desktop and has no dead social button', loginInfo.align === 'center' && loginInfo.top > 90 && loginInfo.deadSocial === 0, JSON.stringify(loginInfo));
+  await lctx.close();
+
+  const { ctx: sctx, page: sp } = await open('signup.html', { width: 390, height: 844 });
+  const suInfo = await sp.evaluate(() => ({
+    deadSocial: document.querySelectorAll('.social-soon-btn').length,
+    ov: document.documentElement.scrollWidth <= window.innerWidth,
+  }));
+  check('step4: signup removes dead social button and has zero overflow at 390px', suInfo.deadSocial === 0 && suInfo.ov, JSON.stringify(suInfo));
+  await sctx.close();
+}
+
+/* ---------- Step 5: Separate CI APK job/status + Beta metadata (ZF-010) ---------- */
+{
+  const wf = readFileSync(join(ROOT, '.github/workflows/pages.yml'), 'utf8');
+  const apkJob = (wf.match(/^\s{2}build-android-beta-apk:([\s\S]*?)^\s{2}publish:/m) || [])[1] || '';
+  check('step5: CI splits build-web, build-android-beta-apk, and publish jobs', /^\s{2}build-web:/m.test(wf) && apkJob.length > 100 && /^\s{2}publish:/m.test(wf));
+  check('step5: build-android-beta-apk has NO continue-on-error (failures stay visible)', !/continue-on-error/i.test(apkJob));
+  check('step5: publish runs whenever build-web succeeds even if APK fails, and writes apk-status.json', /needs\.build-web\.result == 'success'/.test(wf) && /apk-status\.json/.test(wf));
+  const andMeta = JSON.parse(readFileSync(join(ROOT, 'src/data/android.json'), 'utf8'));
+  check('step5: android.json marks channel=beta and statusPath=downloads/apk-status.json', andMeta.channel === 'beta' && andMeta.statusPath === 'downloads/apk-status.json');
+
+  // Verify download.html honestly reflects apk-status.json { status: "failed" } when APK is missing
+  const dlDir = join(DIST, 'downloads');
+  const statusFile = join(dlDir, 'apk-status.json');
+  const hadDir = existsSync(dlDir);
+  mkdirSync(dlDir, { recursive: true });
+  writeFileSync(statusFile, JSON.stringify({ status: 'failed', channel: 'beta', run_url: 'https://github.com/P4rnt/zefox/actions/runs/12345' }));
+  const { ctx, page } = await open('download.html?design=browser');
+  await page.waitForTimeout(450);
+  const fInfo = await page.evaluate(() => ({
+    cls: (document.getElementById('and-dl-state') || {}).className || '',
+    txt: (document.getElementById('and-dl-state') || {}).textContent || '',
+    dis: (document.getElementById('and-dl-btn') || {}).getAttribute('aria-disabled'),
+    logHref: (document.querySelector('#and-dl-size a') || {}).href || '',
+  }));
+  check('step5: download page flips pill to is-failed when apk-status.json reports failed', /is-failed/.test(fInfo.cls) && /failed/i.test(fInfo.txt) && fInfo.dis === 'true' && /actions\/runs\/12345/.test(fInfo.logHref), JSON.stringify(fInfo));
+  await ctx.close();
+  rmSync(statusFile, { force: true });
+  if (!hadDir) rmSync(dlDir, { recursive: true, force: true });
+}
+
 check('no uncaught page errors', pageErrors.length === 0, pageErrors.slice(0, 4).join(' | '));
 await browser.close();
 server.kill();

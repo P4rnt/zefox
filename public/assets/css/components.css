@@ -223,3 +223,32 @@
   .card pre, .card code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .spec-table th[style*="width:210px"] { width: auto !important; }
 }
+
+/* ---------- Loading skeletons + non-blocking retry banner ---------- */
+@keyframes zfSkPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+.sk-pulse {
+  background: var(--paper-deep, #f6efdf);
+  border-radius: 10px;
+  animation: zfSkPulse 1.3s ease-in-out infinite;
+}
+.sk-line { height: 14px; margin: 8px 0; }
+.sk-line:nth-child(2n) { width: 78%; }
+.sk-row { height: 48px; margin: 6px 0; border-radius: 12px; }
+.sk-cal { min-height: 68px; border-radius: 10px; }
+.app-wrap.is-loading .app-avatar,
+.app-wrap.is-loading #app-user-name,
+.app-wrap.is-loading #app-user-email,
+.app-wrap.is-loading #today-tag {
+  animation: zfSkPulse 1.3s ease-in-out infinite;
+}
+.app-net-err {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 14px; padding: 11px 14px;
+  background: var(--coral, #f9b8ae); color: var(--ink, #141414);
+  border: 1.5px solid var(--line, #141414); border-radius: var(--radius-sm, 10px);
+  font-size: 0.88rem; font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-pulse, .app-wrap.is-loading .app-avatar, .app-wrap.is-loading #app-user-name,
+  .app-wrap.is-loading #app-user-email, .app-wrap.is-loading #today-tag { animation: none; opacity: 0.7; }
+}

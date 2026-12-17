@@ -62,17 +62,17 @@ export function androidDownloadCard({ compact = false } = {}) {
   return `<div class="and-dl${compact ? ' compact' : ''}" id="and-dl">
     <div class="and-dl-icon"><img src="${ANDROID_ICON}" alt="Personal Life OS Android app icon" width="72" height="72" loading="lazy" decoding="async"></div>
     <div>
-      <h3>Personal Life OS for Android <span class="and-dl-state is-building" id="and-dl-state"><i></i>building APK</span></h3>
-      <p>Direct APK download — Android ${ANDROID.minAndroid}+ (minSdk ${ANDROID.minSdk}) · version ${ANDROID.versionName} · ${ANDROID.iconRatio} icons at every density. Install it from the browser, no Play Store needed.</p>
+      <h3>Personal Life OS for Android <span class="tag plain" style="font-size:.66rem;vertical-align:middle">Beta</span> <span class="and-dl-state is-building" id="and-dl-state"><i></i>building APK</span></h3>
+      <p>Direct Beta APK for Android ${ANDROID.minAndroid}+ (v${ANDROID.versionName}). Install straight from your browser — no Play Store account needed.</p>
       <div class="and-dl-actions">
-        <a class="btn primary sm" id="and-dl-btn" href="${ANDROID.apkPath}" download="${ANDROID.apkFile}" type="application/vnd.android.package-archive">Download APK <span aria-hidden="true">↓</span></a>
+        <a class="btn primary sm" id="and-dl-btn" href="${ANDROID.apkPath}" download="${ANDROID.apkFile}" type="application/vnd.android.package-archive">Download Beta APK <span aria-hidden="true">↓</span></a>
         <a class="btn sm ghost" href="download.html#android">Install steps</a>
       </div>
       <div class="and-dl-meta">
-        <span>File: <code>${ANDROID.apkFile}</code></span>
-        <span>Package: <code>${ANDROID.appId}</code></span>
+        <span>Android ${ANDROID.minAndroid}+</span>
+        <span>v${ANDROID.versionName} Beta</span>
         <span id="and-dl-size">Size: checking…</span>
-        <span>Icons: fixed ${ANDROID.iconRatio}</span>
+        <span>Free · no ads</span>
       </div>
     </div>
   </div>`;
@@ -85,23 +85,32 @@ const AND_IC = {
   timer: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
   heart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z"/></svg>',
   arrow: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  menu: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
 
-export function androidBottomNav({ active = '' } = {}) {
-  const items = [
+export function androidBottomNav({ active = '', appMode = false } = {}) {
+  const base = [
     ['today.html', 'today', 'Today', 'sun'],
     ['quest.html', 'quest', 'Quest', 'sparkles'],
     ['study.html', 'study', 'Study', 'timer'],
     ['community.html', 'community', 'Community', 'heart'],
-    ['share.html', 'share', 'Share', 'arrow'],
   ];
-  return `<nav class="and-bottomnav" aria-label="Android navigation">
+  const primary = base.map(([href, key, label, ic]) =>
+    `<a class="and-nav-item${active === key ? ' on' : ''}" href="${href}"${active === key ? ' aria-current="page"' : ''} data-and-item="${key}"><span class="and-nav-pill">${AND_IC[ic] || ''}</span><span>${label}</span></a>`
+  );
+  if (appMode) {
+    primary.push(`<button type="button" class="and-nav-item${active === 'menu' ? ' on' : ''}" id="and-menu-btn" data-and-item="menu" aria-haspopup="dialog" aria-controls="and-sheet" aria-expanded="false"><span class="and-nav-pill">${AND_IC.menu}</span><span>Menu</span></button>`);
+  } else {
+    primary.push(`<a class="and-nav-item${active === 'share' ? ' on' : ''}" href="share.html"${active === 'share' ? ' aria-current="page"' : ''} data-and-item="share"><span class="and-nav-pill">${AND_IC.arrow}</span><span>Share</span></a>`);
+  }
+  return `<nav class="and-bottomnav" aria-label="Primary mobile navigation">
     <div class="and-bottomnav-in">
-      ${items.map(([href, key, label, ic]) => `<a class="and-nav-item${active === key ? ' on' : ''}" href="${href}"${active === key ? ' aria-current="page"' : ''} data-and-item="${key}">${AND_IC[ic] || ''}<span>${label}</span></a>`).join('\n      ')}
+      ${primary.join('\n      ')}
     </div>
   </nav>
-  <div class="design-switch" id="design-switch" role="group" aria-label="Design preview">
-    <button type="button" data-design-set="browser">Browser</button>
+  <div class="design-switch" id="design-switch" role="group" aria-label="Layout mode">
+    <button type="button" data-design-set="auto">Auto</button>
+    <button type="button" data-design-set="browser">Desktop</button>
     <button type="button" data-design-set="android">Android</button>
   </div>`;
 }
@@ -112,7 +121,7 @@ export function shell({ title, description, page = '', crumbs = '', main, script
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)} · Personal Life OS</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#fdf9f0">
@@ -158,13 +167,13 @@ ${androidBottomNav({ active: '' })}
 
 /** Public marketing shell: top navbar + footer, no sidebar. Used for landing,
  *  auth previews and legal pages so visitors see the public website first. */
-export function publicShell({ title, description, page = '', bodyClass = '', main, scripts = [], extraHead = '', active = '' }) {
+export function publicShell({ title, description, page = '', bodyClass = '', main, scripts = [], extraHead = '', active = '', appMode = false }) {
   const link = (href, label, key) => `<a class="pnav-link ${active === key ? 'is-active' : ''}" href="${href}" ${active === key ? 'aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)} · Personal Life OS</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#fdf9f0">
@@ -194,18 +203,15 @@ ${extraHead}
     </a>
     <nav class="pnav-links" id="pnav-links" aria-label="Public navigation">
       ${link('index.html#features', 'Features', 'features')}
-      ${link('index.html#modules', 'Modules', 'modules')}
-      ${link('index.html#how', 'How it works', 'how')}
-      ${link('template.html', 'Design', 'design')}
-      ${link('gallery.html', 'Screens', 'screens')}
+      ${link('index.html#modules', 'Tour', 'modules')}
       ${link('community.html', 'Community', 'community')}
-      ${link('share.html', 'Share', 'share')}
+      ${link('download.html#android', 'Download', 'download')}
       ${link('index.html#faq', 'FAQ', 'faq')}
-      <a class="pnav-link pnav-android-m" href="download.html#android">Download Android app</a>
+      <a class="pnav-link pnav-android-m" href="demo.html">Try live demo</a>
+      <a class="pnav-link pnav-android-m" href="login.html">Log in</a>
     </nav>
     <div class="pnav-actions">
       <span class="pnav-auth" id="pnav-auth">
-        <a class="btn sm butter pnav-android" href="download.html#android" title="Download the Android app (APK)"><img src="assets/img/android/android-icon-192.png" alt="" width="20" height="20" loading="eager" decoding="async">Android app <span aria-hidden="true">↓</span></a>
         <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
         <a class="btn sm ghost" href="login.html">Log in</a>
         <a class="btn sm primary" href="signup.html">Start free</a>
@@ -215,7 +221,6 @@ ${extraHead}
           <span class="pnav-user-av" id="pnav-user-av" aria-hidden="true">OS</span>
           <span class="pnav-user-name" id="pnav-user-name">Today</span>
         </a>
-        <a class="btn sm butter pnav-android" href="download.html#android" title="Download the Android app (APK)"><img src="assets/img/android/android-icon-192.png" alt="" width="20" height="20" loading="eager" decoding="async">Android app <span aria-hidden="true">↓</span></a>
         <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
         <button class="btn sm ghost pnav-logout" id="pnav-logout" type="button">Log out</button>
       </span>
@@ -236,51 +241,35 @@ ${main}
       <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One calm place for your timetable, attendance, study timer, tasks, habits and budget — installable as a phone app, cloud-synced. Built for Indian students.</p>
       <div class="row" style="margin-top:12px">
         <span class="tag butter">Made in India</span>
-        <span class="tag sage">DPDP-ready</span>
         <span class="tag sky">Free beta</span>
       </div>
     </div>
     <div><h4>Product</h4>
       <a href="index.html#features">Features</a>
+      <a href="demo.html">Try live demo</a>
       <a href="community.html">Study communities</a>
+      <a href="download.html#android">Android Beta APK</a>
       <a href="share.html">Share the app</a>
-      <a href="index.html#modules">What’s inside</a>
-      <a href="template.html">Design system</a>
-      <a href="gallery.html">Screen previews</a>
-      <a href="template.html#approval">Template approval</a>
     </div>
     <div><h4>Account</h4>
       <a href="login.html">Log in</a>
-      <a href="signup.html">Create account</a>
-      <a href="signup.html#under18">Parental consent (under 18)</a>
-      <a href="gallery.html">Screen previews</a>
-      <a href="download.html">Download / install app</a>
-      <a href="download.html#android">Android APK download</a>
-      <a href="app.html">App design space</a>
+      <a href="signup.html">Create free account</a>
+      <a href="gallery.html">Screen gallery</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
     </div>
-    <div><h4>Legal &amp; Trust</h4>
+    <div><h4>Trust &amp; help</h4>
       <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms of Service</a>
       <a href="children-privacy.html">Children’s Privacy</a>
-      <a href="minors.html">Under-18 Declaration</a>
-      <a href="cookies.html">Cookie &amp; Storage</a>
-      <a href="grievance.html">Grievance Redressal</a>
-      <a href="security.html">Security</a>
-      <a href="disclaimer.html">Disclaimer</a>
-    </div>
-    <div><h4>Company</h4>
-      <a href="about.html">About Zefox</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact &amp; help</a>
       <a href="sitemap.html">Site map</a>
-      <a href="contact.html">Contact</a>
-      <a href="data-requests.html">Data requests</a>
     </div>
   </div>
   <div class="pfooter-base">
-    <span>© 2026 Personal Life OS · Data Fiduciary: <b>Zefox</b> · Made in India</span>
+    <span>© 2026 Personal Life OS · <b>Zefox</b> · Made in India</span>
     <span class="pfooter-legal">
-      <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="children-privacy.html">Children</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a> · <a href="sitemap.html">Site map</a>
+      <a href="about.html">About</a> · <a href="security.html">Security</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a> · <a href="data-requests.html">Data requests</a> · <a href="sitemap.html">Site map</a>
     </span>
   </div>
 </footer>
@@ -291,7 +280,7 @@ ${main}
 <script src="assets/js/public.js"></script>
 ${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
 ${scripts.includes('assets/js/site-config.js') ? '' : '<script src="assets/js/site-config.js"></script>\n'}<script src="assets/js/pwa.js"></script>\n<script src="assets/js/monitor.js"></script>
-${androidBottomNav({ active: active || '' })}
+${androidBottomNav({ active: active || '', appMode })}
 </body>
 </html>`;
 }
