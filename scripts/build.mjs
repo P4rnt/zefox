@@ -596,7 +596,7 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${publicPages.map((p) => `  <url><loc>${SITE}/${p}</loc><lastmod>${TODAY}</lastmod><priority>${p === '' ? '1.0' : (p.endsWith('gallery.html') || p.startsWith('module-') ? '0.7' : '0.6')}</priority></url>`).join('\n')}
 </urlset>
 `);
-write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: ${SITE}/sitemap.xml\n`);
 write('manifest.json', JSON.stringify({
   id: './',
   name: 'Personal Life OS — by Zefox',

@@ -211,6 +211,22 @@ update public.zefox_admins set role = 'support' where user_id = '<firebase uid>'
 
 If `admin.html` shows **“Not authorised”**: the signed-in Firebase uid is not in `zefox_admins` — log in with the right email, or insert the row above.
 
+## 7c. Step 16b — public HTML is neutral, panel markup is admin-only
+
+**What changed.** `admin.html` in `dist/` no longer contains the panel markup, the tab names, or even the word "Admin". It is a plain neutral page (`Account tools — Checking your access…`, title `Account`). The sidebar entry in app pages is an empty `<a hidden id="side-admin">` that gets its label only after `zefox_admins` confirms the uid. `robots.txt` adds `Disallow: /admin.html`.
+
+**Where the panel lives now.** `public.zefox_admin_ui` (one row, `id='panel'`, gzip+base64 HTML). RLS: `select` for `authenticated` only when `auth.jwt()->>'sub'` is in `zefox_admins`; `anon` has no grants; `insert/update/delete` revoked from `authenticated`. `admin.js` fetches it with the user's Firebase ID token, gunzips via `DecompressionStream`, injects into `#ad-shell`, then boots the tabs. Non-admins get zero rows, so the page just shows "Page not available" — nothing to enumerate.
+
+**Why this is still only defence-in-depth.** The real gate was always server-side: `admin-api` verifies the Firebase ID token signature (Google JWKS), looks up `zefox_admins`, enforces the role, rate-limits per uid, and audits. Guessing or editing the URL (`?admin=1`, `#admin`, `admin.html` from a normal account) gets a 403 + neutral page. Nothing in `dist/` can grant data access. What 16b adds is hiding the panel's existence and layout from curious users.
+
+**SQL to view/update the panel markup:**
+```sql
+select id, length(gz), updated_at from public.zefox_admin_ui;
+-- replace (gzip -9 the new markup, base64 it, then):
+update public.zefox_admin_ui set gz = '<base64>', updated_at = now() where id = 'panel';
+```
+Canonical source copy kept at `supabase/admin/panel-body.html` (not in `dist/`, not in `public/`).
+
 ## 8. How an owner uses it
 
 1. Sign in at `login.html` with the admin account (`f35M1viPRySXOK8yb6AEuxa0NMt1`).

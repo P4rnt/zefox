@@ -113,6 +113,8 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 
 
 ### Step 16. Admin panel — real data, full control, hardened gate — DONE ✅ (v1)
+
+- **Step 16b (post-ship hardening):** public `admin.html` reduced to a neutral shell (no admin markup/tab names/"Admin" text in `dist/`); panel markup moved to admin-only RLS table `zefox_admin_ui` (gzipped, select only for uids in `zefox_admins`), fetched with the Firebase ID token after sign-in; `robots.txt` disallows `/admin.html`; sidebar label filled only for admins.
 Plan + threat model: `docs/ADMIN-PANEL.md`. Build:
 - **DB:** `zefox_admin_log` (append-only audit; admins SELECT only), `zefox_admin_config` (announcement / maintenance / feature_flags / beta_cap), `zefox_user_flags` (suspension; user can read own row only), `zefox_admins.role` (owner | support) + `last_seen_at`, `zefox_client_errors.status`. Revoked all anon/authenticated writes on `zefox_admins` — bank-grade: `has_table_privilege('authenticated', zefox_admins, 'INSERT') = false`.
 - **Views:** `admin_users`, `admin_overview`, `admin_activity_daily`, `admin_funnel_daily`, `admin_funnel_totals`, `admin_errors`, `admin_beta_feedback`, `admin_guardians` (email masked, no phone), `admin_audit_log`, `admin_user_settings`, `admin_study_daily`. **Zero grants** to `anon`/`authenticated` except public `admin_public_config`. Views expose counts + metadata only — never free-form user content.
