@@ -13,7 +13,9 @@
     "figma:check": "node scripts/figma-sync.mjs --check",
     "audit": "node scripts/hardening-audit.mjs",
     "test:quest": "node scripts/test-quest-core.mjs",
+    "test:community": "node scripts/test-community-core.mjs",
     "e2e:quest": "node scripts/e2e-quest-smoke.mjs",
+    "e2e:community": "node scripts/e2e-community-smoke.mjs",
     "audit:write": "node scripts/hardening-audit.mjs --write"
   },
   "devDependencies": {

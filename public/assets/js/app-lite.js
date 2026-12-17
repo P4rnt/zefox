@@ -335,6 +335,21 @@
       }));
 
       const saveSession = async (minutes, completed, strict) => {
+        /* Step 22: keep a tiny local copy of the session in this browser so the Study Community page can
+           import today's minutes with no cloud (and the timer still records offline). Max 60 rows. */
+        try {
+          const log = JSON.parse(localStorage.getItem('zefox_study_log_v1') || '[]');
+          log.push({
+            id: 's' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36),
+            date: new Date().toISOString().slice(0, 10),
+            minutes: Math.max(1, Math.round(minutes)),
+            subject: (t.subject || '').slice(0, 40) || null,
+            label: (t.label || '').slice(0, 60) || null,
+            completed: !!completed,
+          });
+          while (log.length > 60) log.shift();
+          localStorage.setItem('zefox_study_log_v1', JSON.stringify(log));
+        } catch (e) { /* storage full — community import just skips this one */ }
         if (!currentUser) return;
         try {
           const h = await headers(currentUser, { Prefer: 'return=minimal' });

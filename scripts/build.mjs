@@ -10,6 +10,7 @@ import { buildFeatures, buildPricing, buildAbout, buildDownload, buildFaq } from
 import { buildOnboardingClassic, buildToday, buildTimetable, buildTasks, buildStudy, buildHabits, buildAttendance, buildBudget, buildInsights, buildAccount, buildAdmin } from '../src/pages/public-app.mjs';
 import { buildQuest, buildQuests, buildFocus, buildProgress } from '../src/pages/public-quest.mjs';
 import { buildCalendar, buildGoals, buildVision, buildMeals, buildRoutines, buildJournal, buildCleaning, buildSelfcare, buildToolkit, buildReminders, buildCustomize } from '../src/pages/public-quest2.mjs';
+import { buildCommunity, buildShare } from '../src/pages/public-community.mjs';
 import { buildOnboarding } from '../src/pages/public-onboarding.mjs';
 import { buildDemo } from '../src/pages/public-demo.mjs';
 import { buildVerify, buildForgot, buildParentalConsent, buildResetPassword, buildAuthDone, buildPrivacy, buildTerms, buildChildrenPrivacy, buildCookies, buildDataRequests, buildSecurity, buildGrievance, buildDisclaimer, buildMinors, buildContact, buildGuardianConsent } from '../src/pages/public-auth.mjs';
@@ -68,6 +69,8 @@ write('selfcare.html', buildSelfcare());
 write('toolkit.html', buildToolkit());
 write('reminders.html', buildReminders());
 write('customize.html', buildCustomize());
+write('community.html', buildCommunity());
+write('share.html', buildShare());
 write('timetable.html', buildTimetable());
 write('tasks.html', buildTasks());
 write('study.html', buildStudy());
@@ -605,6 +608,7 @@ const SITE = 'https://p4rnt.github.io/zefox';
 const TODAY = '2026-12-16';
 const publicPages = ['', 'features.html', 'pricing.html', 'about.html', 'download.html', 'faq.html', 'contact.html',
   'signup.html', 'login.html', 'verify.html', 'forgot-password.html', 'parental-consent.html', 'offline.html', 'demo.html',
+  'community.html', 'share.html',
   'privacy.html', 'terms.html', 'cookies.html', 'children-privacy.html', 'data-requests.html', 'security.html', 'grievance.html', 'disclaimer.html',
   'template.html', 'gallery.html', 'database.html', 'docs.html', 'app.html',
   ...modules.map((m) => `module-${m.slug}.html`)];

@@ -25,6 +25,19 @@ Known limits (accepted for a free beta):
 - No CAPTCHA is configured (would require a third-party key, deliberately avoided in the client).
 - The feedback throttle runs in the database, so it also covers direct REST calls, but it is not a WAF.
 
+## 1b. Local preview server (Step 22)
+
+`scripts/dev.mjs` is a **local preview / development server only** — it is not deployed:
+
+- Serves `dist/` on `0.0.0.0:4173` (override with `PORT`) and a tiny community API
+  (`GET/PUT/POST /api/community/state`, `GET /api/community/ping`) that persists to
+  `.local/community-state.json` (git-ignored).
+- **No authentication by design** — it is meant for one machine or a trusted LAN demo. Do not expose it
+  to the public internet. Writes are capped at 512 KB, must be `application/json`, and must match the
+  community state shape; the file is written atomically (temp file + rename).
+- The built site itself never calls this API unless a browser happens to be served from the same origin
+  (it is not on GitHub Pages / Vercel): `community.html` falls back to localStorage-only.
+
 ## 2. Client error monitoring
 
 `public/assets/js/monitor.js` is loaded on **every generated page** (all 65 pages, now incl. offline.html, demo.html and onboarding-classic.html) and does three things:

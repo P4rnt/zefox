@@ -135,6 +135,8 @@ ${extraHead}
       ${link('index.html#how', 'How it works', 'how')}
       ${link('template.html', 'Design', 'design')}
       ${link('gallery.html', 'Screens', 'screens')}
+      ${link('community.html', 'Community', 'community')}
+      ${link('share.html', 'Share', 'share')}
       ${link('index.html#faq', 'FAQ', 'faq')}
     </nav>
     <div class="pnav-actions">
@@ -174,6 +176,8 @@ ${main}
     </div>
     <div><h4>Product</h4>
       <a href="index.html#features">Features</a>
+      <a href="community.html">Study communities</a>
+      <a href="share.html">Share the app</a>
       <a href="index.html#modules">What’s inside</a>
       <a href="template.html">Design system</a>
       <a href="gallery.html">Screen previews</a>
