@@ -1274,7 +1274,7 @@
           const h = await headers(user);
           const res = await fetch(CFG.url + '/rest/v1/zefox_admins?select=user_id&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', { headers: h });
           const rows = res.ok ? await res.json() : [];
-          if (Array.isArray(rows) && rows.length) side.hidden = false;
+          if (Array.isArray(rows) && rows.length) { side.textContent = 'Admin'; side.hidden = false; }
         } catch (e) { /* not an admin or offline */ }
       })();
       const prof = await loadProfile(user);

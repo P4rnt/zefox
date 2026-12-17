@@ -13,9 +13,11 @@
 2. Supabase Dashboard → **Edge Functions → Secrets** → add `FIREBASE_SERVICE_ACCOUNT` = the full JSON text (one line is fine).
 3. Until the secret is added, sign-in works but DB writes from a signed-in user stay blocked by RLS (the function returns `missing-secret`).
 
-## Admin panel (Step 16) — `admin.html`
+## Admin panel (Step 16 / 16b) — `admin.html` (neutral) + admin-only markup
 
 The operator cockpit. Every read and write goes through the **`admin-api` Edge Function** (`verify_jwt: false`; it verifies the Firebase ID token against Google's securetoken JWKS, checks `zefox_admins`, enforces a role, rate-limits 120 calls / 5 min per admin, and appends to `zefox_admin_log` on every call).
+
+**Step 16b (privacy of the panel itself):** `dist/admin.html` is a neutral `Account` page — no admin markup, no tab names, no "Admin" link text in app HTML. The cockpit markup lives in `public.zefox_admin_ui` (`id='panel'`, gzip+base64; RLS `select` only when `auth.jwt()->>'sub'` is in `zefox_admins`; no anon grants; writes revoked). `admin.js` fetches it with the Firebase ID token, gunzips, injects, then boots. Direct URL guessing from any normal account → neutral "Page not available". `robots.txt` disallows `/admin.html`.
 
 - **Roles** (`zefox_admins.role`): `owner` (everything) and `support` (read + feedback/beta/error triage). Default `owner`.
 - **Admin reads** go through whitelisted `admin_*` views (`admin_users`, `admin_overview`, `admin_activity_daily`, `admin_funnel_daily`, `admin_funnel_totals`, `admin_errors`, `admin_beta_feedback`, `admin_guardians`, `admin_audit_log`, `admin_user_settings`, `admin_study_daily`). Those views have **no grants** to `anon`/`authenticated` — only the service role (inside the gate) can read them. `admin_public_config` is public (announcement + maintenance only).
