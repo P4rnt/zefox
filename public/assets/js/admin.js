@@ -653,6 +653,20 @@
           const st = await call('mfa.status', {});
           if (!st.ok) {
             const err = (st.data || {}).error || '';
+            /* Only an account that is already bound to the admin email can reach these two errors
+               (not-an-admin / email-mismatch stay neutral, same as the rest of the page). */
+            if (err === 'email-not-verified') {
+              render('<p class="ac-lead">Is account ka email abhi verify nahi hua hai.</p>' +
+                '<p class="ad-fine">Inbox me aaya verification link kholo (ya dobara bhejo), phir ye page refresh karo.</p>' +
+                '<div class="onb-actions"><a class="auth2-submit" href="verify.html" style="text-align:center;text-decoration:none">Open email verification</a>' +
+                '<button class="btn" id="mfa-cancel" type="button">Log out</button></div>');
+              const c = shell.querySelector('#mfa-cancel'); if (c) c.addEventListener('click', async () => { try { await auth.signOut(); } catch (e) {} window.location.replace('login.html'); });
+              return;
+            }
+            if (err === 'email-binding-required') {
+              render('<p class="ac-lead">Admin row me email binding missing hai.</p><p class="ad-fine">SQL se email_hash set karna hoga, phir refresh karo.</p>');
+              return;
+            }
             if (st.status === 401 || st.status === 403) { done(false); return; }
             render('<p class="ac-lead">2FA status check nahi hua — refresh karo.</p><p class="auth2-note err" id="mfa-msg">' + esc(err) + '</p>');
             return;
