@@ -61,6 +61,7 @@ async function verifyFirebaseIdToken(idToken: string, projectId: string) {
   const [h, p, s] = idToken.split('.');
   if (!h || !p || !s) throw new Error('bad-token');
   const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(h)));
+  if (header.alg !== 'RS256') throw new Error('bad-alg');
   const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(p)));
   let keys = await getGoogleJwks(false);
   let key = keys[header.kid];
@@ -98,11 +99,12 @@ async function rateLimit(uidHash: string, max = 20, minutes = 60) {
     );
     const rows = r.ok ? await r.json() : [];
     if (Array.isArray(rows) && rows.length >= max) return false;
-    await fetch(url + '/rest/v1/zefox_rate_events', {
+    const ins = await fetch(url + '/rest/v1/zefox_rate_events', {
       method: 'POST',
       headers: { ...hdr, Prefer: 'return=minimal' },
       body: JSON.stringify({ kind: 'ai_assistant', ip_hash: uidHash }),
     });
+    if (!ins.ok) console.error('rateLimit insert failed:', ins.status, (await ins.text().catch(() => '')).slice(0, 120));
     return true;
   } catch (_e) {
     return true;
@@ -234,7 +236,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, reply: out.reply, model: out.model, provider: out.provider });
   } catch (err) {
     const msg = String((err as Error)?.message || err);
-    if (/bad-token|unknown-kid|bad-signature|token-expired|bad-aud|bad-iss|no-sub/.test(msg)) {
+    if (/bad-token|bad-alg|unknown-kid|bad-signature|token-expired|bad-aud|bad-iss|no-sub/.test(msg)) {
       return json({ error: 'unauthorized' }, 401);
     }
     return json({ error: msg.slice(0, 120) }, 500);

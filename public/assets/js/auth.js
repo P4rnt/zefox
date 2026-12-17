@@ -125,21 +125,28 @@
 
 
   /* ---------- ensure the Firebase ID token carries role:"authenticated" (Supabase RLS needs it) ---------- */
+  const _claimInFlight = new Map();
   async function ensureClaim(user) {
-    try {
-      if (!user || !CFG.url) return;
-      const flag = 'lifeos_claim_v1_' + user.uid;
-      if (sessionStorage.getItem(flag) === '1') { try { await user.getIdToken(); } catch (e) {} return; }
-      const token = await user.getIdToken();
-      const res = await fetch(CFG.url + '/functions/v1/firebase-role-claim', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + token, apikey: CFG.key, 'Content-Type': 'application/json' },
-      });
-      if (res.ok) {
-        sessionStorage.setItem(flag, '1');
-        await user.getIdToken(true); // pick up the fresh claim immediately
-      }
-    } catch (e) { /* non-fatal: auth still works, DB calls wait for the claim */ }
+    if (!user || !CFG.url) return;
+    if (_claimInFlight.has(user.uid)) return _claimInFlight.get(user.uid);
+    const run = (async () => {
+      try {
+        const flag = 'lifeos_claim_v1_' + user.uid;
+        if (sessionStorage.getItem(flag) === '1') { try { await user.getIdToken(); } catch (e) {} return; }
+        const token = await user.getIdToken();
+        const res = await fetch(CFG.url + '/functions/v1/firebase-role-claim', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, apikey: CFG.key, 'Content-Type': 'application/json' },
+        });
+        if (res.ok) {
+          sessionStorage.setItem(flag, '1');
+          await user.getIdToken(true); // pick up the fresh claim immediately
+        }
+      } catch (e) { /* non-fatal: auth still works, DB calls wait for the claim */ }
+      finally { _claimInFlight.delete(user.uid); }
+    })();
+    _claimInFlight.set(user.uid, run);
+    return run;
   }
 
   /* ---------- profile upsert into Supabase (zefox_profiles) using the Firebase ID token ---------- */
@@ -153,10 +160,9 @@
         id: user.uid,
         full_name: d.full_name || user.displayName || null,
         age_band: d.age_band || null,
-        consent_status: d.age_band === 'minor_self' ? 'minor_self_declared' : 'self',
+        consent_status: (d.age_band === 'minor_self' || d.guardian_required) ? 'minor_self_declared' : 'self',
       };
       if (d.dob) body.dob = d.dob;
-      if (d.guardian_required) body.consent_status = 'parental_pending';
       const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?on_conflict=id', {
         method: 'POST',
         headers: {
@@ -365,7 +371,7 @@
         const cred = await a.createUserWithEmailAndPassword(email, pass);
         const user = cred.user;
         try { await user.updateProfile({ displayName: name }); } catch (e2) {}
-        ensureClaim(user);
+        await ensureClaim(user);
         if (minor) { await recordConsent(user, '1.0', 'u18-decl-v1-2026-12-16'); }
         saveDraft(user.uid, {
           full_name: name, dob: dobVal,

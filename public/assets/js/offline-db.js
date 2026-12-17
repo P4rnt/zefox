@@ -197,6 +197,26 @@
   function cachePut(entry) {
     return idbRun(STORE_CACHE, 'readwrite', function (s) { s.put(entry); });
   }
+  function cacheInvalidateTable(uid, table) {
+    if (!uid || !table) return Promise.resolve();
+    return openDb().then(function (db) {
+      if (!db) return;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(STORE_CACHE, 'readwrite');
+          var req = tx.objectStore(STORE_CACHE).index('uid').openCursor(uid);
+          req.onsuccess = function (ev) {
+            var cur = ev.target.result;
+            if (!cur) return;
+            if (cur.value && cur.value.table === table) cur.delete();
+            cur.continue();
+          };
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
   function queueAdd(item) {
     return idbRun(STORE_QUEUE, 'readwrite', function (s) { s.put(item); });
   }
@@ -312,10 +332,14 @@
       async function () { token = await u.getIdToken(true); }
     );
 
+    var syncedTables = {};
     for (var i = 0; i < res.updates.length; i++) {
       var up = res.updates[i];
-      if (up.action === 'delete') await queueDelete(up.id);
-      else {
+      if (up.action === 'delete') {
+        var doneRow = rows.find(function (r) { return r.id === up.id; });
+        if (doneRow && doneRow.table) syncedTables[doneRow.table] = true;
+        await queueDelete(up.id);
+      } else {
         var target = rows.find(function (r) { return r.id === up.id; });
         if (target) {
           target.attempts = (target.attempts || 0) + 1;
@@ -328,6 +352,8 @@
 
     state.syncing = false;
     if (res.synced > 0) {
+      var tbls = Object.keys(syncedTables);
+      for (var t = 0; t < tbls.length; t++) await cacheInvalidateTable(u.uid, tbls[t]);
       state.justSynced = res.synced;
       clearTimeout(justSyncedTimer);
       justSyncedTimer = setTimeout(function () { state.justSynced = 0; emitState(); }, 4500);
@@ -425,7 +451,10 @@
                 headers: { 'Content-Type': 'application/json', 'X-Zefox-Offline': 'cache' },
               });
             }
-            throw netErr;
+            return new Response(JSON.stringify({ error: 'offline-no-cache' }), {
+              status: 503,
+              headers: { 'Content-Type': 'application/json', 'X-Zefox-Offline': 'miss' },
+            });
           }
         }
         var cached = await cacheGet(cacheKey);
@@ -464,7 +493,9 @@
 
       if (navigator.onLine === false) return enqueue();
       try {
-        return await origFetch(input, init);
+        var wRes = await origFetch(input, init);
+        if (wRes && wRes.ok) cacheInvalidateTable(u.uid, target.table).catch(function () {});
+        return wRes;
       } catch (wErr) {
         if (wErr && (wErr.name === 'TypeError' || /network|failed to fetch/i.test(String(wErr.message || '')))) {
           return enqueue();

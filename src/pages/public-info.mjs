@@ -329,7 +329,7 @@ export function buildDownload() {
             <li>Tap <b>Download Beta APK</b> above on your Android phone (Chrome, Firefox, Edge or Samsung Internet).</li>
             <li>Open the downloaded file from the notification or <b>Files → Downloads</b>.</li>
             <li>Android asks to allow installs from your browser once → tap <b>Allow</b> → <b>Install</b>.</li>
-            <li>Open <b>Personal Life OS</b> — cached pages open offline, and saving/syncing your records uses your internet connection.</li>
+            <li>Open <b>Personal Life OS</b> — cached pages and previously loaded records open offline, and changes queue until you reconnect.</li>
           </ol>
           <p class="muted" style="font-size:0.8rem;margin-top:9px">Requires Android ${ANDROID.minAndroid}+. If Play Protect shows a prompt because this is a direct Beta download outside the Play Store, choose <b>Install anyway</b> — or install as a web app instead.</p>
         </div>
@@ -355,7 +355,7 @@ export function buildDownload() {
         <div class="pdownload-card reveal" style="--d:210ms">
           <span class="tag plain">Offline</span>
           <h3>What works without internet</h3>
-          <p>The app shell (Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights, Quest, Study Community, Share) is cached on your device, so the pages open offline. Your records live in Supabase under your account, so saving and loading data needs a connection; sign-in and guardian consent need internet too. Study Communities and the Share page work fully offline in the browser.</p>
+          <p>The app shell (Today, Timetable, Tasks, Study timer, Habits, Attendance, Budget, Insights, Quest, Notes, Exams, Projects, Travel, Assistant, Study Community, Share) is cached on your device, so pages open offline. Once signed in, previously loaded planner records are cached locally and new edits queue until internet returns (with auto-sync and manual retry/discard). Sign-in, guardian consent and optional AI replies still need internet.</p>
         </div>
       </div>
 

@@ -123,7 +123,7 @@
       const suffix = el.dataset.suffix || '';
       if (reduced) { el.textContent = to + suffix; return; }
       const tick = (now) => {
-        const p = Math.min(1, (now - start) / dur); const eased = 1 - Math.pow(1 - p, 3);
+        const p = Math.max(0, Math.min(1, (now - start) / dur)); const eased = 1 - Math.pow(1 - p, 3);
         el.textContent = Math.round(to * eased) + suffix;
         if (p < 1) requestAnimationFrame(tick);
       };
