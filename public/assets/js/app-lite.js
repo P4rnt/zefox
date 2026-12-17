@@ -1094,103 +1094,54 @@
     }
 
 
-    /* ---------- ADMIN: feedback moderation (Step 10) ---------- */
-    function initAdmin(user) {
-      if (!$('#ad-panel')) return;
-      let rows = []; let filter = 'pending';
-      let isAdmin = false;
-      const toastAd = (text, tone) => { const el = $('#ad-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || ''); clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 3800); };
-      const dt = (ts) => { try { return new Date(ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ts || ''; } };
+    /* ---------- Step 16: announcement banner (public + app) ---------- */
+    function initBanner() {
+      if (!CFG.url || !CFG.key) return;
+      const host = $('.app-main') || document.body;
+      const key = 'zefox_banner_dismiss_v1';
+      fetch(CFG.url + '/rest/v1/admin_public_config?select=key,value', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key } })
+        .then((r) => r.ok ? r.json() : [])
+        .then((rows) => {
+          if (!Array.isArray(rows) || !rows.length) return;
+          let dismissed = '';
+          try { dismissed = sessionStorage.getItem(key) || ''; } catch (e) {}
+          const pick = (k) => { const r = rows.find((x) => x.key === k); return r ? r.value || {} : {}; };
+          const show = (cfg, label, tone) => {
+            if (!cfg.on || !cfg.text) return false;
+            const sig = label + ':' + cfg.text;
+            if (dismissed === sig) return true;
+            const el = document.createElement('div');
+            el.className = 'zbanner ' + (cfg.tone || tone || '');
+            el.setAttribute('role', 'status');
+            el.innerHTML = '<div><b>' + label + ':</b> <span></span></div><button type="button" class="zbanner-x" aria-label="Dismiss notice">×</button>';
+            el.querySelector('span').textContent = cfg.text;
+            el.querySelector('button').addEventListener('click', () => { try { sessionStorage.setItem(key, sig); } catch (e) {} el.remove(); });
+            host.insertBefore(el, host.firstChild);
+            return true;
+          };
+          const maint = pick('maintenance');
+          if (show({ on: maint.on, text: maint.message, tone: 'sage' }, 'Maintenance', 'sage')) return;
+          show(pick('announcement'), 'Update', 'butter');
+        })
+        .catch(() => {});
+    }
 
-      const render = () => {
-        const pend = rows.filter((r) => !r.approved).length;
-        const appr = rows.length - pend;
-        $('#ad-n-pending') && ($('#ad-n-pending').textContent = String(pend));
-        $('#ad-n-approved') && ($('#ad-n-approved').textContent = String(appr));
-        $('#ad-n-all') && ($('#ad-n-all').textContent = String(rows.length));
-        $('#ad-counts') && ($('#ad-counts').textContent = rows.length ? rows.length + ' total' : '');
-        const show = rows.filter((r) => filter === 'all' ? true : (filter === 'approved' ? r.approved : !r.approved));
-        const list = $('#ad-list'); const empty = $('#ad-empty');
-        if (empty) empty.hidden = show.length > 0;
-        if (list) list.innerHTML = show.map((r) => `<li class="ad-item ${r.approved ? 'ok' : ''}" data-id="${r.id}">
-          <div class="ad-item-top">
-            <b class="ad-nm">${esc(r.name || 'Anonymous')}</b>
-            <span class="ad-role">${esc(r.role || '—')}</span>
-            <span class="tag ${r.approved ? 'sage' : 'butter'}">${r.approved ? 'Approved' : 'Pending'}</span>
-          </div>
-          <p class="ad-text">${esc(r.text || '')}</p>
-          <div class="ad-item-foot">
-            <span class="ad-meta">${esc(dt(r.created_at))} · ${Number(r.rating) || 0}/5</span>
-            <span class="ad-acts">
-              ${r.approved
-                ? `<button type="button" class="btn sm ghost" data-ad-hide="${r.id}">Unpublish</button>`
-                : `<button type="button" class="btn sm primary" data-ad-approve="${r.id}">Approve</button>`}
-              <button type="button" class="btn sm ghost ad-del" data-ad-delete="${r.id}">Delete</button>
-            </span>
-          </div>
-        </li>`).join('');
-      };
-
-      async function load() {
-        try {
-          const h = await headers(user);
-          const res = await fetch(CFG.url + '/rest/v1/zefox_feedback?select=id,name,role,text,rating,approved,created_at&order=created_at.desc&limit=300', { headers: h });
-          if (!res.ok) throw new Error('http-' + res.status);
-          rows = await res.json();
-          render();
-        } catch (e) { toastAd('Could not load feedback — try again.', 'err'); }
-      }
-
-      async function setApproved(id, val) {
-        try {
-          const h = await headers(user, { Prefer: 'return=minimal' });
-          await rest('zefox_feedback?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: h, body: JSON.stringify({ approved: val }) });
-          await load(); toastAd(val ? 'Approved — now visible on the public site.' : 'Unpublished — hidden from the public site.', 'ok');
-        } catch (e) { toastAd('Could not update — try again.', 'err'); }
-      }
-
-      (async () => {
-        // 1) is this account an admin?  (RLS: zefox_admins read own row)
-        let admin = false;
-        try {
-          const h = await headers(user);
-          const res = await fetch(CFG.url + '/rest/v1/zefox_admins?select=user_id&user_id=eq.' + encodeURIComponent(user.uid) + '&limit=1', { headers: h });
-          const j = res.ok ? await res.json() : [];
-          admin = Array.isArray(j) && j.length > 0;
-        } catch (e) { admin = false; }
-        isAdmin = admin;
-        const side = $('#side-admin'); if (side) side.hidden = !admin;
-        $('#ad-deny') && ($('#ad-deny').hidden = admin);
-        $('#ad-panel') && ($('#ad-panel').hidden = !admin);
-        if (!admin) return;
-        await load();
-      })();
-
-      const tabs = $('#ad-filter');
-      if (tabs) tabs.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-filter]'); if (!b) return;
-        filter = b.getAttribute('data-filter');
-        $$('#ad-filter button').forEach((x) => x.classList.toggle('on', x === b));
-        render();
-      });
-
-      const list = $('#ad-list');
-      if (list) list.addEventListener('click', async (e) => {
-        const ap = e.target.closest('[data-ad-approve]');
-        if (ap) { await setApproved(ap.getAttribute('data-ad-approve'), true); return; }
-        const hd = e.target.closest('[data-ad-hide]');
-        if (hd) { await setApproved(hd.getAttribute('data-ad-hide'), false); return; }
-        const dl = e.target.closest('[data-ad-delete]');
-        if (dl) {
-          const id = dl.getAttribute('data-ad-delete');
-          if (!window.confirm('Delete this feedback permanently?')) return;
-          try {
-            const h = await headers(user, { Prefer: 'return=minimal' });
-            await rest('zefox_feedback?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: h });
-            await load(); toastAd('Feedback deleted.', 'ok');
-          } catch (err) { toastAd('Could not delete — try again.', 'err'); }
+    /* ---------- Step 16: suspended account screen (admin panel → zefox_user_flags) ---------- */
+    async function checkSuspended(user) {
+      try {
+        const h = await headers(user);
+        const res = await fetch(CFG.url + '/rest/v1/zefox_user_flags?select=suspended,suspended_reason&uid=eq.' + encodeURIComponent(user.uid) + '&limit=1', { headers: h });
+        if (!res.ok) return false;
+        const rows = await res.json();
+        const f = rows && rows[0];
+        if (!f || !f.suspended) return false;
+        const wrap = $('.app-wrap');
+        if (wrap) {
+          wrap.innerHTML = '<main class="app-main" id="main" style="max-width:560px;margin:0 auto"><section class="lite-card"><span class="sticker-burst" style="margin-bottom:8px">Account paused</span><h3>Ye account temporarily paused hai.</h3><p class="muted" style="font-size:.88rem">Reason: ' + esc(f.suspended_reason || 'safety review') + '. Apna data export karna ho ya sawaal ho to <a href="contact.html">contact page</a> se likho — hum 7 din me jawab dete hain.</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn primary sm" href="contact.html">Contact us</a><button type="button" class="btn sm ghost" id="susp-out">Log out</button></div></section></main>';
+          const so = $('#susp-out'); if (so) so.addEventListener('click', async () => { try { await a.signOut(); } catch (e) {} window.location.href = 'index.html'; });
         }
-      });
+        return true;
+      } catch (e) { return false; }
     }
 
     /* ---------- Step 15: Today empty state — never leave a blank page ---------- */
@@ -1313,6 +1264,8 @@
     a.onAuthStateChanged(async (user) => {
       if (!user) { window.location.replace('login.html?next=' + (location.pathname.split('/').pop() || 'today.html')); return; }
       currentUser = user;
+      if (await checkSuspended(user)) return;
+      initBanner();
       const prof = await loadProfile(user);
       const draft = loadDraft(user.uid);
       const name = (prof && prof.full_name) || user.displayName || draft.full_name || '';
@@ -1359,7 +1312,6 @@
       if ($('#in-sums')) { const loadI = initInsights(); if (loadI) await loadI(user); }
       if ($('#ac-export')) initAccount();
       initBetaFeedback(user);
-      if ($('#ad-panel')) initAdmin(user);
     });
 
     $$('.app-nav a[data-soon]').forEach((lnk) => lnk.addEventListener('click', (e) => {

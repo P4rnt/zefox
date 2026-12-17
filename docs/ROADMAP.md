@@ -112,6 +112,18 @@ This list is what remains. Work top to bottom; each step is shippable on its own
 - **Not done / open:** enforcement of Free limits in code is not built yet (the pricing page states this plainly); metrics dashboard is SQL/CSV in Supabase, no admin chart yet; AI assistant remains not implemented and is labelled *Planned*.
 
 
+### Step 16. Admin panel — real data, full control, hardened gate — DONE ✅ (v1)
+Plan + threat model: `docs/ADMIN-PANEL.md`. Build:
+- **DB:** `zefox_admin_log` (append-only audit; admins SELECT only), `zefox_admin_config` (announcement / maintenance / feature_flags / beta_cap), `zefox_user_flags` (suspension; user can read own row only), `zefox_admins.role` (owner | support) + `last_seen_at`, `zefox_client_errors.status`. Revoked all anon/authenticated writes on `zefox_admins` — bank-grade: `has_table_privilege('authenticated', zefox_admins, 'INSERT') = false`.
+- **Views:** `admin_users`, `admin_overview`, `admin_activity_daily`, `admin_funnel_daily`, `admin_funnel_totals`, `admin_errors`, `admin_beta_feedback`, `admin_guardians` (email masked, no phone), `admin_audit_log`, `admin_user_settings`, `admin_study_daily`. **Zero grants** to `anon`/`authenticated` except public `admin_public_config`. Views expose counts + metadata only — never free-form user content.
+- **Edge Function `admin-api`** (v3 deployed, `verify_jwt: false`): verifies the Firebase ID token, checks `zefox_admins`, role check (support = read + triage), rate limit 120/5min, audit log on every action. Actions: `overview · users · user · feedback · beta · funnel · errors · guardians · audit · config · feedback.set · feedback.delete · beta.set · errors.set · user.suspend · user.unsuspend · user.revoke_guardians · user.send_reset · user.sign_out_all · user.delete · config.set · audit.record`.
+- **`admin.html` rewritten** (`src/pages/public-app.mjs` `buildAdmin` + new `public/assets/js/admin.js`, loaded only on admin): tabs Overview / Users / Feedback / Beta / Funnel / Errors / Guardians / Config / Audit log; stat cards from real data; activity bar chart; funnel bars; user drawer (consents, masked guardian requests, settings, 14-day study minutes, counts) with owner actions + typed confirm for delete; support role sees destructive buttons disabled.
+- **Suspend enforcement:** suspended user sees a "Account paused" screen in the app (`checkSuspended` in `app-lite.js`).
+- **Announcement / maintenance banner:** public pages (`public.js`) + app pages (`app-lite.js`) read `admin_public_config`, dismissible per session. Maintenance is banner-only (no lockout).
+- Old `initAdmin()` removed from `app-lite.js` (single source of truth = `admin.js`). Sidebar label now "Admin".
+- **Tested (headless 390×844):** owner overview (10 stat cards, chart bars, funnel), users list → drawer (masked email shown, no phone), suspend requires reason → gate call, feedback approve → gate call, config prefill, support role destructive buttons disabled, non-admin → "Not authorised" + sidebar link hidden, public banner show + dismiss, suspended account screen.
+- **Not in v1 (documented):** 2FA/TOTP for owners (needs Firebase MFA console setup), admin invite flow (SQL only on purpose), CSV aggregate export, admin charts beyond the 30-day activity/funnel.
+
 ---
 
 ## Rules that stay true throughout

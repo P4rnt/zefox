@@ -557,6 +557,40 @@
     }
   }
 
+  /* ---------- Z. public announcement banner (admin panel → zefox_admin_config) ---------- */
+  function initBanner() {
+    const CFG = window.LIFEOS_SUPABASE || {};
+    if (!CFG.url || !CFG.key) return;
+    const host = document.querySelector('main') || document.body;
+    const key = 'zefox_banner_dismiss_v1';
+    fetch(CFG.url + '/rest/v1/admin_public_config?select=key,value', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key } })
+      .then((r) => r.ok ? r.json() : [])
+      .then((rows) => {
+        if (!Array.isArray(rows) || !rows.length) return;
+        let dismissed = '';
+        try { dismissed = sessionStorage.getItem(key) || ''; } catch (e) {}
+        const pick = (k) => { const r = rows.find((x) => x.key === k); return r ? r.value || {} : {}; };
+        const show = (cfg, label, toneKey) => {
+          if (!cfg.on || !cfg.text) return false;
+          const sig = label + ':' + cfg.text;
+          if (dismissed === sig) return true;
+          const el = document.createElement('div');
+          el.className = 'zbanner ' + (cfg.tone || toneKey || '');
+          el.setAttribute('role', 'status');
+          el.innerHTML = '<div><b>' + label + ':</b> <span></span></div><button type="button" class="zbanner-x" aria-label="Dismiss notice">×</button>';
+          el.querySelector('span').textContent = cfg.text;
+          el.querySelector('button').addEventListener('click', () => { try { sessionStorage.setItem(key, sig); } catch (e) {} el.remove(); });
+          host.insertBefore(el, host.firstChild);
+          return true;
+        };
+        const maint = pick('maintenance');
+        const ann = pick('announcement');
+        if (show({ on: maint.on, text: maint.message, tone: 'sage' }, 'Maintenance', 'sage')) return;
+        show(ann, 'Update', 'butter');
+      })
+      .catch(() => {});
+  }
+
   /* ---------- F. generic auth preview mock forms ---------- */
   function initAuthMock() {
     $$('[data-auth-mock]').forEach((form) => form.addEventListener('submit', (e) => {
@@ -568,7 +602,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.add('js');
-    initNav(); initReveal(); initCount(); initHeroPhone(); initModuleExplorer(); initReviews();
+    initNav(); initReveal(); initCount(); initHeroPhone(); initModuleExplorer(); initReviews(); initBanner();
     // Auth pages with the real backend (auth.js) handle their own eye toggle, slides, age gate and forms.
     if (!window.LIFEOS_AUTH) { initAgeGate(); initAuthUI(); initAuthMock(); }
   });

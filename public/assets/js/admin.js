@@ -1,0 +1,535 @@
+/* Personal Life OS — Step 16: admin panel.
+   All reads/writes go through the admin-api Edge Function (Firebase ID token → zefox_admins check → audit log).
+   Nothing here touches user content directly; the browser never holds a service key. */
+(function () {
+  const CFG = window.LIFEOS_SUPABASE || {};
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmtDate = (ts) => { if (!ts) return '—'; try { return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }); } catch (e) { return String(ts).slice(0, 10); } };
+  const fmtDT = (ts) => { if (!ts) return '—'; try { return new Date(ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(ts); } };
+  const fmtNum = (n) => Number(n || 0).toLocaleString('en-IN');
+
+  function firebaseAuth() {
+    try {
+      if (!window.firebase || !(window.firebase.apps && window.firebase.apps.length)) return null;
+      return window.firebase.auth();
+    } catch (e) { return null; }
+  }
+
+  function init() {
+    const panel = $('#ad-panel');
+    if (!panel) return;
+    const auth = firebaseAuth();
+    if (!auth) { const d = $('#ad-deny'); if (d) { d.hidden = false; } return; }
+
+    let role = null;
+    let currentUser = null;
+    let activeTab = 'overview';
+    let usersCache = [];
+    let feedbackCache = [];
+    let betaCache = [];
+    let betaFilter = 'all';
+    let feedbackFilter = 'pending';
+    let openUid = null;
+    let drawerData = null;
+
+    const toast = (text, tone) => {
+      const el = $('#ad-toast'); if (!el) return;
+      el.hidden = !text; el.textContent = text || '';
+      el.className = 'ad-toast ' + (tone || '');
+      clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 4200);
+    };
+    const say = (text, tone) => {
+      const el = $('#ad-drawer-msg'); if (!el) return;
+      el.hidden = !text; el.textContent = text || '';
+      el.className = 'auth2-note ' + (tone || '');
+      clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 6000);
+    };
+
+    async function gate(body) {
+      if (!currentUser) throw new Error('not-signed-in');
+      const token = await currentUser.getIdToken();
+      const res = await fetch(CFG.url + '/functions/v1/admin-api', {
+        method: 'POST',
+        headers: { apikey: CFG.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {}),
+      });
+      let data = {};
+      try { data = await res.json(); } catch (e) {}
+      if (res.status === 401 || res.status === 403) { const err = new Error(data.error || 'forbidden'); err.forbidden = true; throw err; }
+      if (!res.ok || data.error) throw new Error(data.error || ('http-' + res.status));
+      return data;
+    }
+    const gateErr = (e) => {
+      const map = {
+        'forbidden-role': 'Aapka role (support) ye action nahi kar sakta — owner only.',
+        'reason-required': 'Pehle reason likho (3+ characters).',
+        'confirm-mismatch': 'Confirm text bilkul match nahi hua.',
+        'cannot-target-admin': 'Admin account par ye action nahi ho sakta.',
+        'cannot-target-self': 'Apne aap par ye action nahi ho sakta.',
+        'rate-limited': 'Bahut zyada requests — 5 min ke baad try karo.',
+        'not-an-admin': 'Aap admin list me nahi ho.',
+      };
+      return map[String(e && e.message)] || ('Nahi hua: ' + String((e && e.message) || e).slice(0, 60));
+    };
+
+    const roleOk = (ownerOnly) => role === 'owner' || !ownerOnly;
+    const applyRole = () => {
+      const rl = $('#ad-role'); if (rl) rl.textContent = role === 'owner' ? 'Owner' : 'Support (read + triage)';
+      const note = $('#ad-drawer-role-note');
+      if (note) note.textContent = role === 'owner' ? 'Owner: saare actions available hain. Har action audit log me jayega.' : 'Support role: sirf read aur triage. Destructive actions owner ke liye reserved hain.';
+      const dis = role !== 'owner';
+      $$('#ad-drawer-acts button, .ad-danger button').forEach((b) => { b.disabled = dis; });
+      $$('#ad-cfg-ann-save, #ad-cfg-maint-save, #ad-cfg-flags-save').forEach((b) => { b.disabled = dis; });
+    };
+
+    /* ---------- tabs ---------- */
+    const showTab = (tab) => {
+      activeTab = tab;
+      $$('#ad-tabs button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-ad-tab') === tab));
+      $$('.ad-panel').forEach((p) => { p.hidden = p.getAttribute('data-ad-panel') !== tab; });
+      if (tab === 'overview') loadOverview();
+      if (tab === 'users') loadUsers();
+      if (tab === 'feedback') loadFeedback();
+      if (tab === 'beta') loadBeta();
+      if (tab === 'funnel') loadFunnel();
+      if (tab === 'errors') loadErrors();
+      if (tab === 'guardians') loadGuardians();
+      if (tab === 'config') loadConfig();
+      if (tab === 'audit') loadAudit();
+    };
+    const tabsEl = $('#ad-tabs');
+    if (tabsEl) tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-ad-tab]'); if (b) showTab(b.getAttribute('data-ad-tab')); });
+    const refreshBtn = $('#ad-refresh');
+    if (refreshBtn) refreshBtn.addEventListener('click', () => showTab(activeTab));
+
+    /* ---------- overview ---------- */
+    const statCard = (label, value, hint) => `<div class="ad-stat"><b>${esc(value)}</b><span>${esc(label)}</span>${hint ? `<small>${esc(hint)}</small>` : ''}</div>`;
+    const loadOverview = async () => {
+      try {
+        const d = await gate({ action: 'overview' });
+        const o = d.overview || {};
+        if (d.role) { role = d.role; applyRole(); }
+        const stats = $('#ad-stats');
+        if (stats) stats.innerHTML = [
+          statCard('Users', fmtNum(o.users), fmtNum(o.signups_7d) + ' in 7 days'),
+          statCard('Onboarded', fmtNum(o.onboarded), 'first item saved / skipped'),
+          statCard('Under 18', fmtNum(o.minors), fmtNum(o.guardian_pending) + ' guardian pending'),
+          statCard('Guardian verified', fmtNum(o.guardian_verified), fmtNum(o.guardians_pending) + ' requests pending'),
+          statCard('Study minutes', fmtNum(o.study_minutes), fmtNum(o.study_sessions) + ' sessions'),
+          statCard('Tasks done', fmtNum(o.tasks_done), fmtNum(o.habits) + ' active habits'),
+          statCard('Reviews pending', fmtNum(o.feedback_pending), fmtNum(o.feedback_approved) + ' published'),
+          statCard('Beta feedback', fmtNum(o.beta_new), fmtNum(o.beta_total) + ' total'),
+          statCard('Errors (new)', fmtNum(o.errors_new), fmtNum(o.errors_total) + ' total'),
+          statCard('Funnel demo → signup', fmtNum(o.funnel_demo) + ' → ' + fmtNum(o.funnel_signup), fmtNum(o.funnel_onboarding) + ' onboarding views'),
+        ].join('');
+        renderActivity(d.activity || []);
+        renderFunnelTotals($('#ad-chart-funnel'), d.funnel_totals || []);
+        const audit = await gate({ action: 'audit' });
+        renderAudit($('#ad-overview-audit'), $('#ad-overview-audit-empty'), (audit.rows || []).slice(0, 5));
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+    const renderActivity = (rows) => {
+      const host = $('#ad-chart-activity'); if (!host) return;
+      const note = $('#ad-act-note'); if (note) note.textContent = rows.length ? 'since ' + fmtDate(rows[0].day) : '';
+      const maxMin = Math.max(1, ...rows.map((r) => Number(r.study_minutes) || 0));
+      const maxSig = Math.max(1, ...rows.map((r) => Number(r.signups) || 0));
+      host.innerHTML = rows.map((r) => {
+        const h = Math.round(((Number(r.study_minutes) || 0) / maxMin) * 100);
+        const sig = Number(r.signups) || 0;
+        return `<span class="ad-bar" title="${esc(String(r.day).slice(0, 10))} · ${fmtNum(r.study_minutes)} min · ${fmtNum(sig)} signups" style="--h:${Math.max(h, 2)}%">
+          ${sig ? `<i style="height:${Math.max(Math.round((sig / maxSig) * 100), 8)}%"></i>` : ''}
+        </span>`;
+      }).join('');
+    };
+    const renderFunnelTotals = (host, rows) => {
+      if (!host) return;
+      const max = Math.max(1, ...rows.map((r) => Number(r.n) || 0));
+      host.innerHTML = rows.length ? rows.map((r) => `<li><span class="ad-ft-l">${esc(r.event)}</span><span class="ad-ft-bar"><i style="width:${Math.round(((Number(r.n) || 0) / max) * 100)}%"></i></span><b>${fmtNum(r.n)}</b></li>`).join('') : '<li class="ad-fine">No events yet.</li>';
+    };
+
+    /* ---------- users ---------- */
+    const loadUsers = async () => {
+      try {
+        const q = ($('#ad-user-q') && $('#ad-user-q').value || '').trim();
+        const active = $('#ad-user-filter button.on');
+        const filter = active ? active.getAttribute('data-ufilter') : 'all';
+        if (q && q.length < 8) { toast('Search needs at least 8 characters of the uid.', 'err'); return; }
+        const d = await gate({ action: 'users', q, filter, limit: 100 });
+        usersCache = d.users || [];
+        renderUsers();
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+    const renderUsers = () => {
+      const list = $('#ad-users-list'); const empty = $('#ad-users-empty'); const cnt = $('#ad-users-count');
+      if (cnt) cnt.textContent = usersCache.length + ' shown';
+      if (empty) empty.hidden = usersCache.length > 0;
+      if (!list) return;
+      list.innerHTML = usersCache.map((u) => {
+        const badges = [];
+        if (u.age_band && u.age_band !== 'adult') badges.push('<span class="tag blush">Under 18</span>');
+        if (u.consent_status === 'guardian_verified') badges.push('<span class="tag sage">Guardian verified</span>');
+        else if (u.consent_status === 'parental_pending') badges.push('<span class="tag butter">Guardian pending</span>');
+        if (u.suspended) badges.push('<span class="tag plain">Suspended</span>');
+        return `<li class="ad-urow" data-uid="${esc(u.id)}">
+          <div class="ad-utop"><b class="ad-uname">${esc((u.initial || '') + '•')} <span class="ad-uid">${esc(String(u.id).slice(0, 10))}…</span></b>${badges.join('')}</div>
+          <div class="ad-umeta">
+            <span>Joined ${esc(fmtDate(u.created_at))}</span>
+            <span>${Number(u.blocks) || 0} blocks · ${Number(u.tasks_open) || 0} open tasks · ${Number(u.habits) || 0} habits</span>
+            <span>${fmtNum(u.study_minutes)} study min · ${Number(u.study_sessions) || 0} sessions</span>
+            <span>${u.onboarding_completed_at ? 'Onboarded ' + esc(fmtDate(u.onboarding_completed_at)) : 'Not onboarded'}</span>
+          </div>
+          <span class="ad-uopen">Open →</span>
+        </li>`;
+      }).join('');
+    };
+    const usersList = $('#ad-users-list');
+    if (usersList) usersList.addEventListener('click', (e) => { const row = e.target.closest('.ad-urow'); if (row) openUser(row.getAttribute('data-uid')); });
+    const userGo = $('#ad-user-go');
+    if (userGo) userGo.addEventListener('click', loadUsers);
+    const userQ = $('#ad-user-q');
+    if (userQ) userQ.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); loadUsers(); } });
+    const userFilter = $('#ad-user-filter');
+    if (userFilter) userFilter.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ufilter]'); if (!b) return;
+      $$('#ad-user-filter button').forEach((x) => x.classList.toggle('on', x === b));
+      loadUsers();
+    });
+
+    /* ---------- user drawer ---------- */
+    const drawer = $('#ad-drawer');
+    const closeDrawer = () => { if (drawer) drawer.hidden = true; openUid = null; drawerData = null; };
+    const dClose = $('#ad-drawer-close');
+    if (dClose) dClose.addEventListener('click', closeDrawer);
+    if (drawer) drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer && !drawer.hidden) closeDrawer(); });
+
+    async function openUser(uid) {
+      openUid = uid;
+      say('');
+      try {
+        const d = await gate({ action: 'user', uid });
+        drawerData = d;
+        const u = d.user || {};
+        const title = $('#ad-drawer-title'); if (title) title.textContent = (u.initial || '?') + '•  ·  ' + String(uid).slice(0, 12) + '…';
+        const hint = $('#ad-del-hint'); if (hint) hint.textContent = 'DELETE ' + String(uid).slice(0, 8);
+        const confirmIn = $('#ad-drawer-confirm'); if (confirmIn) confirmIn.value = '';
+        renderDrawer();
+        if (drawer) drawer.hidden = false;
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    }
+    function renderDrawer() {
+      const body = $('#ad-drawer-body'); if (!body || !drawerData) return;
+      const d = drawerData; const u = d.user || {};
+      const settings = d.settings;
+      const counts = [
+        ['Blocks', u.blocks], ['Subjects', u.subjects], ['Tasks open', u.tasks_open], ['Tasks done', u.tasks_done],
+        ['Habits', u.habits], ['Habit logs', u.habit_logs], ['Study sessions', u.study_sessions], ['Study minutes', u.study_minutes],
+        ['Attendance rows', u.attendance_rows], ['Expense rows', u.expense_rows],
+      ];
+      const consents = (d.consents || []).map((c) => `<li><b>${esc(c.consent_type)}</b> · v${esc(c.statement_version || c.document_version || '—')}${c.statement_hash ? ' · ' + esc(String(c.statement_hash).slice(0, 24)) : ''} · ${esc(fmtDT(c.created_at))}</li>`).join('');
+      const guardians = (d.guardians || []).map((g) => `<li><b>${esc(g.guardian_name || '—')}</b> (${esc(g.relationship || '—')}) · <code>${esc(g.guardian_email_masked || '••••')}</code> · <span class="tag ${g.status === 'approved' ? 'sage' : g.status === 'pending' ? 'butter' : 'plain'}">${esc(g.status)}</span> · req ${esc(fmtDT(g.requested_at))}${g.approved_at ? ' · approved ' + esc(fmtDT(g.approved_at)) : ''}</li>`).join('');
+      const events = (d.guardian_events || []).map((ev) => `<li>${esc(fmtDT(ev.created_at))} · ${esc(ev.event)}${ev.detail ? ' · ' + esc(ev.detail) : ''}</li>`).join('');
+      const study = (d.study_daily || []).map((s) => `${esc(String(s.day).slice(5, 10))}: ${fmtNum(s.minutes)}m/${s.sessions}`).join(' · ');
+      body.innerHTML = `
+        <div class="ad-dbadges">
+          <span class="tag ${u.age_band === 'adult' ? 'sage' : 'blush'}">${esc(u.age_band || 'unknown age')}</span>
+          <span class="tag ${u.consent_status === 'guardian_verified' ? 'sage' : 'plain'}">${esc(u.consent_status || '—')}</span>
+          ${u.suspended ? '<span class="tag blush">Suspended: ' + esc(u.suspended_reason || '') + '</span>' : ''}
+          ${u.onboarding_completed_at ? '<span class="tag butter">Onboarded</span>' : '<span class="tag plain">No onboarding</span>'}
+        </div>
+        <p class="ad-fine">Joined ${esc(fmtDate(u.created_at))} · Updated ${esc(fmtDate(u.updated_at))}${u.consent_recorded_at ? ' · Consent ' + esc(fmtDT(u.consent_recorded_at)) : ''}</p>
+        <div class="ad-dgrid">${counts.map(([k, v]) => `<div><b>${fmtNum(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>
+        <h4 class="ad-h4">Settings</h4>
+        <p class="ad-fine">${settings ? ('week start: ' + (Number(settings.week_start) === 0 ? 'Sunday' : 'Monday') + ' · theme: ' + esc(settings.theme || '—') + ' · modules: ' + esc((settings.enabled_modules || []).join(', ') || '—')) : 'No settings row yet.'}</p>
+        <h4 class="ad-h4">Consent history</h4>
+        <ul class="ad-mini">${consents || '<li class="ad-fine">No consent rows.</li>'}</ul>
+        <h4 class="ad-h4">Guardian requests (masked)</h4>
+        <ul class="ad-mini">${guardians || '<li class="ad-fine">No guardian requests.</li>'}</ul>
+        ${events ? `<h4 class="ad-h4">Guardian events</h4><ul class="ad-mini">${events}</ul>` : ''}
+        <h4 class="ad-h4">Study minutes (last 14 days)</h4>
+        <p class="ad-fine">${study || 'No study sessions yet.'}</p>`;
+    }
+    const drawerActs = $('#ad-drawer-acts');
+    const runUserAct = async (action, btn) => {
+      if (!openUid) return;
+      const reason = ($('#ad-drawer-reason') && $('#ad-drawer-reason').value || '').trim();
+      const destructive = action === 'user.delete' || action === 'user.revoke_guardians' || action === 'user.suspend';
+      if ((destructive || action === 'user.sign_out_all' || action === 'user.send_reset') && reason.length < 3) { say('Reason likho (3+ characters) — audit log ke liye.', 'err'); return; }
+      const labels = {
+        'user.sign_out_all': 'Sab devices se sign out karna hai? User ko dobara login karna padega.',
+        'user.send_reset': 'Password reset email bhejna hai?',
+        'user.suspend': 'User ko suspend karna hai? Wo app use nahi kar payega jab tak unsuspend na ho.',
+        'user.unsuspend': 'Suspend hatana hai?',
+        'user.revoke_guardians': 'Guardian consent revoke karni hai? Under-18 account phir parent consent pending ho jayega.',
+        'user.delete': 'Permanent: account aur saara data delete ho jayega. Ye wapas nahi aata.',
+      };
+      if (!window.confirm(labels[action] || 'Confirm?')) return;
+      const body = { action, uid: openUid, reason };
+      if (action === 'user.delete') body.confirm = ($('#ad-drawer-confirm') && $('#ad-drawer-confirm').value || '').trim();
+      if (btn) btn.disabled = true;
+      try {
+        const d = await gate(body);
+        say(action === 'user.delete' ? ('Deleted — ' + Object.values(d.deleted || {}).reduce((a, b) => a + (Number(b) || 0), 0) + ' rows removed; Firebase: ' + d.firebase) : (action === 'user.send_reset' ? 'Reset email bheja gaya: ' + d.sent_to : 'Ho gaya.'), 'ok');
+        if (action === 'user.delete') { closeDrawer(); loadUsers(); }
+        else { const fresh = await gate({ action: 'user', uid: openUid }); drawerData = fresh; renderDrawer(); }
+      } catch (e) { say(gateErr(e), 'err'); }
+      if (btn) { btn.disabled = role !== 'owner'; }
+    };
+    if (drawerActs) drawerActs.addEventListener('click', (e) => { const b = e.target.closest('[data-ad-act]'); if (b) runUserAct(b.getAttribute('data-ad-act'), b); });
+    $$('.ad-danger [data-ad-act]').forEach((b) => b.addEventListener('click', () => runUserAct(b.getAttribute('data-ad-act'), b)));
+
+    /* ---------- feedback ---------- */
+    const loadFeedback = async () => {
+      try {
+        const d = await gate({ action: 'feedback' });
+        feedbackCache = d.rows || [];
+        renderFeedback();
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+    const renderFeedback = () => {
+      const pend = feedbackCache.filter((r) => !r.approved).length;
+      const appr = feedbackCache.length - pend;
+      const setT = (id, v) => { const el = $(id); if (el) el.textContent = String(v); };
+      setT('#ad-n-pending', pend); setT('#ad-n-approved', appr); setT('#ad-n-all', feedbackCache.length);
+      setT('#ad-counts', feedbackCache.length ? feedbackCache.length + ' total' : '');
+      const show = feedbackCache.filter((r) => feedbackFilter === 'all' ? true : (feedbackFilter === 'approved' ? r.approved : !r.approved));
+      const list = $('#ad-list'); const empty = $('#ad-empty');
+      if (empty) empty.hidden = show.length > 0;
+      if (!list) return;
+      list.innerHTML = show.map((r) => `<li class="ad-item ${r.approved ? 'ok' : ''}" data-id="${esc(r.id)}">
+        <div class="ad-item-top">
+          <b class="ad-nm">${esc(r.name || 'Anonymous')}</b>
+          <span class="ad-role">${esc(r.role || '—')}</span>
+          <span class="tag ${r.approved ? 'sage' : 'butter'}">${r.approved ? 'Approved' : 'Pending'}</span>
+        </div>
+        <p class="ad-text">${esc(r.text || '')}</p>
+        <div class="ad-item-foot">
+          <span class="ad-meta">${esc(fmtDT(r.created_at))} · ${Number(r.rating) || 0}/5</span>
+          <span class="ad-acts">
+            ${r.approved
+              ? `<button type="button" class="btn sm ghost" data-ad-hide="${esc(r.id)}">Unpublish</button>`
+              : `<button type="button" class="btn sm primary" data-ad-approve="${esc(r.id)}">Approve</button>`}
+            <button type="button" class="btn sm ghost ad-del" data-ad-delete="${esc(r.id)}">Delete</button>
+          </span>
+        </div>
+      </li>`).join('');
+    };
+    const fbFilter = $('#ad-filter');
+    if (fbFilter) fbFilter.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-filter]'); if (!b) return;
+      feedbackFilter = b.getAttribute('data-filter');
+      $$('#ad-filter button').forEach((x) => x.classList.toggle('on', x === b));
+      renderFeedback();
+    });
+    const fbList = $('#ad-list');
+    if (fbList) fbList.addEventListener('click', async (e) => {
+      const ap = e.target.closest('[data-ad-approve]'); const hd = e.target.closest('[data-ad-hide]'); const dl = e.target.closest('[data-ad-delete]');
+      try {
+        if (ap) { await gate({ action: 'feedback.set', id: Number(ap.getAttribute('data-ad-approve')), approved: true }); await loadFeedback(); toast('Approved — public site par dikhega.', 'ok'); }
+        else if (hd) { await gate({ action: 'feedback.set', id: Number(hd.getAttribute('data-ad-hide')), approved: false }); await loadFeedback(); toast('Unpublished.', 'ok'); }
+        else if (dl) {
+          if (!window.confirm('Delete this feedback permanently?')) return;
+          await gate({ action: 'feedback.delete', id: Number(dl.getAttribute('data-ad-delete')) });
+          await loadFeedback(); toast('Feedback deleted.', 'ok');
+        }
+      } catch (err) { toast(gateErr(err), 'err'); }
+    });
+
+    /* ---------- beta ---------- */
+    const loadBeta = async () => {
+      try {
+        const d = await gate({ action: 'beta' });
+        betaCache = d.rows || [];
+        renderBeta();
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+    const renderBeta = () => {
+      const cnt = $('#ad-beta-count'); if (cnt) cnt.textContent = betaCache.length + ' total';
+      const show = betaCache.filter((r) => betaFilter === 'all' || r.kind === betaFilter);
+      const list = $('#ad-beta-list'); const empty = $('#ad-beta-empty');
+      if (empty) empty.hidden = show.length > 0;
+      if (!list) return;
+      const kindTag = (k) => k === 'problem' ? 'blush' : k === 'idea' ? 'sky' : k === 'waitlist' ? 'lavender' : 'sage';
+      list.innerHTML = show.map((r) => `<li class="ad-item ${r.status !== 'new' ? 'ok' : ''}" data-id="${esc(r.id)}">
+        <div class="ad-item-top">
+          <span class="tag ${kindTag(r.kind)}">${esc(r.kind || 'review')}</span>
+          <span class="tag ${r.status === 'new' ? 'butter' : 'plain'}">${esc(r.status || 'new')}</span>
+          <span class="ad-role">${esc(r.page || '')} · ${esc(fmtDT(r.created_at))}</span>
+        </div>
+        <p class="ad-text">${esc(r.message || '')}</p>
+        <div class="ad-item-foot">
+          <span class="ad-meta">${r.email ? 'Reply: ' + esc(r.email) : 'No email given'}</span>
+          <span class="ad-acts">
+            <select class="ad-sel" data-beta-status="${esc(r.id)}" aria-label="Status">
+              ${['new','seen','done'].map((s) => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </span>
+        </div>
+      </li>`).join('');
+    };
+    const betaFilterEl = $('#ad-beta-filter');
+    if (betaFilterEl) betaFilterEl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-bfilter]'); if (!b) return;
+      betaFilter = b.getAttribute('data-bfilter');
+      $$('#ad-beta-filter button').forEach((x) => x.classList.toggle('on', x === b));
+      renderBeta();
+    });
+    const betaList = $('#ad-beta-list');
+    if (betaList) betaList.addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-beta-status]'); if (!sel) return;
+      try { await gate({ action: 'beta.set', id: Number(sel.getAttribute('data-beta-status')), status: sel.value }); toast('Status updated.', 'ok'); }
+      catch (err) { toast(gateErr(err), 'err'); }
+    });
+
+    /* ---------- funnel ---------- */
+    const loadFunnel = async () => {
+      try {
+        const d = await gate({ action: 'funnel' });
+        renderFunnelTotals($('#ad-funnel-totals'), d.totals || []);
+        const rows = d.rows || [];
+        const tb = $('#ad-funnel-table');
+        if (tb) tb.innerHTML = rows.map((r) => `<tr><td>${esc(String(r.day).slice(0, 10))}</td><td>${esc(r.event)}</td><td style="text-align:right">${fmtNum(r.n)}</td></tr>`).join('');
+        const empty = $('#ad-funnel-empty'); if (empty) empty.hidden = rows.length > 0 || (d.totals || []).length > 0;
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+
+    /* ---------- errors ---------- */
+    const loadErrors = async () => {
+      try {
+        const d = await gate({ action: 'errors' });
+        const rows = d.rows || [];
+        const cnt = $('#ad-err-count'); if (cnt) cnt.textContent = rows.length + ' total';
+        const list = $('#ad-err-list'); const empty = $('#ad-err-empty');
+        if (empty) empty.hidden = rows.length > 0;
+        if (list) list.innerHTML = rows.map((r) => `<li class="ad-item ${r.status !== 'new' ? 'ok' : ''}" data-id="${esc(r.id)}">
+          <div class="ad-item-top"><span class="tag ${r.status === 'new' ? 'blush' : 'plain'}">${esc(r.status || 'new')}</span><span class="ad-role">${esc(r.page || '')} · ${esc(fmtDT(r.created_at))}</span></div>
+          <p class="ad-text"><code>${esc(String(r.message || '').slice(0, 300))}</code></p>
+          <div class="ad-item-foot">
+            <span class="ad-meta">${esc(r.source || '')}${r.line ? ':' + esc(r.line) : ''}</span>
+            <span class="ad-acts">
+              <select class="ad-sel" data-err-status="${esc(r.id)}" aria-label="Error status">
+                ${['new','seen','ignored'].map((s) => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </span>
+          </div>
+        </li>`).join('');
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+    const errList = $('#ad-err-list');
+    if (errList) errList.addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-err-status]'); if (!sel) return;
+      try { await gate({ action: 'errors.set', id: Number(sel.getAttribute('data-err-status')), status: sel.value }); toast('Status updated.', 'ok'); }
+      catch (err) { toast(gateErr(err), 'err'); }
+    });
+
+    /* ---------- guardians ---------- */
+    const loadGuardians = async () => {
+      try {
+        const d = await gate({ action: 'guardians' });
+        const rows = d.rows || [];
+        const cnt = $('#ad-g-count'); if (cnt) cnt.textContent = rows.length + ' total';
+        const list = $('#ad-g-list'); const empty = $('#ad-g-empty');
+        if (empty) empty.hidden = rows.length > 0;
+        if (list) list.innerHTML = rows.map((g) => `<li class="ad-item ${g.status === 'approved' ? 'ok' : ''}">
+          <div class="ad-item-top">
+            <b class="ad-nm">${esc(g.guardian_name || '—')}</b>
+            <span class="ad-role">${esc(g.relationship || '—')} · <code>${esc(g.guardian_email_masked || '••••')}</code></span>
+            <span class="tag ${g.status === 'approved' ? 'sage' : g.status === 'pending' ? 'butter' : 'plain'}">${esc(g.status || '—')}</span>
+          </div>
+          <div class="ad-item-foot">
+            <span class="ad-meta">child ${esc(String(g.child_uid).slice(0, 10))}… · req ${esc(fmtDT(g.requested_at))}${g.approved_at ? ' · approved ' + esc(fmtDT(g.approved_at)) : ''} · attempts ${Number(g.attempts) || 0}</span>
+            <span class="ad-acts"><button type="button" class="btn sm" data-g-open="${esc(g.child_uid)}">Open user</button></span>
+          </div>
+        </li>`).join('');
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+    const gList = $('#ad-g-list');
+    if (gList) gList.addEventListener('click', (e) => { const b = e.target.closest('[data-g-open]'); if (b) { showTab('users'); openUser(b.getAttribute('data-g-open')); } });
+
+    /* ---------- config ---------- */
+    let configCache = {};
+    const loadConfig = async () => {
+      try {
+        const d = await gate({ action: 'config' });
+        configCache = {};
+        (d.rows || []).forEach((r) => { configCache[r.key] = r.value || {}; });
+        const ann = configCache.announcement || {};
+        const mnt = configCache.maintenance || {};
+        const flags = configCache.feature_flags || {};
+        const aOn = $('#ad-cfg-ann-on'); if (aOn) aOn.checked = !!ann.on;
+        const aTx = $('#ad-cfg-ann-text'); if (aTx) aTx.value = ann.text || '';
+        const aTo = $('#ad-cfg-ann-tone'); if (aTo) aTo.value = ann.tone || 'butter';
+        const mOn = $('#ad-cfg-maint-on'); if (mOn) mOn.checked = !!mnt.on;
+        const mMs = $('#ad-cfg-maint-msg'); if (mMs) mMs.value = mnt.message || '';
+        const fl = $('#ad-cfg-flags');
+        if (fl) fl.innerHTML = ['ai', 'payments', 'social_login'].map((k) => `<label class="chip-pick ${flags[k] ? 'on' : ''}"><input type="checkbox" data-flag="${k}" ${flags[k] ? 'checked' : ''} style="margin-right:6px">${esc(k.replace('_', ' '))}</label>`).join('');
+        applyRole();
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+    const saveCfg = async (key, value) => {
+      try { await gate({ action: 'config.set', key, value }); toast('Saved — public banner turant update ho jayega.', 'ok'); await loadConfig(); }
+      catch (e) { toast(gateErr(e), 'err'); }
+    };
+    const annSave = $('#ad-cfg-ann-save');
+    if (annSave) annSave.addEventListener('click', () => saveCfg('announcement', { on: !!($('#ad-cfg-ann-on') || {}).checked, text: ($('#ad-cfg-ann-text') || {}).value || '', tone: ($('#ad-cfg-ann-tone') || {}).value || 'butter' }));
+    const mntSave = $('#ad-cfg-maint-save');
+    if (mntSave) mntSave.addEventListener('click', () => saveCfg('maintenance', { on: !!($('#ad-cfg-maint-on') || {}).checked, message: ($('#ad-cfg-maint-msg') || {}).value || '' }));
+    const flagsSave = $('#ad-cfg-flags-save');
+    if (flagsSave) flagsSave.addEventListener('click', () => {
+      const v = {};
+      $$('#ad-cfg-flags input[data-flag]').forEach((c) => { v[c.getAttribute('data-flag')] = c.checked; });
+      saveCfg('feature_flags', v);
+    });
+
+    /* ---------- audit ---------- */
+    const actionLabel = (a) => String(a || '—');
+    const renderAudit = (list, empty, rows) => {
+      if (empty) empty.hidden = rows.length > 0;
+      if (!list) return;
+      list.innerHTML = rows.map((r) => `<li class="ad-item">
+        <div class="ad-item-top">
+          <b class="ad-nm">${esc(r.admin_label || 'admin')}</b>
+          <span class="tag plain">${esc(actionLabel(r.action))}</span>
+          <span class="ad-role">${esc(r.target || '')}</span>
+        </div>
+        ${r.detail ? `<p class="ad-text"><code>${esc(JSON.stringify(r.detail).slice(0, 300))}</code></p>` : ''}
+        <div class="ad-item-foot"><span class="ad-meta">${esc(fmtDT(r.created_at))}</span></div>
+      </li>`).join('');
+    };
+    const loadAudit = async () => {
+      try {
+        const d = await gate({ action: 'audit' });
+        renderAudit($('#ad-audit-list'), $('#ad-audit-empty'), d.rows || []);
+      } catch (e) { if (e.forbidden) deny(); else toast(gateErr(e), 'err'); }
+    };
+
+    /* ---------- deny ---------- */
+    const deny = () => {
+      panel.hidden = true;
+      const d = $('#ad-deny'); if (d) d.hidden = false;
+      const side = $('#side-admin'); if (side) side.hidden = true;
+    };
+
+    /* ---------- boot ---------- */
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.replace('login.html?next=admin.html'); return; }
+      currentUser = user;
+      try {
+        const d = await gate({ action: 'overview' });
+        role = d.role || 'owner';
+        panel.hidden = false;
+        const side = $('#side-admin'); if (side) side.hidden = false;
+        const dny = $('#ad-deny'); if (dny) dny.hidden = true;
+        applyRole();
+        showTab('overview');
+      } catch (e) {
+        deny();
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

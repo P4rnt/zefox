@@ -13,6 +13,20 @@
 2. Supabase Dashboard → **Edge Functions → Secrets** → add `FIREBASE_SERVICE_ACCOUNT` = the full JSON text (one line is fine).
 3. Until the secret is added, sign-in works but DB writes from a signed-in user stay blocked by RLS (the function returns `missing-secret`).
 
+## Admin panel (Step 16) — `admin.html`
+
+The operator cockpit. Every read and write goes through the **`admin-api` Edge Function** (`verify_jwt: false`; it verifies the Firebase ID token against Google's securetoken JWKS, checks `zefox_admins`, enforces a role, rate-limits 120 calls / 5 min per admin, and appends to `zefox_admin_log` on every call).
+
+- **Roles** (`zefox_admins.role`): `owner` (everything) and `support` (read + feedback/beta/error triage). Default `owner`.
+- **Admin reads** go through whitelisted `admin_*` views (`admin_users`, `admin_overview`, `admin_activity_daily`, `admin_funnel_daily`, `admin_funnel_totals`, `admin_errors`, `admin_beta_feedback`, `admin_guardians`, `admin_audit_log`, `admin_user_settings`, `admin_study_daily`). Those views have **no grants** to `anon`/`authenticated` — only the service role (inside the gate) can read them. `admin_public_config` is public (announcement + maintenance only).
+- **Never exposed:** task titles, timetable blocks/subjects, habit names, study labels, expense notes, guardian phone numbers, OTP/token hashes, full guardian email, or email addresses. Email is only ever shown masked inside gate responses (e.g. `a•••@gmail.com` on `user.send_reset`).
+- **Tabs:** Overview · Users (search by uid, filters, user drawer) · Feedback · Beta · Funnel · Errors · Guardians · Config (announcement / maintenance / feature flags) · Audit log.
+- **Owner-only actions** (in the user drawer): sign out everywhere (Firebase `validSince`), send password reset, suspend / unsuspend (`zefox_user_flags`; the app shows a paused screen), revoke guardian consent, delete account (typed `DELETE <uid8>` + reason; removes rows + Firebase user). Admin accounts can never be targeted.
+- **Config:** `zefox_admin_config` (`announcement`, `maintenance`, `feature_flags`, `beta_cap`) — written only through the gate; public pages read the banner from `admin_public_config` (`public.js` / `app-lite.js`).
+- **Audit:** `zefox_admin_log` is append-only for admins (`SELECT` only via RLS; writes only from the gate's service role).
+- **Still SQL-editor-only on purpose:** adding/removing admins, changing roles, schema/RLS changes, Edge secrets.
+- Full plan & threat model: `docs/ADMIN-PANEL.md`.
+
 ## Moderation of public feedback
 `zefox_feedback` rows arrive with `approved = false` and are hidden from the site. 
 
