@@ -5,8 +5,11 @@
 // Actions: overview | users | user | feedback | beta | funnel | errors | guardians | audit | config |
 //   feedback.set | feedback.delete | beta.set | errors.set |
 //   user.suspend | user.unsuspend | user.revoke_guardians | user.send_reset | user.sign_out_all | user.delete |
-//   config.set | audit.record
+//   config.set | audit.record | mfa.status | mfa.setup | mfa.enable | mfa.verify
 // Never exposed: add/remove admins, schema/RLS changes, free-form user content, bulk PII export.
+// Step 17: every admin must be email-bound (zefox_admins.email_hash = sha256(lower(email))) and the
+// Firebase token must carry email_verified. Pending rows use user_id = 'email:<hash>' and are claimed
+// on first verified sign-in. Every action except mfa.* needs a 2FA session token (body.mfa, 8h).
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -17,13 +20,13 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 const b64url = (bytes) =>
-  btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  btoa(String.fromCharCode(...bytes)).split('+').join('-').split('/').join('_').replace(/=+$/, '');
 const b64urlToBytes = (s) => {
   const pad = s.replace(/-/g, '+').replace(/_/g, '/');
   return Uint8Array.from(atob(pad + '='.repeat((4 - (pad.length % 4)) % 4)), (c) => c.charCodeAt(0));
 };
 const pemToKey = async (pem, alg) => {
-  const clean = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const clean = pem.replace(/-----[^-]+-----/g, '').replace(/[^A-Za-z0-9+/=]/g, '');
   const der = Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
   return crypto.subtle.importKey('pkcs8', der, alg, false, ['sign']);
 };
@@ -138,7 +141,94 @@ async function deleteAllRows(uid) {
   return deleted;
 }
 
-const SUPPORT_OK = new Set(['overview','users','user','feedback','beta','funnel','errors','guardians','audit','config','feedback.set','feedback.delete','beta.set','errors.set']);
+
+/* ---------- Step 17: email binding helpers + TOTP (RFC 6238) + 2FA session tokens ---------- */
+async function sha256hex(str) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)));
+  return Array.from(d).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc(bytes) {
+  let bits = 0, val = 0, out = '';
+  for (const b of bytes) {
+    val = (val << 8) | b; bits += 8;
+    while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; val &= (1 << bits) - 1; }
+  }
+  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+  return out;
+}
+function b32dec(str) {
+  const clean = String(str || '').toUpperCase().replace(/=+$/, '').replace(/[^A-Z2-7]/g, '');
+  let bits = 0, val = 0; const out = [];
+  for (const ch of clean) {
+    const i = B32.indexOf(ch);
+    if (i < 0) continue;
+    val = (val << 5) | i; bits += 5;
+    if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; val &= (1 << bits) - 1; }
+  }
+  return new Uint8Array(out);
+}
+async function hmacSha1(keyBytes, msgBytes) {
+  const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, msgBytes));
+}
+async function totpAt(secret, step) {
+  const buf = new Uint8Array(8);
+  let v = step;
+  for (let i = 7; i >= 0; i--) { buf[i] = v & 0xff; v = Math.floor(v / 256); }
+  const h = await hmacSha1(b32dec(secret), buf);
+  const off = h[h.length - 1] & 0x0f;
+  const code = (((h[off] & 0x7f) << 24) | (h[off + 1] << 16) | (h[off + 2] << 8) | h[off + 3]) % 1000000;
+  return String(code).padStart(6, '0');
+}
+/* returns the matched time-step (>0) or 0 if the code is wrong */
+async function verifyTotp(secret, code) {
+  const digits = String(code || '').replace(/[^0-9]/g, '');
+  if (digits.length !== 6 || !secret) return 0;
+  const step = Math.floor(Date.now() / 30000);
+  for (const st of [step, step - 1, step + 1]) {
+    if ((await totpAt(secret, st)) === digits) return st;
+  }
+  return 0;
+}
+const BACKUP_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function genBackupCode() {
+  const b = new Uint8Array(10); crypto.getRandomValues(b);
+  let s = '';
+  for (let i = 0; i < 10; i++) s += BACKUP_ABC[b[i] % BACKUP_ABC.length];
+  return s.slice(0, 5) + '-' + s.slice(5);
+}
+let _mfaKey = null;
+async function getMfaKey() {
+  if (_mfaKey) return _mfaKey;
+  const sa = getSa();
+  _mfaKey = await crypto.subtle.importKey('raw', new TextEncoder().encode('zefox-admin-mfa-v1:' + sa.private_key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+  return _mfaKey;
+}
+async function signMfa(uid) {
+  const exp = Math.floor(Date.now() / 1000) + 8 * 3600;
+  const payload = b64url(new TextEncoder().encode(JSON.stringify({ uid, exp, v: 1 })));
+  const key = await getMfaKey();
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload)));
+  return payload + '.' + b64url(sig);
+}
+async function verifyMfa(tok, uid) {
+  if (!tok || typeof tok !== 'string') return false;
+  const parts = tok.split('.');
+  if (parts.length !== 2) return false;
+  try {
+    const key = await getMfaKey();
+    const ok = await crypto.subtle.verify('HMAC', key, b64urlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+    if (!ok) return false;
+    const data = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[0])));
+    if (data.uid !== uid || data.v !== 1) return false;
+    if (!data.exp || data.exp < Math.floor(Date.now() / 1000)) return false;
+    return true;
+  } catch (_e) { return false; }
+}
+const MFA_PRE_OK = new Set(['mfa.status', 'mfa.setup', 'mfa.enable', 'mfa.verify']);
+
+const SUPPORT_OK = new Set(['overview','users','user','feedback','beta','funnel','errors','guardians','audit','config','feedback.set','feedback.delete','beta.set','errors.set','mfa.status','mfa.setup','mfa.enable','mfa.verify']);
 const CONFIG_KEYS = ['announcement','maintenance','feature_flags','beta_cap'];
 
 Deno.serve(async (req) => {
@@ -146,7 +236,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method-not-allowed' }, 405);
   try {
     const authHeader = req.headers.get('Authorization') || '';
-    const idToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    const idToken = authHeader.replace(/^Bearer +/i, '').trim();
     if (!idToken) return json({ error: 'missing-token' }, 401);
     const sa = getSa();
     let payload;
@@ -154,10 +244,35 @@ Deno.serve(async (req) => {
     catch (e) { return json({ error: 'bad-token' }, 401); }
     const uid = payload.sub;
 
-    // 2) must be an admin
-    const admins = await sbRows('zefox_admins?select=user_id,label,role&user_id=eq.' + encodeURIComponent(uid) + '&limit=1');
+    // 2) must be an admin — email-bound (Step 17)
+    const email = String(payload.email || '').trim().toLowerCase();
+    const emailVerified = payload.email_verified === true;
+    const emailHash = email ? await sha256hex(email) : '';
+    let admins = await sbRows('zefox_admins?select=user_id,label,role,email_hash,bound_at&user_id=eq.' + encodeURIComponent(uid) + '&limit=1');
+    let claimed = false;
+    if (!admins.length && emailHash) {
+      // pending row claimed by the matching verified email (user_id = 'email:<hash>')
+      const pend = await sbRows('zefox_admins?select=user_id,label,role,email_hash,bound_at&email_hash=eq.' + emailHash + '&limit=1');
+      if (pend.length && String(pend[0].user_id).startsWith('email:')) {
+        if (!emailVerified) return json({ error: 'email-not-verified' }, 403);
+        const pendingId = String(pend[0].user_id);
+        const { url: sbUrl, key: sbKey } = SB();
+        const pr = await fetch(sbUrl + '/rest/v1/zefox_admins?user_id=eq.' + encodeURIComponent(pendingId), {
+          method: 'PATCH',
+          headers: { apikey: sbKey, Authorization: 'Bearer ' + sbKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ user_id: uid, bound_at: new Date().toISOString() }),
+        });
+        if (!pr.ok) return json({ error: 'claim-failed' }, 500);
+        admins = [{ ...pend[0], user_id: uid }];
+        claimed = true;
+      }
+    }
     if (!admins.length) return json({ error: 'not-an-admin' }, 403);
-    const admin = { uid, label: admins[0].label || 'admin', role: admins[0].role || 'owner' };
+    const row = admins[0];
+    if (!row.email_hash) return json({ error: 'email-binding-required' }, 403);
+    if (!emailVerified) return json({ error: 'email-not-verified' }, 403);
+    if (row.email_hash !== emailHash) return json({ error: 'email-mismatch' }, 403);
+    const admin = { uid, label: row.label || 'admin', role: row.role || 'owner' };
 
     // 3) rate limit: 120 calls / 5 min per admin (zefox_rate_events)
     try {
@@ -173,6 +288,72 @@ Deno.serve(async (req) => {
 
     // 4) role check
     if (admin.role !== 'owner' && !SUPPORT_OK.has(action)) return json({ error: 'forbidden-role' }, 403);
+
+    // 5) 2FA (every action except mfa.* needs a valid 8h session token in body.mfa)
+    const mfaRow = (await sbRows('zefox_admin_mfa?admin_uid=eq.' + encodeURIComponent(uid) + '&limit=1'))[0] || null;
+    const enrolled = !!(mfaRow && mfaRow.secret && mfaRow.enrolled_at);
+    if (!MFA_PRE_OK.has(action)) {
+      const okMfa = enrolled && (await verifyMfa(body.mfa, uid));
+      if (!okMfa) return json({ error: 'mfa-required' }, 401);
+    }
+    if (claimed) await audit(admin, 'admin.claim', uid, { email_hash: emailHash.slice(0, 12) });
+
+    /* ============================ MFA (2-step verification) ============================ */
+    if (action === 'mfa.status') {
+      return json({ ok: true, enrolled, pending: !!(mfaRow && mfaRow.pending_secret), role: admin.role, label: admin.label });
+    }
+    if (action === 'mfa.setup') {
+      if (enrolled) return json({ error: 'already-enrolled' }, 400);
+      const bytes = new Uint8Array(20); crypto.getRandomValues(bytes);
+      const secret = b32enc(bytes);
+      await sb('zefox_admin_mfa?on_conflict=admin_uid', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ admin_uid: uid, pending_secret: secret, updated_at: new Date().toISOString() }) });
+      const issuer = 'Zefox Admin';
+      const uri = 'otpauth://totp/' + encodeURIComponent(issuer) + ':' + encodeURIComponent(email || admin.label) + '?secret=' + secret + '&issuer=' + encodeURIComponent(issuer) + '&algorithm=SHA1&digits=6&period=30';
+      return json({ ok: true, secret, uri });
+    }
+    if (action === 'mfa.enable') {
+      if (enrolled) return json({ error: 'already-enrolled' }, 400);
+      const pending = mfaRow && mfaRow.pending_secret;
+      if (!pending) return json({ error: 'no-setup' }, 400);
+      const step = await verifyTotp(pending, body.code);
+      if (!step) return json({ error: 'mfa-invalid' }, 401);
+      const codes = [];
+      const hashes = [];
+      for (let i = 0; i < 8; i++) codes.push(genBackupCode());
+      for (const c of codes) hashes.push(await sha256hex('backup:' + c.replace(/[^A-Z0-9]/g, '')));
+      await sb('zefox_admin_mfa?admin_uid=eq.' + encodeURIComponent(uid), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ secret: pending, pending_secret: null, codes: hashes, last_step: step, enrolled_at: new Date().toISOString(), updated_at: new Date().toISOString() }) });
+      await audit(admin, 'mfa.enable', uid, {});
+      const token = await signMfa(uid);
+      return json({ ok: true, token, expires_in: 28800, backup_codes: codes, role: admin.role });
+    }
+    if (action === 'mfa.verify') {
+      if (!enrolled) return json({ error: 'not-enrolled' }, 400);
+      try {
+        const since15 = new Date(Date.now() - 15 * 60e3).toISOString();
+        const fails = await sbRows('zefox_rate_events?select=id&kind=eq.admin_mfa_fail&ip_hash=eq.' + encodeURIComponent('uid:' + uid) + '&created_at=gt.' + encodeURIComponent(since15) + '&limit=8');
+        if (fails.length >= 8) return json({ error: 'mfa-locked' }, 429);
+      } catch (_e) {}
+      const raw = String(body.code || '').trim().toUpperCase();
+      const norm = raw.replace(/[^A-Z0-9]/g, '');
+      let ok = false, step = 0, usedBackup = false, codesLeft = null;
+      if (norm.length === 10) {
+        const h = await sha256hex('backup:' + norm);
+        const list = Array.isArray(mfaRow.codes) ? mfaRow.codes : [];
+        if (list.includes(h)) { ok = true; usedBackup = true; codesLeft = list.filter((x) => x !== h); }
+      } else {
+        step = await verifyTotp(mfaRow.secret, norm);
+        ok = step > 0 && step > Number(mfaRow.last_step || 0);
+      }
+      if (!ok) {
+        try { await sb('zefox_rate_events', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ kind: 'admin_mfa_fail', ip_hash: 'uid:' + uid }) }); } catch (_e) {}
+        return json({ error: 'mfa-invalid' }, 401);
+      }
+      const patch = { updated_at: new Date().toISOString() };
+      if (usedBackup) patch.codes = codesLeft; else patch.last_step = step;
+      await sb('zefox_admin_mfa?admin_uid=eq.' + encodeURIComponent(uid), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+      const token = await signMfa(uid);
+      return json({ ok: true, token, expires_in: 28800, role: admin.role, backup: usedBackup });
+    }
 
     const touchAdmin = () => { sb('zefox_admins?user_id=eq.' + encodeURIComponent(uid), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_seen_at: new Date().toISOString() }) }).catch(() => {}); };
 
