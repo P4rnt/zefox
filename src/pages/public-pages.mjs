@@ -419,6 +419,8 @@ export function buildLogin() {
           </div>
           <a class="auth2-forgot" href="forgot-password.html">Forgot password?</a>
           <button class="auth2-submit" id="login-submit" type="submit">Log in</button>
+          <div class="auth2-or" id="passkey-row" hidden><span>or</span></div>
+          <button class="auth2-submit auth2-passkey" id="login-passkey" type="button" hidden>Log in with a passkey</button>
           <p class="auth2-note" id="login-msg" role="status" aria-live="polite" hidden></p>
         </form>
         <p class="auth2-bottom">Not a member? <a href="signup.html">Register now</a> · <a href="demo.html" style="font-weight:700">Try demo</a></p>

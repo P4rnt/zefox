@@ -639,6 +639,87 @@
     });
   }
 
+  /* ---------- Step 18: passkey (WebAuthn) login — passwordless admin path ---------- */
+  const PK_OPTS = (cfg) => ({ apikey: CFG.key, 'Content-Type': 'application/json' });
+  async function adminApi(action, body) {
+    const res = await fetch(CFG.url + '/functions/v1/admin-api', {
+      method: 'POST', headers: PK_OPTS(),
+      body: JSON.stringify(Object.assign({ action }, body || {})),
+    });
+    let data = {}; try { data = await res.json(); } catch (e) {}
+    return { ok: res.ok && !data.error, status: res.status, data };
+  }
+  const b64uToBytes = (s) => {
+    const pad = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    return Uint8Array.from(atob(pad + '='.repeat((4 - (pad.length % 4)) % 4)), (c) => c.charCodeAt(0));
+  };
+  const bytesToB64u = (buf) => btoa(String.fromCharCode.apply(null, Array.from(new Uint8Array(buf)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function passkeyLogin(email, msg) {
+    if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get)) {
+      msg('Is browser/device me passkey support nahi hai.', 'err'); return null;
+    }
+    const begin = await adminApi('passkey.begin', { email: email || '' });
+    if (!begin.ok) { msg('Passkey login start nahi hua: ' + ((begin.data || {}).error || begin.status), 'err'); return null; }
+    const b = begin.data;
+    const allow = (b.allowCredentials || []).map((c) => ({ type: 'public-key', id: b64uToBytes(c.id), transports: c.transports }));
+    let cred;
+    try {
+      cred = await navigator.credentials.get({
+        publicKey: {
+          challenge: b64uToBytes(b.challenge),
+          rpId: b.rpId,
+          timeout: b.timeout || 60000,
+          userVerification: b.userVerification || 'preferred',
+          allowCredentials: allow.length ? allow : undefined,
+        },
+      });
+    } catch (e) {
+      msg('Passkey cancel ho gaya ya fail hua — dobara try karo.', 'err'); return null;
+    }
+    if (!cred) { msg('Passkey nahi mila — dobara try karo.', 'err'); return null; }
+    const resp = cred.response;
+    const payload = {
+      id: cred.id,
+      clientDataJSON: bytesToB64u(resp.clientDataJSON),
+      authenticatorData: bytesToB64u(resp.authenticatorData),
+      signature: bytesToB64u(resp.signature),
+      userHandle: resp.userHandle ? bytesToB64u(resp.userHandle) : undefined,
+    };
+    let fin = await adminApi('passkey.finish', payload);
+    /* TOTP bhi enrolled hai to 6-digit code alag se chahiye (server "totp-required" deta hai). */
+    if (!fin.ok && (fin.data || {}).error === 'totp-required') {
+      const code = window.prompt('Is account par 2-step verification (authenticator) bhi on hai. 6-digit code daalo:') || '';
+      if (!code) { msg('TOTP code ke bina passkey login poora nahi hoga.', 'err'); return null; }
+      fin = await adminApi('passkey.finish', Object.assign({ code }, payload));
+    }
+    if (!fin.ok) {
+      const er = (fin.data || {}).error || fin.status;
+      const map = { 'totp-invalid': 'Authenticator code galat hai.', 'bad-passkey': 'Ye passkey is admin ke liye registered nahi hai.', 'replayed': 'Passkey response purana tha — dobara try karo.', 'bad-challenge': 'Passkey session expire ho gaya — dobara try karo.' };
+      msg(map[er] || ('Passkey login fail: ' + er), 'err'); return null;
+    }
+    try { sessionStorage.setItem('zefox_admin_session_v1', fin.data.token); sessionStorage.setItem('zefox_admin_uid_v1', fin.data.uid || ''); } catch (e) {}
+    return fin.data;
+  }
+  function initLoginPasskey() {
+    const btn = $('#login-passkey'); if (!btn) return;
+    /* Only show the passkey button when the browser supports WebAuthn. */
+    if (!(window.PublicKeyCredential && navigator.credentials)) return;
+    btn.hidden = false;
+    const row = $('#passkey-row'); if (row) row.hidden = false;
+    btn.addEventListener('click', async () => {
+      const form = $('#login-form'); const email = (($('#login-email') || {}).value || '').trim().toLowerCase();
+      const msg = (t, tone) => { if (form) showMsg(form, t, tone, 'login-msg'); };
+      btn.disabled = true; const old = btn.textContent; btn.textContent = 'Waiting for passkey…';
+      try {
+        const out = await passkeyLogin(email, msg);
+        if (!out) { btn.disabled = false; btn.textContent = old; return; }
+        const nextQ = new URLSearchParams(location.search).get('next') || '';
+        const allowed = ['today.html', 'admin.html', 'account.html', 'onboarding.html', 'timetable.html', 'tasks.html', 'study.html', 'habits.html', 'attendance.html', 'budget.html', 'insights.html'];
+        window.location.href = (allowed.indexOf(nextQ) >= 0) ? nextQ : 'admin.html';
+      } catch (e) { msg('Passkey login fail hua — dobara try karo.', 'err'); btn.disabled = false; btn.textContent = old; }
+    });
+  }
+
   /* ---------- LOGIN ---------- */
   function initLogin() {
     const form = $('#login-form'); if (!form) return;
@@ -1009,6 +1090,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initForgot(); initReset(); initDone(); initOnboarding(); initParentalConsent(); initGuardianConsent(); initToday(); initNavAuth(); initMinorGate();
+    initEye(); initSlides(); initAgeGate(); initSignup(); initVerify(); initLogin(); initLoginPasskey(); initForgot(); initReset(); initDone(); initOnboarding(); initParentalConsent(); initGuardianConsent(); initToday(); initNavAuth(); initMinorGate();
   });
 })();

@@ -30,19 +30,15 @@
     } catch (e) { return null; }
   }
 
-  /* The panel markup is NOT in admin.html / dist. It lives in public.zefox_admin_ui, whose RLS policy
-     only lets rows be read when the caller's Firebase uid is in zefox_admins. Non-admins get 0 rows. */
-  async function fetchPanelUi(user) {
-    const token = await user.getIdToken();
-    const res = await fetch(CFG.url + '/rest/v1/zefox_admin_ui?id=eq.panel&select=gz', {
-      headers: { apikey: CFG.key, Authorization: 'Bearer ' + token },
-    });
-    if (!res.ok) return '';
-    const rows = await res.json();
-    if (!Array.isArray(rows) || !rows.length || !rows[0].gz) return '';
-    const bin = Uint8Array.from(atob(rows[0].gz), (ch) => ch.charCodeAt(0));
-    const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return await new Response(stream).text();
+  /* The panel markup is NOT in admin.html / dist. It lives in public.zefox_admin_ui (admin-only RLS),
+     and is fetched through the admin-api gate as action:'panel' — so a passkey session (no Firebase token)
+     works too, and every fetch is audited + session-checked. */
+  function gunzipB64(gz) {
+    try {
+      const bin = Uint8Array.from(atob(gz), (ch) => ch.charCodeAt(0));
+      const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).arrayBuffer().then((b) => new TextDecoder().decode(b));
+    } catch (e) { return Promise.resolve(''); }
   }
 
   function init() {
@@ -80,19 +76,41 @@
       clearTimeout(el._t); if (text) el._t = setTimeout(() => { el.hidden = true; }, 6000);
     };
 
+    const SESSION_KEY = 'zefox_admin_session_v1';
+    const UID_KEY = 'zefox_admin_uid_v1';
     let mfaToken = '';
-    try { mfaToken = sessionStorage.getItem('zefox_admin_mfa_v1') || ''; } catch (e) { mfaToken = ''; }
+    let sessionUid = '';
+    try {
+      mfaToken = sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem('zefox_admin_mfa_v1') || '';
+      sessionUid = sessionStorage.getItem(UID_KEY) || '';
+      if (mfaToken) { try { sessionStorage.setItem(SESSION_KEY, mfaToken); sessionStorage.removeItem('zefox_admin_mfa_v1'); } catch (e) {} }
+    } catch (e) { mfaToken = ''; }
+
+    async function rawCall(action, extra) {
+      const payload = Object.assign({ action }, extra || {});
+      const token = currentUser ? await currentUser.getIdToken() : '';
+      const head = { apikey: CFG.key, 'Content-Type': 'application/json' };
+      if (token) head.Authorization = 'Bearer ' + token;
+      else if (sessionUid) payload.uid = sessionUid;
+      else if (mfaToken) payload.mfa = mfaToken;
+      const res = await fetch(CFG.url + '/functions/v1/admin-api', { method: 'POST', headers: head, body: JSON.stringify(payload) });
+      let data = {}; try { data = await res.json(); } catch (e) {}
+      return { ok: res.ok && !data.error, status: res.status, data };
+    }
 
     async function gate(body) {
-      if (!currentUser) throw new Error('not-signed-in');
-      const token = await currentUser.getIdToken();
+      const action = String((body || {}).action || '');
       const payload = Object.assign({}, body || {});
-      if (mfaToken && !String(payload.action || '').startsWith('mfa.')) payload.mfa = mfaToken;
-      const res = await fetch(CFG.url + '/functions/v1/admin-api', {
-        method: 'POST',
-        headers: { apikey: CFG.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const needsToken = mfaToken && !action.startsWith('mfa.') && action !== 'passkey.begin' && action !== 'passkey.finish';
+      if (needsToken) payload.mfa = mfaToken;
+      const headers = { apikey: CFG.key, 'Content-Type': 'application/json' };
+      if (currentUser) {
+        headers.Authorization = 'Bearer ' + (await currentUser.getIdToken());
+      } else {
+        if (!mfaToken) throw new Error('not-signed-in');
+        payload.uid = sessionUid;
+      }
+      const res = await fetch(CFG.url + '/functions/v1/admin-api', { method: 'POST', headers, body: JSON.stringify(payload) });
       let data = {};
       try { data = await res.json(); } catch (e) {}
       if (data.error === 'mfa-required') { clearMfa(); window.location.reload(); const err = new Error('mfa-required'); err.forbidden = true; throw err; }
@@ -115,6 +133,15 @@
         'mfa-required': '2-step verification code dobara daalo.',
         'mfa-invalid': 'Code galat hai — phir try karo.',
         'mfa-locked': 'Bahut galat codes — 15 min baad try karo.',
+        'ip-not-allowed': 'Aapka IP allowlist me nahi hai — is device se admin access band hai.',
+        'ip-not-allowed-ip': 'Aapka IP allowlist me nahi hai.',
+        'would-lockout': 'Ye range aapke current IP ko block kar degi.',
+        'bad-cidr': 'Range galat hai — CIDR format me daalo, jaise 49.36.112.0/24.',
+        'reauth-required': 'Naya passkey add karne ke liye authenticator ka fresh 6-digit code chahiye.',
+        'last-factor': 'Aakhri passkey remove nahi ho sakti — pehle authenticator set karo.',
+        'totp-required': 'Authenticator ka 6-digit code bhi chahiye.',
+        'totp-invalid': 'Authenticator code galat hai.',
+        'passkey-failed': 'Passkey login fail hua — dobara try karo.',
       };
       return map[String(e && e.message)] || ('Nahi hua: ' + String((e && e.message) || e).slice(0, 60));
     };
@@ -144,6 +171,7 @@
         if (tab === 'errors') loadErrors();
         if (tab === 'guardians') loadGuardians();
         if (tab === 'config') loadConfig();
+        if (tab === 'security') loadSecurity();
         if (tab === 'audit') loadAudit();
       };
       const tabsEl = $('#ad-tabs');
@@ -545,6 +573,165 @@
           <div class="ad-item-foot"><span class="ad-meta">${esc(fmtDT(r.created_at))}</span></div>
         </li>`).join('');
       };
+      /* ---------- Security tab (Step 18): passkeys, sessions, IP allowlist ---------- */
+      const loadSecurity = async () => {
+        const pmsg = (t, tone) => { const el = $('#ad-pk-msg'); if (!el) return; el.hidden = !t; el.textContent = t || ''; el.className = 'auth2-note ' + (tone || ''); };
+        const smsg = (t, tone) => { const el = $('#ad-sess-msg'); if (!el) return; el.hidden = !t; el.textContent = t || ''; el.className = 'auth2-note ' + (tone || ''); };
+        const imsg = (t, tone) => { const el = $('#ad-ip-msg'); if (!el) return; el.hidden = !t; el.textContent = t || ''; el.className = 'auth2-note ' + (tone || ''); };
+        const dstr = (v) => v ? new Date(v).toLocaleString() : '—';
+
+        /* --- passkeys --- */
+        const renderPasskeys = async () => {
+          try {
+            const d = await gate({ action: 'passkey.list' });
+            const rows = d.passkeys || [];
+            const host = $('#ad-pk-list'); const cnt = $('#ad-pk-count');
+            if (cnt) cnt.textContent = rows.length + ' registered';
+            if (!host) return;
+            if (!rows.length) { host.innerHTML = '<p class="ad-fine">Abhi koi passkey nahi hai — upar se add karo.</p>'; return; }
+            host.innerHTML = rows.map((r) => '<div class="ad-row" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)">' +
+              '<div><b>' + esc(r.label || 'Passkey') + '</b><div class="ad-fine">added ' + esc(dstr(r.created_at)) + ' · last used ' + esc(r.last_used_at ? dstr(r.last_used_at) : 'never') + (r.backed_up ? ' · synced' : '') + '</div></div>' +
+              '<button class="btn" type="button" data-pk-del="' + esc(r.id) + '">Remove</button></div>').join('');
+            host.querySelectorAll('[data-pk-del]').forEach((b) => b.addEventListener('click', async () => {
+              if (!window.confirm('Ye passkey remove karna hai?')) return;
+              try { await gate({ action: 'passkey.remove', id: b.getAttribute('data-pk-del') }); pmsg('Passkey remove ho gaya.', 'ok'); await renderPasskeys(); }
+              catch (e) { pmsg(gateErr(e), 'err'); }
+            }));
+          } catch (e) { pmsg(gateErr(e), 'err'); }
+        };
+
+        const addBtn = $('#ad-pk-add');
+        if (addBtn && !addBtn.dataset.bound) {
+          addBtn.dataset.bound = '1';
+          addBtn.addEventListener('click', async () => {
+            if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create)) { pmsg('Is browser/device me passkey support nahi hai.', 'err'); return; }
+            const label = (($('#ad-pk-label') || {}).value || 'Passkey').trim() || 'Passkey';
+            addBtn.disabled = true;
+            try {
+              const extra = {};
+              /* TOTP enrolled hai to server fresh 6-digit code maangta hai */
+              const st = await gate({ action: 'mfa.status' }).catch(() => null);
+              if (st && st.enrolled) {
+                const code = (window.prompt('Naya passkey add karne ke liye authenticator ka 6-digit code daalo:') || '').trim();
+                if (!code) { addBtn.disabled = false; return; }
+                extra.code = code;
+              }
+              const o = await gate(Object.assign({ action: 'passkey.register.begin' }, extra));
+              const pkCred = await navigator.credentials.create({
+                publicKey: {
+                  challenge: b64uToBytes(o.challenge), rp: { id: o.rpId, name: o.rpName || 'Zefox Admin' },
+                  user: { id: b64uToBytes(o.user.id), name: o.user.name, displayName: o.user.displayName },
+                  pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout || 60000, attestation: o.attestation || 'none',
+                  authenticatorSelection: { residentKey: 'preferred', userVerification: o.userVerification || 'preferred' },
+                  excludeCredentials: (o.excludeCredentials || []).map((c) => ({ type: 'public-key', id: b64uToBytes(c.id) })),
+                },
+              });
+              if (!pkCred) { pmsg('Passkey create nahi hua.', 'err'); addBtn.disabled = false; return; }
+              const resp = pkCred.response;
+              await gate({ action: 'passkey.register.finish', id: pkCred.id, clientDataJSON: bytesToB64u(resp.clientDataJSON), attestationObject: bytesToB64u(resp.attestationObject), transports: resp.getTransports ? resp.getTransports().join(',') : '', label });
+              pmsg('Passkey add ho gaya — ab login page se bhi isse login kar sakte ho.', 'ok');
+              if ($('#ad-pk-label')) $('#ad-pk-label').value = '';
+              await renderPasskeys();
+            } catch (e) { pmsg(gateErr(e), 'err'); }
+            addBtn.disabled = false;
+          });
+        }
+
+        /* --- sessions --- */
+        const renderSessions = async () => {
+          try {
+            const d = await gate({ action: 'session.list' });
+            const rows = (d.rows || []).filter((r) => !r.revoked_at && new Date(r.expires_at).getTime() > Date.now());
+            const host = $('#ad-sess-list'); const cnt = $('#ad-sess-count');
+            if (cnt) cnt.textContent = rows.length + ' active';
+            if (!host) return;
+            if (!rows.length) { host.innerHTML = '<p class="ad-fine">Koi active session nahi.</p>'; return; }
+            host.innerHTML = rows.map((r) => '<div class="ad-row" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)">' +
+              '<div><b>' + esc(r.method === 'passkey' ? 'Passkey login' : 'Password + authenticator') + '</b>' + (d.current === r.id ? ' <span class="app-count">this device</span>' : '') +
+              '<div class="ad-fine">' + esc(r.ip_prefix || 'ip ?') + ' · ' + esc(String(r.user_agent || '').slice(0, 46)) + ' · started ' + esc(dstr(r.created_at)) + ' · expires ' + esc(dstr(r.expires_at)) + '</div></div>' +
+              '<button class="btn" type="button" data-sess-del="' + esc(r.id) + '">Revoke</button></div>').join('');
+            host.querySelectorAll('[data-sess-del]').forEach((b) => b.addEventListener('click', async () => {
+              try { await gate({ action: 'session.revoke', id: b.getAttribute('data-sess-del') }); smsg('Session revoke ho gaya.', 'ok'); await renderSessions(); }
+              catch (e) { smsg(gateErr(e), 'err'); }
+            }));
+          } catch (e) { smsg(gateErr(e), 'err'); }
+        };
+        const othersBtn = $('#ad-sess-others');
+        if (othersBtn && !othersBtn.dataset.bound) {
+          othersBtn.dataset.bound = '1';
+          othersBtn.addEventListener('click', async () => {
+            try { const d = await gate({ action: 'session.revoke_others' }); smsg((d.revoked || 0) + ' session(s) revoke ho gaye.', 'ok'); await renderSessions(); }
+            catch (e) { smsg(gateErr(e), 'err'); }
+          });
+        }
+
+        /* --- IP allowlist --- */
+        const renderIps = async () => {
+          try {
+            const list = await gate({ action: 'ip.list' });
+            const who = { ip: list.ip || '', prefix: list.prefix || '', hits: list.hits || [] };
+            const cur = $('#ad-ip-cur'); if (cur) cur.textContent = who.ip || '(unknown)';
+            const hint = $('#ad-ip-hint'); if (hint) hint.textContent = who.ip ? ('(/24: ' + (who.prefix || '?') + ')') : '';
+            const stateEl = $('#ad-ip-state');
+            if (stateEl) stateEl.textContent = list.on ? 'ON — sirf listed IP' : 'OFF — koi bhi IP';
+            const host = $('#ad-ip-list'); if (!host) return;
+            const rows = (list.rows || []);
+            const envRows = (list.env || []);
+            let html = '';
+            if (envRows.length) html += '<p class="ad-fine">Env (ADMIN_IP_ALLOW): ' + envRows.map(esc).join(', ') + '</p>';
+            if (!rows.length && !envRows.length) { host.innerHTML = html + '<p class="ad-fine">List khaali hai — IP restriction abhi off hai.</p>'; return; }
+            html += rows.map((r) => '<div class="ad-row" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)">' +
+              '<div><b>' + esc(r.cidr) + '</b>' + (r.label ? ' <span class="ad-fine">· ' + esc(r.label) + '</span>' : '') + (who.hits && who.hits.indexOf(r.cidr) >= 0 ? ' <span class="app-count">you</span>' : '') + '</div>' +
+              '<button class="btn" type="button" data-ip-del="' + esc(String(r.id)) + '">Remove</button></div>').join('');
+            host.innerHTML = html;
+            host.querySelectorAll('[data-ip-del]').forEach((b) => b.addEventListener('click', async () => {
+              try { await gate({ action: 'ip.remove', id: Number(b.getAttribute('data-ip-del')) }); imsg('Range remove ho gaya.', 'ok'); await renderIps(); }
+              catch (e) {
+                const m = String((e && e.message) || '');
+                if (m === 'would-lockout' && window.confirm('Is range ko hataane se aapka current IP kisi bache hue range me nahi rahega — aap lock ho jaoge. Phir bhi hataana hai?')) {
+                  try { await gate({ action: 'ip.remove', id: Number(b.getAttribute('data-ip-del')), force: true }); imsg('Range remove ho gaya (force).', 'ok'); await renderIps(); } catch (e2) { imsg(gateErr(e2), 'err'); }
+                } else imsg(gateErr(e), 'err');
+              }
+            }));
+          } catch (e) { imsg(gateErr(e), 'err'); }
+        };
+        const ipAdd = async (cidr, label) => {
+          try { await gate({ action: 'ip.add', cidr, label }); imsg('Range add ho gaya.', 'ok'); await renderIps(); }
+          catch (e) {
+            const m = String((e && e.message) || '');
+            if (m === 'would-lockout' && window.confirm('Ye range aapke current IP ko include nahi karti — add karte hi aap lock ho jaoge. Phir bhi add karna hai?')) {
+              try { await gate({ action: 'ip.add', cidr, label, force: true }); imsg('Range add ho gaya (force).', 'ok'); await renderIps(); } catch (e2) { imsg(gateErr(e2), 'err'); }
+            } else imsg(gateErr(e), 'err');
+          }
+        };
+        const ipAddBtn = $('#ad-ip-add');
+        if (ipAddBtn && !ipAddBtn.dataset.bound) {
+          ipAddBtn.dataset.bound = '1';
+          ipAddBtn.addEventListener('click', async () => {
+            const cidr = (($('#ad-ip-cidr') || {}).value || '').trim();
+            const label = (($('#ad-ip-label') || {}).value || '').trim();
+            if (!cidr) { imsg('CIDR ya IP daalo.', 'err'); return; }
+            await ipAdd(cidr, label);
+            if ($('#ad-ip-cidr')) $('#ad-ip-cidr').value = '';
+          });
+        }
+        const ipMine = $('#ad-ip-mine');
+        if (ipMine && !ipMine.dataset.bound) {
+          ipMine.dataset.bound = '1';
+          ipMine.addEventListener('click', async () => {
+            try {
+              const res = await fetch(CFG.url + '/functions/v1/admin-api', { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'ip.whoami' }) });
+              const who = await res.json().catch(() => ({}));
+              if (!who || !who.ip) { imsg('Aapka IP detect nahi hua.', 'err'); return; }
+              const cidr = who.ip.indexOf(':') >= 0 ? (who.prefix || who.ip) : (who.ip + '/32');
+              await ipAdd(cidr, 'My IP');
+            } catch (e) { imsg(gateErr(e), 'err'); }
+          });
+        }
+
+        await renderPasskeys(); await renderSessions(); await renderIps();
+      };
+
       const loadAudit = async () => {
         try {
           const d = await gate({ action: 'audit' });
@@ -562,8 +749,43 @@
     /* ---------- 2-step verification gate (Step 17) ----------
        Runs before the panel markup is fetched. Handles: first-time authenticator setup (QR/secret),
        code verify (TOTP 6-digit or 8 backup codes), and the 8-hour session token. */
-    const clearMfa = () => { mfaToken = ''; try { sessionStorage.removeItem('zefox_admin_mfa_v1'); } catch (e) {} };
-    const setMfa = (t) => { mfaToken = t; try { sessionStorage.setItem('zefox_admin_mfa_v1', t); } catch (e) {} };
+    const clearMfa = () => { mfaToken = ''; try { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem('zefox_admin_mfa_v1'); } catch (e) {} };
+    const setMfa = (t, uid) => {
+      mfaToken = t;
+      if (uid) { sessionUid = uid; try { sessionStorage.setItem(UID_KEY, uid); } catch (e) {} }
+      try { sessionStorage.setItem(SESSION_KEY, t); } catch (e) {}
+    };
+
+    const b64uToBytes = (x) => {
+      const pad = String(x || '').replace(/-/g, '+').replace(/_/g, '/');
+      return Uint8Array.from(atob(pad + '='.repeat((4 - (pad.length % 4)) % 4)), (c) => c.charCodeAt(0));
+    };
+    const bytesToB64u = (buf) => btoa(String.fromCharCode.apply(null, Array.from(new Uint8Array(buf)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const passkeyLogin = async (msg) => {
+      if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get)) {
+        msg('Is browser/device me passkey support nahi hai — password + authenticator use karo.', 'err'); return false;
+      }
+      try {
+        const begin = await gate({ action: 'passkey.begin' });
+        if (!begin.ok) { msg('Passkey shuru nahi hua: ' + (begin.error || 'error'), 'err'); return false; }
+        const b = begin;
+        const allow = (b.allowCredentials || []).map((c) => ({ type: 'public-key', id: b64uToBytes(c.id), transports: c.transports }));
+        const cred = await navigator.credentials.get({ publicKey: { challenge: b64uToBytes(b.challenge), rpId: b.rpId, timeout: b.timeout || 60000, userVerification: b.userVerification || 'preferred', allowCredentials: allow.length ? allow : undefined } });
+        if (!cred) { msg('Passkey nahi mila.', 'err'); return false; }
+        const r = cred.response;
+        const payload = { id: cred.id, clientDataJSON: bytesToB64u(r.clientDataJSON), authenticatorData: bytesToB64u(r.authenticatorData), signature: bytesToB64u(r.signature), userHandle: r.userHandle ? bytesToB64u(r.userHandle) : undefined };
+        /* TOTP bhi enrolled hai to 6-digit code bhi chahiye (server "totp-required") */
+        let fin = await rawCall('passkey.finish', payload);
+        if (!fin.ok && (fin.data || {}).error === 'totp-required') {
+          const code = (window.prompt('Is account par authenticator (TOTP) bhi on hai — 6-digit code daalo:') || '').trim();
+          if (!code) { msg('TOTP code ke bina passkey login poora nahi hoga.', 'err'); return false; }
+          fin = await rawCall('passkey.finish', Object.assign({ code }, payload));
+        }
+        if (!fin.ok) { msg('Passkey verify nahi hua: ' + (((fin.data || {}).error) || fin.status), 'err'); return false; }
+        setMfa(fin.data.token, fin.data.uid || '');
+        return true;
+      } catch (e) { msg('Passkey cancel ho gaya ya fail hua — dobara try karo.', 'err'); return false; }
+    };
 
     async function mfaGate(user) {
       return new Promise((resolve) => {
@@ -572,10 +794,12 @@
            returns mfa-required, clears it and reloads into the code prompt. */
         if (mfaToken) { done(true); return; }
         const call = async (action, extra) => {
-          const token = await user.getIdToken();
+          const token = user ? await user.getIdToken() : '';
+          const head = { apikey: CFG.key, 'Content-Type': 'application/json' };
+          if (token) head.Authorization = 'Bearer ' + token;
           const res = await fetch(CFG.url + '/functions/v1/admin-api', {
             method: 'POST',
-            headers: { apikey: CFG.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+            headers: head,
             body: JSON.stringify(Object.assign({ action }, extra || {})),
           });
           let data = {}; try { data = await res.json(); } catch (e) {}
@@ -589,21 +813,30 @@
           const el = shell.querySelector('#mfa-msg'); if (!el) return;
           el.hidden = !text; el.textContent = text || ''; el.className = 'auth2-note ' + (tone || '');
         };
-        const finishWithToken = (t) => { setMfa(t); shell.innerHTML = ''; done(true); };
+        const finishWithToken = (t, uid) => { setMfa(t, uid || (user && user.uid) || ''); shell.innerHTML = ''; done(true); };
 
         const verifyView = (locked) => {
-          render('<p class="ac-lead">Authenticator app me dikh raha 6-digit code daalo (ya backup code).</p>' +
+          render('<p class="ac-lead">Verify karke panel kholo — <b>passkey</b> (fingerprint / face / screen lock), ya authenticator ka <b>6-digit code</b> / backup code.</p>' +
+            '<button class="auth2-submit" id="mfa-passkey" type="button">Verify with a passkey</button>' +
+            '<div class="auth2-or" style="margin:12px 0 4px"><span>or authenticator code</span></div>' +
             '<label class="tt-lab">Code<input class="auth2-input" id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label>' +
             '<p class="auth2-note" id="mfa-msg" role="status" hidden></p>' +
             '<div class="onb-actions"><button class="auth2-submit" id="mfa-go" type="button">Verify &amp; open panel</button>' +
             '<button class="btn" id="mfa-cancel" type="button">Log out</button></div>');
           const go = shell.querySelector('#mfa-go');
           const inp = shell.querySelector('#mfa-code');
+          const pk = shell.querySelector('#mfa-passkey');
+          const hasPk = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get);
+          if (!hasPk) pk.hidden = true;
           if (inp) { inp.focus(); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } }); }
           shell.querySelector('#mfa-cancel').addEventListener('click', async () => { try { await auth.signOut(); } catch (e) {} window.location.replace('login.html'); });
           go.addEventListener('click', async () => {
             const code = (inp.value || '').trim();
-            if (code.length < 6) { msg('6-digit code ya backup code daalo.', 'err'); return; }
+            if (code.length < 6) {
+              /* khaali code + passkey available -> passkey try karo (verifyView me Enter = passkey) */
+              if (!code && hasPk) { await pk.click(); return; }
+              msg('6-digit code ya backup code daalo.', 'err'); return;
+            }
             go.disabled = true;
             const r = await call('mfa.verify', { code });
             go.disabled = false;
@@ -611,11 +844,20 @@
               const er = (r.data || {}).error;
               msg(er === 'mfa-locked' ? 'Bahut galat codes — 15 min baad try karo.'
                 : er === 'mfa-invalid' ? 'Code galat ya already use ho chuka hai — authenticator ka naya (agla) code daalo.'
+                : er === 'not-enrolled' ? 'Is account par authenticator setup nahi hai — passkey se verify karo, ya pehle authenticator set karo.'
                 : ('Verify nahi hua: ' + (er || r.status)), 'err');
               inp.select(); return;
             }
-            finishWithToken(r.data.token);
+            finishWithToken(r.data.token, r.data.uid);
           });
+          pk.addEventListener('click', async () => {
+            pk.disabled = true;
+            const ok = await passkeyLogin(msg);
+            pk.disabled = false;
+            if (ok) { shell.innerHTML = ''; done(true); }
+          });
+          /* hide the passkey button when the account has no passkeys registered (TOTP-only admin) */
+          gate({ action: 'passkey.list' }).then((d) => { if (!d || !(d.passkeys || []).length) pk.hidden = true; }).catch(() => { pk.hidden = true; });
         };
 
         const setupView = async () => {
@@ -645,8 +887,64 @@
             render('<p class="ac-lead"><b>2FA on ho gaya.</b> Ye 8 backup codes abhi save kar lo — phone kho jaye to inhi se login hoga (har code ek baar).</p>' +
               '<pre style="white-space:pre-wrap;font-size:.9rem;background:var(--paper-deep);padding:10px;border-radius:10px">' + esc(codes.join('\n')) + '</pre>' +
               '<div class="onb-actions"><button class="auth2-submit" id="mfa-continue" type="button">I saved them — open panel</button></div>');
-            shell.querySelector('#mfa-continue').addEventListener('click', () => finishWithToken(r2.data.token));
+            shell.querySelector('#mfa-continue').addEventListener('click', () => finishWithToken(r2.data.token, (user && user.uid) || sessionUid || ''));
           });
+        };
+
+        /* Step 18: first-time setup state — passkey (recommended, phishing-proof) or authenticator TOTP.
+           Once either exists, mfa.status reports hasSecondFactor and the normal gate applies. */
+        const chooseView = async () => {
+          render('<p class="ac-lead">Pehli baar login: apna security factor set karo.</p>' +
+            '<p class="ad-fine"><b>Passkey</b> (phone/computer ka fingerprint, face ya screen lock ya hardware key) — sabse strong aur phishing-proof; password ki bhi zaroorat khatam.</p>' +
+            '<p class="ad-fine" style="margin-top:4px">Ya <b>authenticator app</b> (6-digit rotating code) — purana TOTP tareeka.</p>' +
+            '<label class="tt-lab" style="margin-top:8px">Passkey ka naam (optional)<input class="auth2-input" id="pk-label" type="text" maxlength="60" placeholder="e.g. My phone"></label>' +
+            '<p class="auth2-note" id="mfa-msg" role="status" hidden></p>' +
+            '<div class="onb-actions" style="flex-wrap:wrap"><button class="auth2-submit" id="pk-add" type="button" style="flex:1 1 100%">Add a passkey</button>' +
+            '<button class="btn" id="use-totp" type="button">Use authenticator app instead</button>' +
+            '<button class="btn" id="mfa-cancel" type="button">Log out</button></div>');
+          const c = shell.querySelector('#mfa-cancel'); if (c) c.addEventListener('click', async () => { try { await auth.signOut(); } catch (e) {} window.location.replace('login.html'); });
+          const pkBtn = shell.querySelector('#pk-add');
+          pkBtn.addEventListener('click', async () => {
+            if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create)) { msg('Is browser/device me passkey support nahi hai — authenticator app use karo.', 'err'); return; }
+            const label = (shell.querySelector('#pk-label').value || 'Passkey').trim() || 'Passkey';
+            pkBtn.disabled = true;
+            try {
+              const begin = await rawCall('passkey.register.begin', {});
+              if (!begin.ok) { msg('Passkey setup shuru nahi hua: ' + ((begin.data || {}).error || begin.status), 'err'); pkBtn.disabled = false; return; }
+              const o = begin.data;
+              const pkCred = await navigator.credentials.create({
+                publicKey: {
+                  challenge: b64uToBytes(o.challenge),
+                  rp: { id: o.rpId, name: o.rpName || 'Zefox Admin' },
+                  user: { id: b64uToBytes(o.user.id), name: o.user.name, displayName: o.user.displayName },
+                  pubKeyCredParams: o.pubKeyCredParams,
+                  timeout: o.timeout || 60000,
+                  attestation: o.attestation || 'none',
+                  authenticatorSelection: { residentKey: 'preferred', userVerification: o.userVerification || 'preferred' },
+                  excludeCredentials: (o.excludeCredentials || []).map((c) => ({ type: 'public-key', id: b64uToBytes(c.id) })),
+                },
+              });
+              if (!pkCred) { msg('Passkey create nahi hua — dobara try karo.', 'err'); pkBtn.disabled = false; return; }
+              const resp = pkCred.response;
+              const finish = await rawCall('passkey.register.finish', {
+                id: pkCred.id,
+                clientDataJSON: bytesToB64u(resp.clientDataJSON),
+                attestationObject: bytesToB64u(resp.attestationObject),
+                transports: resp.getTransports ? resp.getTransports().join(',') : '',
+                label,
+              });
+              if (!finish.ok) { msg('Passkey save nahi hua: ' + ((finish.data || {}).error || finish.status), 'err'); pkBtn.disabled = false; return; }
+              /* First factor is now on; drop into the normal verify view (passkey or authenticator). */
+              render('<p class="ac-lead"><b>Passkey add ho gaya.</b> Ab isi passkey se verify karke panel kholo.</p>' +
+                '<p class="ad-fine">Agli baar login page par "Log in with a passkey" button ya email + passkey dono chalenge.</p>' +
+                '<div class="onb-actions"><button class="auth2-submit" id="mfa-continue" type="button">Continue to verification</button></div>');
+              shell.querySelector('#mfa-continue').addEventListener('click', () => { verifyView(false); });
+            } catch (e) {
+              pkBtn.disabled = false;
+              msg('Passkey setup cancel ho gaya ya fail hua — dobara try karo.', 'err');
+            }
+          });
+          shell.querySelector('#use-totp').addEventListener('click', async () => { await setupView(); });
         };
 
         (async () => {
@@ -671,22 +969,22 @@
             render('<p class="ac-lead">2FA status check nahi hua — refresh karo.</p><p class="auth2-note err" id="mfa-msg">' + esc(err) + '</p>');
             return;
           }
-          if (st.data.enrolled) verifyView(false);
-          else await setupView();
+          if (st.data.hasSecondFactor) verifyView(false);
+          else await chooseView();
         })();
       });
     }
 
     /* ---------- boot ---------- */
-    auth.onAuthStateChanged(async (user) => {
-      if (!user) { clearMfa(); window.location.replace('login.html?next=admin.html'); return; }
-      currentUser = user;
-      /* 1) 2-step verification first (needs a verified admin email on the server side) */
-      const ok = await mfaGate(user);
+    async function startPanel(user) {
+      currentUser = user || null;
+      /* 1) first step: passkey or 2-step verification (mfaGate shows the setup / verify card) */
+      const ok = await mfaGate(currentUser);
       if (!ok) { deny(); return; }
-      /* 2) fetch the admin-only panel markup (RLS: zefox_admin_ui) */
-      let ui = '';
-      try { ui = await fetchPanelUi(user); } catch (e) { ui = ''; }
+      /* 2) fetch the admin-only panel markup through the gate (action: 'panel') */
+      let gz = '';
+      try { const d = await gate({ action: 'panel' }); gz = d.gz || ''; } catch (e) { gz = ''; }
+      const ui = gz ? await gunzipB64(gz) : '';
       if (!ui) { deny(); return; }
       const oldShell = $('#ad-shell');
       if (oldShell) oldShell.outerHTML = ui;
@@ -694,14 +992,22 @@
       if (panel) panel.hidden = false;
       const dny = $('#ad-deny'); if (dny) dny.hidden = true;
       const side = $('#side-admin'); if (side) { side.textContent = 'Admin'; side.hidden = false; }
-      /* sidebar identity (app-lite.js is loaded here for chrome only) */
-      const nm = (user.displayName || user.email || '').split('@')[0] || 'Operator';
+      /* sidebar identity + logout */
+      const nm = ((currentUser && (currentUser.displayName || currentUser.email)) || 'Operator').split('@')[0] || 'Operator';
       const sn = $('#app-user-name'); if (sn) sn.textContent = nm;
-      const se = $('#app-user-email'); if (se) se.textContent = user.email || '';
+      const se = $('#app-user-email'); if (se) se.textContent = (currentUser && currentUser.email) || '';
       const sa = $('#app-avatar'); if (sa) sa.textContent = nm.slice(0, 2).toUpperCase();
       const fb = $('#side-feedback'); if (fb) fb.hidden = true;
       const lo = $('#today-logout');
-      if (lo && !lo.dataset.bound) { lo.dataset.bound = '1'; lo.addEventListener('click', async () => { try { await auth.signOut(); clearMfa(); } catch (e) {} window.location.href = 'index.html'; }); }
+      if (lo && !lo.dataset.bound) {
+        lo.dataset.bound = '1';
+        lo.addEventListener('click', async () => {
+          try { if (auth.currentUser) await auth.signOut(); } catch (e) {}
+          if (mfaToken) { try { await gate({ action: 'session.revoke_self' }); } catch (e) {} }
+          clearMfa();
+          window.location.href = 'index.html';
+        });
+      }
       const showTab = bootPanel();
       try {
         const d = await gate({ action: 'overview' });
@@ -709,7 +1015,24 @@
       } catch (e) { deny(); return; }
       applyRole();
       if (showTab) showTab('overview');
-    });
+    }
+
+    /* Path 1: password login (Firebase user) -> session/2FA gate -> panel.
+       Path 2 (Step 18): passkey session (stored in sessionStorage, no Firebase user) -> panel. */
+    const bootPasskeySession = () => {
+      if (!mfaToken) return false;
+      startPanel(null);
+      return true;
+    };
+    if (!bootPasskeySession()) {
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          if (bootPasskeySession()) return;
+          clearMfa(); window.location.replace('login.html?next=admin.html'); return;
+        }
+        startPanel(user);
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
