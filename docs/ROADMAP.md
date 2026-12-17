@@ -154,6 +154,17 @@ Filled every missing demo module from the 25-screen Second Brain Quest demo, app
 - **Tests:** `test:quest` 23/23; `e2e:quest` now 111/111 (all 11 new pages + interactions per module); hardening audit 100/100 (22/22); `shoot-quest2.mjs` renders 17 screenshots into `docs/screenshots/step20/`.
 - **Public site:** `features.html` lists all 17 Quest modules with one-line copy; `pricing.html` free list mentions the full module set + themes/backup; `faq.html` adds Toolkit, journal privacy, theme sync and "why ₹ only"; `privacy.html` enumerates the new data categories; `children-privacy.html` adds no-paid-upsell + no-sharing of journal/self-care/cycle records; landing hero + bento updated.
 - **Deliberately not cloned:** "Get it −55 %" paid upsell banner (Zefox is free beta), real multi-currency (₹ only by design), and real translated UI (language choice is stored; copy says so).
+
+### Step 21. Brand logo — calm fox mark (DONE ✅)
+
+Replaced the placeholder "OS" letter tile with a proper brand mark in the same paper / butter / ink system.
+
+- **Mark:** a calm fox (closed eyes, coral inner ears, ink outline) inside the butter rounded tile — 64×64 SVG (`public/assets/img/logo-mark.svg`), lockup `logo-lockup.svg` ("Personal Life OS / by Zefox"). It reads cleanly down to 16 px and on ink backgrounds.
+- **Where it now lives:** public topbar + footer (`scripts/lib/html.mjs`), legacy design pages (`public/assets/js/site.js`), signed-in app sidebar brand row (`.app-side-brand`, `src/pages/public-app.mjs`), every page head (`favicon.svg` generated from the mark at build time, `apple-touch-icon.png`, `manifest.json` icons), service-worker precache (`zefox-pwa-v5`).
+- **PNG icons regenerated** from the SVG: `pwa-192.png`, `pwa-512.png` (transparent corners), `pwa-maskable-512.png` (full-bleed butter, fox in the 80 % safe zone), `apple-touch-icon.png` (180 px, full-bleed butter).
+- **Docs:** `docs/brand/README.md` (files, usage, do/don't), brand sheet `docs/brand/logo-sheet.png`, in-context shots `logo-in-nav.png`, `logo-in-app.png`, close-up `logo-nav-closeup.png`; README header shows the lockup; `docs/PWA-INSTALL.md` copy updated.
+- **Kept untouched:** `screens` gallery renders, the audit score (100/100), and the 60/30/10 role tokens — the logo only uses existing tokens (`butter`, `coral`, `paper`, `ink`).
+
 ---
 
 ---

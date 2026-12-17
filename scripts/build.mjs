@@ -588,7 +588,7 @@ write('docs.html', docsPage);
 /* ====================================================================== */
 /* 7. favicon + manifest + 404                                             */
 /* ====================================================================== */
-write('assets/img/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#fbe9a6" stroke="#141414" stroke-width="4"/><text x="32" y="42" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="26" fill="#141414">OS</text></svg>\n`);
+write('assets/img/favicon.svg', readFileSync(new URL('../public/assets/img/logo-mark.svg', import.meta.url), 'utf8'));
 write('offline.html', publicShell({
   title: 'You are offline', description: 'Personal Life OS works offline — reconnect to sync your space.', page: 'offline',
   main: `<main class="legal-page" id="main"><div class="legal-head"><span class="tag butter">Offline</span><h1>No <em>internet</em>, no problem.</h1><p class="legal-meta">Your saved pages still open. Pages you have not visited yet need one connection to load — reconnect and tap retry.</p></div><div class="row"><button type="button" class="btn primary pill-lg" id="offline-retry">Try again</button><a class="btn pill-lg" href="index.html">Go to home</a><a class="btn pill-lg" href="download.html">How to install</a></div><script>document.getElementById('offline-retry').addEventListener('click', function(){ location.reload(); });</script></main>`,

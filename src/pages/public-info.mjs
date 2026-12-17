@@ -310,7 +310,7 @@ export function buildDownload() {
           <ol class="pwa-steps">
             <li>Open this page on your phone and tap <b>Install app</b> (or the <b>Download app</b> button in the top bar).</li>
             <li>Chrome shows a small “Install Personal Life OS” prompt — tap <b>Install</b>.</li>
-            <li>The <b>OS</b> icon appears on your home screen and in your app drawer.</li>
+            <li>The fox logo (butter square with a sleepy fox) appears on your home screen and in your app drawer.</li>
           </ol>
           <p class="muted" style="font-size:0.8rem;margin-top:9px">No install button? Chrome menu (⋮) → <b>Install app</b> / <b>Add to Home screen</b>. Works the same in Edge, Brave, Samsung Internet and Firefox.</p>
         </div>

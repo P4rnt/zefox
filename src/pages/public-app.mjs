@@ -133,6 +133,10 @@ export function appShell({ title, page, heading, sub, body, active = 'today', ex
     main: `
   <div class="app-wrap">
     <aside class="app-side" aria-label="App navigation">
+      <a class="app-side-brand" href="index.html" aria-label="Personal Life OS home">
+        <img src="assets/img/logo-mark.svg" alt="" width="32" height="32" loading="eager" decoding="async">
+        <span><b>Personal Life OS</b><em>by Zefox</em></span>
+      </a>
       <div class="app-side-user">
         <span class="app-avatar" id="app-avatar" aria-hidden="true">OS</span>
         <div><b id="app-user-name">…</b><small id="app-user-email">…</small></div>

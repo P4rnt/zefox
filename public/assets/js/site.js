@@ -19,7 +19,7 @@
     const modLinks = MODULES.map((m) => link(`module-${m.slug}.html`, m.icon, `<span style="display:flex;gap:8px;align-items:center">${dot(m.tint)}${m.name.replace(' / Today', '')}</span>`, active === m.slug, `<span class="count">${m.count}</span>`)).join('');
     host.innerHTML = `
       <a class="brand" href="index.html" aria-label="Personal Life OS home">
-        <span class="brand-mark"><span>OS</span></span>
+        <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
         <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
       </a>
       <div class="nav-label">Overview</div>
@@ -40,7 +40,7 @@
       <div class="fgrid">
         <div>
           <a class="brand" href="index.html" style="border:0;padding:0;margin-bottom:10px">
-            <span class="brand-mark"><span>OS</span></span>
+            <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
             <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
           </a>
           <p class="muted" style="font-size:var(--fs-small);max-width:36ch">One integrated system for academics, habits, study, travel, wellness, goals, projects, notes and finance — offline-first, cloud-synced.</p>
