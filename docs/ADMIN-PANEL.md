@@ -186,6 +186,7 @@ Keep the existing sidebar look; replace the single "Feedback moderation" card wi
 
 ### Step E — after v1 (not in this pass)
 - ~~TOTP/2FA for owners~~ — **done in Step 17** (self-built TOTP, RFC 6238, no console config; `zefox_admin_mfa` + `mfa.*` actions).
+- ~~Passkeys / hardware keys (WebAuthn) + IP allowlist~~ — **done in Step 18** (`zefox_admin_passkeys`, `zefox_admin_sessions`, `zefox_admin_ip_allow`, `zefox_admin_webauthn`; `passkey.*`, `session.*`, `ip.*` actions; Security tab; see §7e).
 - Real-time presence/analytics charts (needs more data volume to be useful).
 - Export of aggregate CSV (no personal content).
 - Admin invite flow (still SQL-only on purpose).
@@ -296,3 +297,50 @@ No new secret needed. A token is valid only for the uid it was issued to. TOTP r
 this keeps the gate self-contained in the existing Edge Function. Also binds the admin identity to an email
 (hash) rather than trusting a uid row alone — a copied/dangling uid row can no longer sign in from another
 Firebase account.
+
+## 7e. Step 18 — passkeys (WebAuthn) + revocable sessions + IP allowlist
+
+**Tables (all RLS on, zero grants for `anon`/`authenticated` — service-role/gate only):**
+
+| table | purpose |
+|---|---|
+| `zefox_admin_passkeys` (`id` = credential id b64url pk, `admin_uid`, `rp_id`, `label`, `public_key` jsonb `{jwk, alg}`, `alg` ES256/RS256, `sign_count`, `transports`, `backed_up`, `created_at`, `last_used_at`) | registered passkeys (phone / laptop / hardware key) |
+| `zefox_admin_webauthn` (`id`, `kind` register/login, `admin_uid`, `challenge`, `expires_at` 5 min, `used_at`) | single-use challenges; consumed only after the full check succeeds |
+| `zefox_admin_sessions` (`id` = sid, `admin_uid`, `method` totp/passkey, `ip_prefix`, `user_agent`, `created_at`, `expires_at`, `revoked_at`, `last_used_at`) | **server-side, revocable** 8h sessions (replaces the stateless v1 token) |
+| `zefox_admin_ip_allow` (`id`, `cidr` unique, `label`, `enabled`, `created_at`) | optional IP/CIDR allowlist; empty table = open |
+
+**Gate order now (`admin-api` v5):**
+1. `OPTIONS` → `POST` → client IP = `cf-connecting-ip` else **right-most** `x-forwarded-for` hop else `x-real-ip` (never left-most: client-controlled/spoofable).
+2. `ip.whoami` (returns only the caller's own IP — pre-auth so a locked-out owner can see the new IP).
+3. **IP allowlist** — union of enabled `zefox_admin_ip_allow` rows + `ADMIN_IP_ALLOW` env (comma-separated CIDRs). Empty = open; non-empty = fail closed (`403 ip-not-allowed`, logged as `admin_ip_block` in `zefox_rate_events`, missing IP also blocked).
+4. `passkey.begin` / `passkey.finish` (pre-Firebase, passwordless path).
+5. Firebase ID token path: JWKS → email hash → claim pending row → email_hash/email_verified checks → rate limit 120/5 min → role → **session** (`body.mfa` = `{uid, sid, m, exp, v:2}` + HMAC, plus DB row must exist, not revoked, not expired, same uid). `passkey.finish` issues the same token.
+6. Path B: no Firebase token, valid `body.mfa` session + `body.uid` (so a passkey login — no password — can drive the panel).
+7. Actions → `zefox_admin_log`.
+
+**Passkey actions.** `passkey.register.begin` (needs session; if TOTP enrolled also a fresh 6-digit `code` — otherwise first-factor setup allowed) → options (`rpId` from `ADMIN_WEBAUTHN_RPID` / origin, ES256+RS256, `excludeCredentials`). `passkey.register.finish` → parses attestationObject (CBOR, self-built decoder), verifies `webauthn.create`, origin, challenge, `rpIdHash = sha256(rpId)`, UP+AT flags, COSE EC2/RSA → JWK, stores credential. `passkey.begin` (login) → challenge + `allowCredentials` (by `email` if given, else discoverable/resident). `passkey.finish` → verifies `webauthn.get`, origin, challenge, `rpIdHash`, UP, **ES256/RS256 signature** over `authData || sha256(clientDataJSON)` (ECDSA DER → raw r||s), `signCount` replay guard, credential owner; **if TOTP is also enrolled the 6-digit code is required too** (`totp-required`); then consumes challenge, bumps `sign_count`, creates a session, logs `passkey.login`. `passkey.list`, `passkey.remove` (last factor cannot be removed unless TOTP exists).
+
+**Session actions.** `session.status`, `session.list` (mark current), `session.revoke`, `session.revoke_self`, `session.revoke_others`, `session.revoke_all`. Revocation is immediate (every request checks the DB row).
+
+**IP actions (owner).** `ip.list` (rows + env + current IP + which rows match), `ip.add {cidr, label, force?}` (validates IPv4/IPv6 CIDR; refuses `would-lockout` 409 when the resulting allowlist would not include the caller's current IP, unless `force:true`), `ip.remove {id, force?}` (same lock-out guard). `ip.whoami` pre-auth.
+
+**Env (optional).** `ADMIN_WEBAUTHN_ORIGINS` (default `https://p4rnt.github.io`), `ADMIN_WEBAUTHN_RPID` (default host of first origin → `p4rnt.github.io`), `ADMIN_IP_ALLOW` (e.g. `49.36.112.0/24,2409:40c0::/32`). Note `rpId` must be `p4rnt.github.io` (or a registrable suffix) for passkeys created on the live GitHub Pages site.
+
+**UI.** `login.html` shows “Log in with a passkey” when WebAuthn exists (passwordless: `passkey.begin` → browser prompt → `passkey.finish`; if TOTP is also on it asks for the 6-digit code). `admin.html`: first-time card offers **Add a passkey** (recommended) or authenticator app; verify card offers passkey button + code; panel markup is fetched via `action:'panel'` (no direct PostgREST RLS read anymore); new **Security** tab — passkeys (add/remove), active sessions (per-device revoke, revoke others), IP allowlist (current IP, add my IP, add/remove range, would-lockout confirms). Logout revokes the current session (`session.revoke_self`).
+
+**Escape hatch (always works from SQL / service role — no browser needed):**
+```sql
+-- turn the IP allowlist off
+delete from public.zefox_admin_ip_allow;
+-- remove all passkeys (TOTP still works)
+delete from public.zefox_admin_passkeys where admin_uid = 'FnA1pDkoEjcwYWyu8XYN4wnN2Mj1';
+-- kill every session right now
+update public.zefox_admin_sessions set revoked_at = now() where revoked_at is null;
+```
+
+**Honest limits.** Passkeys are bound to the origin, so a passkey created on `https://p4rnt.github.io` only
+works there (that is the point — phishing fails). `rpId` for `github.io` is a shared suffix, so a passkey is
+scoped to `p4rnt.github.io` by browser rules; a custom domain later would need a new passkey. IP allowlist is
+by IP, not identity — shared/CGNAT IPs (mobile data) change; add a range before removing the old one. TOTP
+enrolled + passkey both on = both needed (passkey alone is not enough). The gate runs on Supabase's edge; the
+dashboard/service-role key and the database itself remain outside this gate's control.

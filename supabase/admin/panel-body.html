@@ -23,6 +23,7 @@
           <button type="button" data-ad-tab="errors">Errors</button>
           <button type="button" data-ad-tab="guardians">Guardians</button>
           <button type="button" data-ad-tab="config">Config</button>
+          <button type="button" data-ad-tab="security">Security</button>
           <button type="button" data-ad-tab="audit">Audit log</button>
         </nav>
 
@@ -156,6 +157,33 @@
           </section>
         </div>
 
+        <div class="ad-panel" data-ad-panel="security" hidden>
+          <section class="lite-card ad-card">
+            <div class="app-card-head"><h3>Passkeys (passwordless login)</h3><span class="app-count" id="ad-pk-count"></span></div>
+            <p class="ad-fine">Phone / computer ka fingerprint, face ya screen lock, ya hardware security key. Passkey se login karne par password ki zaroorat nahi — aur phishing site par ye kaam hi nahi karta (origin-bound).</p>
+            <label class="tt-lab" style="margin-top:8px">New passkey ka naam<input class="auth2-input" id="ad-pk-label" type="text" maxlength="60" placeholder="e.g. My phone"></label>
+            <p class="auth2-note" id="ad-pk-msg" role="status" hidden></p>
+            <div class="onb-actions" style="flex-wrap:wrap"><button class="auth2-submit" id="ad-pk-add" type="button">Add a passkey</button></div>
+            <div id="ad-pk-list" style="margin-top:10px"></div>
+          </section>
+          <section class="lite-card ad-card" style="margin-top:12px">
+            <div class="app-card-head"><h3>Active sessions</h3><span class="app-count" id="ad-sess-count"></span></div>
+            <p class="ad-fine">Har login (password+TOTP ya passkey) ka apna 8-ghante ka session hai, server par stored — yahan se kisi bhi device ka access turant band kar sakte ho.</p>
+            <p class="auth2-note" id="ad-sess-msg" role="status" hidden></p>
+            <div id="ad-sess-list" style="margin-top:8px"></div>
+            <div class="onb-actions" style="flex-wrap:wrap"><button class="btn" id="ad-sess-others" type="button">Log out all other sessions</button></div>
+          </section>
+          <section class="lite-card ad-card" style="margin-top:12px">
+            <div class="app-card-head"><h3>IP allowlist</h3><span class="app-count" id="ad-ip-state"></span></div>
+            <p class="ad-fine">Jab list me ek bhi range ho, to <b>sirf</b> inhi IP se admin login / panel API chalega — baaki sab <code>ip-not-allowed</code>. List khaali = abhi open (koi restriction nahi). Apna current IP neeche dikhta hai; ghar/office ka IP badle to pehle naya range add karo, phir purana remove karo.</p>
+            <p class="ad-fine" style="margin-top:4px">Current IP: <code id="ad-ip-cur">…</code> <span id="ad-ip-hint"></span></p>
+            <label class="tt-lab" style="margin-top:8px">Range (CIDR, e.g. 49.36.112.0/24 ya ek IP)<input class="auth2-input" id="ad-ip-cidr" type="text" maxlength="64" placeholder="49.36.112.0/24"></label>
+            <label class="tt-lab">Naam (optional)<input class="auth2-input" id="ad-ip-label" type="text" maxlength="60" placeholder="Home / Office"></label>
+            <p class="auth2-note" id="ad-ip-msg" role="status" hidden></p>
+            <div class="onb-actions" style="flex-wrap:wrap"><button class="auth2-submit" id="ad-ip-add" type="button">Add range</button><button class="btn" id="ad-ip-mine" type="button">Add my current IP (/32 or /64)</button></div>
+            <div id="ad-ip-list" style="margin-top:10px"></div>
+          </section>
+        </div>
         <div class="ad-panel" data-ad-panel="audit" hidden>
           <section class="lite-card ad-card">
             <div class="app-card-head"><h3>Admin audit log</h3><span class="app-count">append-only</span></div>
