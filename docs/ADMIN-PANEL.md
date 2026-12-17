@@ -344,3 +344,47 @@ scoped to `p4rnt.github.io` by browser rules; a custom domain later would need a
 by IP, not identity — shared/CGNAT IPs (mobile data) change; add a range before removing the old one. TOTP
 enrolled + passkey both on = both needed (passkey alone is not enough). The gate runs on Supabase's edge; the
 dashboard/service-role key and the database itself remain outside this gate's control.
+
+## 7f. Deploying `admin-api` (v12+, Step 20) — wrapper body
+
+The deployed body is **generated from `supabase/functions/admin-api/index.ts`** — never hand-edited:
+
+```bash
+npx esbuild supabase/functions/admin-api/index.ts --minify --format=esm --target=es2022 --outfile=/tmp/admin-api-body.mjs
+node --check /tmp/admin-api-body.mjs
+```
+
+`TABLES_FOR_DELETE` now has **45** tables: the 22 pre-Step-20 tables (incl. the 9 Step 19 quest tables `zefox_xp_events, zefox_focus_distractions, zefox_focus_sessions, zefox_braindump, zefox_wins, zefox_reminders, zefox_vision, zefox_checkins, zefox_quests`) plus the 23 Step 20 tables (`toolkit_boosts, toolkit_rewards, journal, meals, meal_plan, groceries, cleaning_zones, cleaning_tasks, routines, routine_steps, routine_logs, goals, goal_steps, selfcare_water, selfcare_movement, selfcare_care, selfcare_care_logs, cycle, cycle_settings, vision_tiles, budget_income, theme_settings, home_banner`). `user.delete` walks this list and deletes every row per table through the service role.
+
+**Why a wrapper.** The minified body is ~41.7 KB, which is larger than one reliable tool-call payload (a direct paste gets truncated mid-string → stored body ends in `...` → `503 BOOT_ERROR`). Deploy a tiny self-extracting wrapper instead: raw-deflate the body, base64 it, and guard with a SHA-256 of the decompressed text:
+
+```python
+import zlib, base64, hashlib
+src = open('/tmp/admin-api-body.mjs','rb').read()
+co = zlib.compressobj(9, zlib.DEFLATED, -15); raw = co.compress(src) + co.flush()
+b64 = base64.b64encode(raw).decode()
+sha = hashlib.sha256(src).hexdigest()
+open('/tmp/admin-api-wrapper.mjs','w').write(
+  'const B="'+b64+'";'
+  'const S=await new Response(new Blob([Uint8Array.from(atob(B),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();'
+  'const D=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(S)))).map(b=>b.toString(16).padStart(2,"0")).join("");'
+  'if(D!=="'+sha+'")throw new Error("body-integrity");'
+  'new Function(S)();\n')
+print(len(open('/tmp/admin-api-wrapper.mjs').read()))  # ~16 KB
+```
+
+The wrapper runs unchanged in the Supabase edge runtime (`new Function` and `DecompressionStream("deflate-raw")` are both available — verified with a throwaway `eval-probe` function). If a single base64 character is lost in transit, the SHA check throws `body-integrity` (visible in the response / logs) instead of booting a corrupted gate.
+
+Deploy the wrapper body via the Supabase connector (`update_edge_function`, `project_ref: gbrmeyndliitmxhhqydj`, `function_slug: admin-api`, `verify_jwt: false`), then verify with `pg_net` from SQL (the sandbox cannot reach `*.supabase.co` directly):
+
+```sql
+select net.http_post(
+  url := 'https://gbrmeyndliitmxhhqydj.supabase.co/functions/v1/admin-api',
+  body := '{"action":"ip.whoami"}'::jsonb,
+  headers := '{"Content-Type":"application/json"}'::jsonb);
+-- then: select status_code, content from net._http_response order by id desc limit 1;
+```
+
+Expected: `200 {"ok":true,"ip":"…","prefix":"…"}` for `ip.whoami`, and `401 {"error":"missing-token"}` for an unauthenticated `overview`. A `503 BOOT_ERROR` means the stored body was truncated — redeploy the wrapper. Do not store the wrapper or `/tmp` artifacts in the repo.
+
+**Current live state:** `admin-api` **version 13 ACTIVE** (wrapper around the 41,723-byte esbuilt body, sha256 `72ffd01c…83d42`, 45-table delete list, Step 20 tables included). `verify_jwt: false`. `eval-probe` was deleted after the check.

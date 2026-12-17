@@ -1,5 +1,7 @@
 # Personal Life OS — by Zefox
 
+<img src="docs/brand/logo-lockup.png" alt="Personal Life OS by Zefox" width="420">
+
 **🔗 Live site (GitHub Pages): https://p4rnt.github.io/zefox/**  
 **🎨 Template approval page:** https://p4rnt.github.io/zefox/template.html  
 **🖼️ All 152 screen designs:** https://p4rnt.github.io/zefox/gallery.html

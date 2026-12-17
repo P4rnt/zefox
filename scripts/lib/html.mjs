@@ -126,7 +126,7 @@ ${extraHead}
 <header class="pnav" id="pnav">
   <div class="pnav-in">
     <a class="brand" href="index.html" aria-label="Personal Life OS home">
-      <span class="brand-mark"><span>OS</span></span>
+      <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
       <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
     </a>
     <nav class="pnav-links" id="pnav-links" aria-label="Public navigation">
@@ -162,7 +162,7 @@ ${main}
   <div class="pfooter-in">
     <div class="pfooter-brand">
       <a class="brand" href="index.html" style="border:0;padding:0;margin:0 0 10px">
-        <span class="brand-mark"><span>OS</span></span>
+        <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
         <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
       </a>
       <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One calm place for your timetable, attendance, study timer, tasks, habits and budget — installable as a phone app, cloud-synced. Built for Indian students.</p>

@@ -4,7 +4,7 @@
    - Static assets: stale-while-revalidate (fast paint, refresh in background).
    - API calls (Supabase / Firebase / Edge Functions): never cached — network only.
    Bump CACHE whenever the precache list or strategy changes. */
-const CACHE = 'zefox-pwa-v4';
+const CACHE = 'zefox-pwa-v5';
 const OFFLINE = 'offline.html';
 
 /* App shell: public + signed-in pages that make sense to open offline. */
@@ -23,7 +23,7 @@ const PRECACHE_ASSETS = [
   'assets/js/site-config.js', 'assets/js/monitor.js', 'assets/js/public.js',
   'assets/js/auth.js', 'assets/js/app-lite.js', 'assets/js/quest-core.js', 'assets/js/quest.js', 'assets/js/quest2.js', 'assets/js/quest-modules.js', 'assets/js/demo.js', 'assets/js/onboarding-v2.js', 'assets/js/site.js', 'assets/js/icons.js',
   'assets/js/modules.js', 'assets/js/samples.js', 'assets/js/screen-render.js',
-  'assets/img/favicon.svg', 'assets/img/pwa-192.png', 'assets/img/pwa-512.png',
+  'assets/img/favicon.svg', 'assets/img/logo-mark.svg', 'assets/img/pwa-192.png', 'assets/img/pwa-512.png',
   'assets/img/apple-touch-icon.png',
   'assets/fonts/archivo-black-400.woff2', 'assets/fonts/space-grotesk-400.woff2',
   'assets/fonts/space-grotesk-500.woff2', 'assets/fonts/playfair-700.woff2',

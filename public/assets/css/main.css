@@ -17,11 +17,10 @@
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 6px 8px 14px; border-bottom: var(--border-w) solid var(--line); margin-bottom: 10px; }
 .brand-mark {
-  width: 38px; height: 38px; border-radius: 12px; border: var(--border-w) solid var(--line);
-  background: var(--butter); display: grid; place-items: center;
-  font-family: var(--font-display); font-size: 0.8rem; letter-spacing: -0.04em;
-  box-shadow: var(--shadow-sticker); transform: rotate(-4deg);
+  width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center;
+  transform: rotate(-3deg);
 }
+.brand-mark img { width: 100%; height: 100%; display: block; border-radius: 12px; }
 .brand-mark span { transform: rotate(4deg); }
 .brand-name { font-family: var(--font-display); font-size: 0.95rem; line-height: 1.05; letter-spacing: -0.02em; }
 .brand-name em { display: block; font-family: var(--font-serif); font-weight: 400; font-style: italic; font-size: 0.82rem; letter-spacing: 0; }

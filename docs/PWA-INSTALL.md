@@ -11,7 +11,7 @@ browser can put the app on the home screen with its own icon.
 | `dist/manifest.json` (built in `scripts/build.mjs`) | `name`, `short_name: Life OS`, `start_url: ./today.html?source=pwa`, `scope: ./`, `display: standalone`, theme/background `#fdf9f0`, 4 icons incl. maskable, 4 app shortcuts (Today, Timer, Habits, Timetable), categories, `lang: en-IN` |
 | `public/sw.js` | Service worker — precaches 20 app-shell pages + 24 core assets; navigations network-first → cached page → `offline.html`; static assets stale-while-revalidate; **never caches auth/API** (`supabase.co`, `googleapis.com`, `/rest/v1/`, `/functions/v1/`, `/auth/`) |
 | `public/assets/js/pwa.js` | Registers `sw.js`, captures `beforeinstallprompt`, wires every `[data-pwa-install]` button, shows the iOS "Share → Add to Home Screen" sheet, hides buttons when already installed/standalone, offline pill, toast |
-| `public/assets/img/pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, `apple-touch-icon.png` | Icons rendered from the paper/butter "OS" mark (screenshot of the same SVG as favicon) |
+| `public/assets/img/pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, `apple-touch-icon.png` | Icons rendered from the calm-fox mark (`logo-mark.svg`; see `docs/brand/README.md`) |
 | `dist/offline.html` | Friendly offline fallback with a retry button |
 | `download.html` (rebuilt) | Install landing page: big **Install app** button, Android / iOS / desktop steps, "what works offline", app link + **Copy link** button, PWA file links (manifest, sw.js, icon) |
 | Head block in `scripts/lib/html.mjs` | `rel="manifest"`, `apple-touch-icon`, PNG favicons 192/512, `theme-color`, iOS `apple-mobile-web-app-*` meta — on **every** generated page |
