@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Personal Life OS — Step 24: site map page (sitemap.html)
+   Loaded only on sitemap.html. Browser design = editorial cards on paper;
+   Android design (html.design-android) = flat single-column Material list.
+   ========================================================================== */
+
+.smap-hero { padding-bottom: 14px; }
+.smap-hero h1 { max-width: 16ch; }
+.smap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 640px; margin-top: 18px; }
+.smap-stat { border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 3px 3px 0 var(--line); padding: 12px 14px; }
+.smap-stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1; letter-spacing: -0.03em; }
+.smap-stat span { display: block; font-size: 0.7rem; font-weight: 600; color: var(--ink-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.smap-wrap { padding-bottom: 64px; }
+
+/* ---------- filter + section chips ---------- */
+.smap-tools { position: sticky; top: 70px; z-index: 20; background: var(--paper); padding: 10px 0 12px; border-bottom: 1.5px dashed var(--grid-line); margin-bottom: 26px; }
+.smap-search { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; padding: 8px 14px; box-shadow: 3px 3px 0 var(--line); }
+.smap-search svg { flex: 0 0 auto; color: var(--ink-muted); }
+.smap-search input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 0.92rem; color: var(--ink); padding: 4px 0; }
+.smap-found { flex: 0 0 auto; font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+.smap-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.smap-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 600; text-decoration: none; color: var(--ink); border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 10px; background: var(--paper-deep); min-height: 34px; }
+.smap-chip i { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--line); display: inline-block; }
+.smap-chip span { font-size: 0.64rem; font-weight: 700; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 1px 6px; }
+.smap-chip:hover { background: var(--butter); }
+.smap-empty { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 16px; font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 22px; }
+.smap-empty .btn-link { border: 0; background: none; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; color: var(--ink); padding: 0 2px; }
+
+/* ---------- a section ---------- */
+.smap-sec { margin-bottom: 40px; scroll-margin-top: 150px; }
+.smap-sec-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.smap-sec-ico { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid var(--line); box-shadow: 2px 2px 0 var(--line); }
+.smap-sec-head .psec-kicker { margin-bottom: 6px; }
+.smap-h { font-family: var(--font-display); font-size: clamp(1.4rem, 2.8vw, 1.9rem); line-height: 1.02; letter-spacing: -0.03em; text-transform: uppercase; margin: 0 0 6px; }
+.smap-sub { font-size: 0.9rem; color: var(--ink-soft); margin: 0; max-width: 62ch; }
+
+.smap-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.smap-item[hidden] { display: none; }
+.smap-card {
+  display: flex; align-items: flex-start; gap: 12px; height: 100%;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff;
+  padding: 14px; text-decoration: none; color: var(--ink);
+  box-shadow: 3px 3px 0 var(--line); transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+.smap-card:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--line); background: #fffdf7; }
+.smap-card:focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; }
+.smap-ico { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; }
+.smap-ico svg { width: 20px; height: 20px; }
+.smap-ico.is-num { font-family: var(--font-display); font-size: 0.86rem; letter-spacing: -0.02em; }
+.smap-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.smap-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.smap-label { font-family: var(--font-display); font-size: 0.96rem; letter-spacing: -0.015em; line-height: 1.15; }
+.smap-tag { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; border-radius: 999px; padding: 2px 7px; border: 1.5px solid var(--line); }
+.smap-tag.is-signed { background: var(--sage); border-color: var(--sage-deep); }
+.smap-tag.is-muted { background: var(--paper-deep); color: var(--ink-muted); }
+.smap-count { font-size: 0.64rem; font-weight: 700; color: var(--ink-soft); background: var(--paper-deep); border-radius: 999px; padding: 2px 8px; }
+.smap-desc { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.45; }
+.smap-path { font-family: ui-monospace, Menlo, monospace; font-size: 0.66rem; color: var(--ink-muted); word-break: break-all; }
+.smap-go { flex: 0 0 auto; color: var(--ink-muted); margin-top: 6px; transition: transform 0.14s ease, color 0.14s ease; }
+.smap-card:hover .smap-go { transform: translateX(3px); color: var(--ink); }
+
+/* ---------- machine files + footer actions ---------- */
+.smap-machine { border: 1.5px dashed var(--line); border-radius: var(--radius-lg); background: var(--paper-deep); padding: 20px; }
+.smap-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.smap-file { display: flex; flex-direction: column; gap: 3px; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; padding: 12px 14px; text-decoration: none; color: var(--ink); box-shadow: 3px 3px 0 var(--line); }
+.smap-file b { font-family: ui-monospace, Menlo, monospace; font-size: 0.84rem; }
+.smap-file span { font-size: 0.76rem; color: var(--ink-soft); }
+.smap-file:hover { background: var(--butter); }
+.smap-foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 34px; }
+
+@media (max-width: 860px) {
+  .smap-grid { grid-template-columns: 1fr; }
+  .smap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .smap-tools { top: 62px; }
+}
+@media (max-width: 520px) {
+  .smap-files { grid-template-columns: 1fr; }
+  .smap-card { padding: 12px; box-shadow: 2px 2px 0 var(--line); }
+  .smap-foot .btn { width: 100%; justify-content: center; }
+}
+
+/* ---------- Android design: flat Material list, one column ---------- */
+html.design-android .smap-hero { padding-top: 18px; }
+html.design-android .smap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html.design-android .smap-stat { box-shadow: none; border-color: var(--grid-line); border-radius: var(--and-radius); }
+html.design-android .smap-tools { top: calc(var(--and-appbar) + env(safe-area-inset-top, 0px)); background: var(--paper); padding: 8px 0 10px; }
+html.design-android .smap-search { box-shadow: none; border-color: var(--grid-line); border-radius: 999px; min-height: 48px; background: #fff; }
+html.design-android .smap-chip { background: #fff; border-color: var(--grid-line); min-height: 40px; }
+html.design-android .smap-grid { grid-template-columns: 1fr; gap: 8px; }
+html.design-android .smap-card { box-shadow: none; border-color: var(--grid-line); border-radius: var(--and-radius); padding: 12px; min-height: 64px; align-items: center; }
+html.design-android .smap-card:hover { transform: none; box-shadow: none; background: #fff; }
+html.design-android .smap-card:active { background: var(--paper-deep); }
+html.design-android .smap-label { font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; }
+html.design-android .smap-go { margin-top: 0; }
+html.design-android .smap-h { font-family: var(--font-body); font-weight: 700; text-transform: none; letter-spacing: -0.02em; font-size: 1.25rem; }
+html.design-android .smap-sec-ico { box-shadow: none; border-color: var(--grid-line); border-radius: 12px; flex-basis: 40px; width: 40px; height: 40px; }
+html.design-android .smap-machine { background: #fff; border-color: var(--grid-line); border-radius: var(--and-radius); padding: 14px; }
+html.design-android .smap-file { box-shadow: none; border-color: var(--grid-line); border-radius: var(--and-radius); }
+html.design-android .smap-foot { flex-direction: column; align-items: stretch; }
+html.design-android .smap-foot .btn { width: 100%; justify-content: center; }
+html.design-android .smap-wrap { padding-bottom: calc(var(--and-bar) + 28px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .smap-card, .smap-go { transition: none; }
+  .smap-card:hover { transform: none; }
+}

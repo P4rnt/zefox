@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Security · Personal Life OS</title>
+<meta name="description" content="How Personal Life OS protects your data — encryption, row-level security, access control and responsible reporting.">
+<meta name="theme-color" content="#fdf9f0">
+<meta property="og:title" content="Security · Personal Life OS">
+<meta property="og:description" content="How Personal Life OS protects your data — encryption, row-level security, access control and responsible reporting.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/pwa-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/pwa-512.png">
+<script src="assets/js/design.js"></script>
+<link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+<link rel="stylesheet" href="assets/css/public.css">
+<link rel="stylesheet" href="assets/css/quest.css">
+<link rel="stylesheet" href="assets/css/quest2.css">
+<link rel="stylesheet" href="assets/css/public-android.css">
+
+</head>
+<body class="public " data-page="security">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="pnav" id="pnav">
+  <div class="pnav-in">
+    <a class="brand" href="index.html" aria-label="Personal Life OS home">
+      <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+      <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+    </a>
+    <nav class="pnav-links" id="pnav-links" aria-label="Public navigation">
+      <a class="pnav-link " href="index.html#features" >Features</a>
+      <a class="pnav-link " href="index.html#modules" >Tour</a>
+      <a class="pnav-link " href="community.html" >Community</a>
+      <a class="pnav-link " href="download.html#android" >Download</a>
+      <a class="pnav-link " href="index.html#faq" >FAQ</a>
+      <a class="pnav-link pnav-android-m" href="demo.html">Try live demo</a>
+      <a class="pnav-link pnav-android-m" href="login.html">Log in</a>
+    </nav>
+    <div class="pnav-actions">
+      <span class="pnav-auth" id="pnav-auth">
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <a class="btn sm ghost" href="login.html">Log in</a>
+        <a class="btn sm primary" href="signup.html">Start free</a>
+      </span>
+      <span class="pnav-user" id="pnav-user" hidden>
+        <a class="pnav-user-link" href="today.html" title="Your space">
+          <span class="pnav-user-av" id="pnav-user-av" aria-hidden="true">OS</span>
+          <span class="pnav-user-name" id="pnav-user-name">Today</span>
+        </a>
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <button class="btn sm ghost pnav-logout" id="pnav-logout" type="button">Log out</button>
+      </span>
+      <button class="pnav-burger" id="pnav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <main class="legal-page" id="main">
+    <div class="legal-head reveal">
+      <span class="tag butter">Legal &amp; Trust</span>
+      <h1>Security</h1>
+      <p class="legal-meta">Data Fiduciary: <b>Zefox</b> (“Zefox”, “we”, “us”) · Personal Life OS · Version 1.0 · Effective 16 December 2026 · Last updated 16 December 2026</p>
+      <p class="legal-warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg> This is a plain-language draft prepared for the beta launch. It should be reviewed by a qualified Indian lawyer before commercial use — it is not legal advice.</p>
+    </div>
+    <div class="legal-wrap">
+      <nav class="legal-toc" aria-label="On this page"><h4>On this page</h4><a href="#measures">Our measures</a><a href="#storage">Where your data lives</a><a href="#report">Report a vulnerability</a><a href="#incident">If something goes wrong</a></nav>
+      <article class="legal-body reveal" style="--d:80ms">
+      <section id="measures"><h2>1. Our security measures</h2><ul>
+        <li>Encryption in transit (TLS) and encryption at rest.</li>
+        <li><b>Row-level security (RLS) on every table</b> — each row is scoped to its owner.</li>
+        <li>Passwords are hashed with a modern, salted algorithm — never stored in plain text.</li>
+        <li>Least-privilege access: staff only access data to fix a problem you report.</li>
+        <li>Offline data is stored locally on your device; sync uses authenticated, encrypted channels.</li>
+      </ul></section>
+      <section id="storage"><h2>2. Where your data lives</h2><p>The public website is served from GitHub Pages. Sign-in and verification emails run on <b>Firebase Authentication</b> (Google). App data and sync run on <b>Supabase</b> (managed PostgreSQL). We choose providers that maintain industry-standard safeguards.</p></section>
+      <section id="report"><h2>3. Report a vulnerability</h2><p>If you think you have found a security issue, tell us <b>before</b> sharing it publicly. Use the contact details on the <a href="grievance.html">Grievance Redressal</a> page and we will acknowledge your report and work with you on a fix.</p></section>
+      <section id="incident"><h2>4. If something goes wrong</h2><p>If a personal data breach occurs, we will notify you and the Data Protection Board of India as required by the DPDP Act 2023 and its Rules, and tell you what happened and what we are doing about it.</p></section></article>
+    </div>
+  </main>
+<footer class="pfooter">
+  <div class="pfooter-in">
+    <div class="pfooter-brand">
+      <a class="brand" href="index.html" style="border:0;padding:0;margin:0 0 10px">
+        <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+        <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+      </a>
+      <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One calm place for your timetable, attendance, study timer, tasks, habits and budget — installable as a phone app, cloud-synced. Built for Indian students.</p>
+      <div class="row" style="margin-top:12px">
+        <span class="tag butter">Made in India</span>
+        <span class="tag sky">Free beta</span>
+      </div>
+    </div>
+    <div><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="demo.html">Try live demo</a>
+      <a href="community.html">Study communities</a>
+      <a href="download.html#android">Android Beta APK</a>
+      <a href="share.html">Share the app</a>
+    </div>
+    <div><h4>Account</h4>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Create free account</a>
+      <a href="gallery.html">Screen gallery</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <div><h4>Trust &amp; help</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="children-privacy.html">Children’s Privacy</a>
+      <a href="contact.html">Contact &amp; help</a>
+      <a href="sitemap.html">Site map</a>
+    </div>
+  </div>
+  <div class="pfooter-base">
+    <span>© 2026 Personal Life OS · <b>Zefox</b> · Made in India</span>
+    <span class="pfooter-legal">
+      <a href="about.html">About</a> · <a href="security.html">Security</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a> · <a href="data-requests.html">Data requests</a> · <a href="sitemap.html">Site map</a>
+    </span>
+  </div>
+</footer>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/screen-render.js"></script>
+<script src="assets/js/public.js"></script>
+
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/monitor.js"></script>
+<nav class="and-bottomnav" aria-label="Primary mobile navigation">
+    <div class="and-bottomnav-in">
+      <a class="and-nav-item" href="today.html" data-and-item="today"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>Today</span></a>
+      <a class="and-nav-item" href="quest.html" data-and-item="quest"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.6 4.4L17 9l-4.4 1.6L11 15l-1.6-4.4L5 9l4.4-1.6L11 3z"/><path d="M18 14l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z"/></svg></span><span>Quest</span></a>
+      <a class="and-nav-item" href="study.html" data-and-item="study"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span>Study</span></a>
+      <a class="and-nav-item" href="community.html" data-and-item="community"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z"/></svg></span><span>Community</span></a>
+      <a class="and-nav-item" href="share.html" data-and-item="share"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span>Share</span></a>
+    </div>
+  </nav>
+  <div class="design-switch" id="design-switch" role="group" aria-label="Layout mode">
+    <button type="button" data-design-set="auto">Auto</button>
+    <button type="button" data-design-set="browser">Desktop</button>
+    <button type="button" data-design-set="android">Android</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cleaning · Personal Life OS</title>
+<meta name="description" content="Personal Life OS — your space.">
+<meta name="theme-color" content="#fdf9f0">
+<meta property="og:title" content="Cleaning · Personal Life OS">
+<meta property="og:description" content="Personal Life OS — your space.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/pwa-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/pwa-512.png">
+<script src="assets/js/design.js"></script>
+<link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+<link rel="stylesheet" href="assets/css/public.css">
+<link rel="stylesheet" href="assets/css/quest.css">
+<link rel="stylesheet" href="assets/css/quest2.css">
+<link rel="stylesheet" href="assets/css/public-android.css">
+
+</head>
+<body class="public public-body app-mode" data-page="cleaning">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="pnav" id="pnav">
+  <div class="pnav-in">
+    <a class="brand" href="index.html" aria-label="Personal Life OS home">
+      <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+      <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+    </a>
+    <nav class="pnav-links" id="pnav-links" aria-label="Public navigation">
+      <a class="pnav-link " href="index.html#features" >Features</a>
+      <a class="pnav-link " href="index.html#modules" >Tour</a>
+      <a class="pnav-link " href="community.html" >Community</a>
+      <a class="pnav-link " href="download.html#android" >Download</a>
+      <a class="pnav-link " href="index.html#faq" >FAQ</a>
+      <a class="pnav-link pnav-android-m" href="demo.html">Try live demo</a>
+      <a class="pnav-link pnav-android-m" href="login.html">Log in</a>
+    </nav>
+    <div class="pnav-actions">
+      <span class="pnav-auth" id="pnav-auth">
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <a class="btn sm ghost" href="login.html">Log in</a>
+        <a class="btn sm primary" href="signup.html">Start free</a>
+      </span>
+      <span class="pnav-user" id="pnav-user" hidden>
+        <a class="pnav-user-link" href="today.html" title="Your space">
+          <span class="pnav-user-av" id="pnav-user-av" aria-hidden="true">OS</span>
+          <span class="pnav-user-name" id="pnav-user-name">Today</span>
+        </a>
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <button class="btn sm ghost pnav-logout" id="pnav-logout" type="button">Log out</button>
+      </span>
+      <button class="pnav-burger" id="pnav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <div class="and-appbar" id="and-appbar">
+    <a class="and-appbar-brand" href="today.html" aria-label="Personal Life OS Today">
+      <img src="assets/img/android/android-icon-192.png" alt="" width="30" height="30" loading="eager" decoding="async">
+      <span class="and-appbar-title" id="and-appbar-title">Cleaning</span>
+    </a>
+    <div class="and-appbar-actions">
+      <a class="and-appbar-av" id="and-appbar-av" href="account.html" aria-label="Account and data">OS</a>
+      <button type="button" class="and-appbar-menu" id="and-appbar-menu" aria-label="Open all pages" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="app-side-scrim" id="app-side-scrim" hidden></div>
+  <div class="app-wrap">
+    <aside class="app-side" aria-label="App navigation">
+      <a class="app-side-brand" href="index.html" aria-label="Personal Life OS home">
+        <img src="assets/img/logo-mark.svg" alt="" width="32" height="32" loading="eager" decoding="async">
+        <span><b>Personal Life OS</b><em>by Zefox</em></span>
+      </a>
+      <div class="app-side-user">
+        <span class="app-avatar" id="app-avatar" aria-hidden="true">OS</span>
+        <div><b id="app-user-name">…</b><small id="app-user-email">…</small></div>
+      </div>
+      <div class="app-nav">
+        <span class="nav-group">Today</span>
+        <a href="today.html" data-nav="today" class=""><span class="nav-ico i1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="nav-txt">Today</span></a>
+        <a href="quest.html" data-nav="quest" class=""><span class="nav-ico i6" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg></span><span class="nav-txt">Quest home</span></a>
+        <a href="progress.html" data-nav="progress" class=""><span class="nav-ico i3" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15l3-4 3 2 4-6"/></svg></span><span class="nav-txt">Progress</span></a>
+        <span class="nav-group">Plan</span>
+        <a href="calendar.html" data-nav="calendar" data-section="nav_calendar" class=""><span class="nav-ico i2" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="nav-txt">Calendar</span></a>
+        <a href="quests.html" data-nav="quests" class=""><span class="nav-ico i4" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg></span><span class="nav-txt">Quests</span></a>
+        <a href="goals.html" data-nav="goals" data-section="nav_goals" class=""><span class="nav-ico i1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="nav-txt">Goals</span></a>
+        <a href="routines.html" data-nav="routines" data-section="nav_routines" class=""><span class="nav-ico i5" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></span><span class="nav-txt">Routines</span></a>
+        <a href="habits.html" data-nav="habits" class=""><span class="nav-ico i6" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-9"/><path d="M12 13C12 8 16 5 20 5c0 4-3 8-8 8z"/><path d="M12 15C12 11 8 8 4 8c0 4 3 7 8 7z"/></svg></span><span class="nav-txt">Habits</span></a>
+        <a href="timetable.html" data-nav="timetable" class=""><span class="nav-ico i7" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="nav-txt">Timetable</span></a>
+        <a href="tasks.html" data-nav="tasks" class=""><span class="nav-ico i8" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="nav-txt">Tasks</span></a>
+        <a href="exams.html" data-nav="exams" data-section="nav_exams" class=""><span class="nav-ico i6" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg></span><span class="nav-txt">Exams</span></a>
+        <a href="projects.html" data-nav="projects" data-section="nav_projects" class=""><span class="nav-ico i2" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg></span><span class="nav-txt">Projects</span></a>
+        <span class="nav-group">Life</span>
+        <a href="budget.html" data-nav="budget" class=""><span class="nav-ico i5" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></svg></span><span class="nav-txt">Budget</span></a>
+        <a href="notes.html" data-nav="notes" data-section="nav_notes" class=""><span class="nav-ico i7" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span class="nav-txt">Notes</span></a>
+        <a href="travel.html" data-nav="travel" data-section="nav_travel" class=""><span class="nav-ico i1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><span class="nav-txt">Travel</span></a>
+        <a href="meals.html" data-nav="meals" data-section="nav_meals" class=""><span class="nav-ico i2" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16a8 8 0 01-16 0zM8 7v1M12 6v2M16 7v1"/></svg></span><span class="nav-txt">Meals</span></a>
+        <a href="cleaning.html" data-nav="cleaning" data-section="nav_cleaning" class="on"><span class="nav-ico i8" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M5 12h14l-1.5 9h-11L5 12z"/></svg></span><span class="nav-txt">Cleaning</span></a>
+        <a href="selfcare.html" data-nav="selfcare" data-section="nav_selfcare" class=""><span class="nav-ico i4" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.4-7 10-7 10z"/></svg></span><span class="nav-txt">Self-care</span></a>
+        <a href="journal.html" data-nav="journal" data-section="nav_journal" class=""><span class="nav-ico i3" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 4v16M11 9h5M11 13h4"/></svg></span><span class="nav-txt">Journal</span></a>
+        <a href="vision.html" data-nav="vision" data-section="nav_vision" class=""><span class="nav-ico i7" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="10" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="16" width="8" height="4" rx="1.5"/></svg></span><span class="nav-txt">Vision board</span></a>
+        <span class="nav-group">Focus & admin</span>
+        <a href="focus.html" data-nav="focus" class=""><span class="nav-ico i2" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span class="nav-txt">Focus timer</span></a>
+        <a href="study.html" data-nav="study" class=""><span class="nav-ico i6" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6a2 2 0 012-2h6a3 3 0 013 3v12a2 2 0 00-2-2H4a2 2 0 01-2-2V6z"/><path d="M22 6a2 2 0 00-2-2h-6a3 3 0 00-3 3v12a2 2 0 012-2h7a2 2 0 002-2V6z"/></svg></span><span class="nav-txt">Study timer</span></a>
+        <a href="attendance.html" data-nav="attendance" class=""><span class="nav-ico i8" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="nav-txt">Attendance</span></a>
+        <a href="insights.html" data-nav="insights" class=""><span class="nav-ico i3" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/></svg></span><span class="nav-txt">Insights</span></a>
+        <a href="assistant.html" data-nav="assistant" class=""><span class="nav-ico i7" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M12 7l.9 2.1L15 10l-2.1.9L12 13l-.9-2.1L9 10l2.1-.9L12 7z"/></svg></span><span class="nav-txt">Assistant</span></a>
+        <a href="toolkit.html" data-nav="toolkit" data-section="nav_toolkit" class=""><span class="nav-ico i1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/></svg></span><span class="nav-txt">Toolkit</span></a>
+        <a href="reminders.html" data-nav="reminders" class=""><span class="nav-ico i4" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16v-5a6 6 0 10-12 0v5l-2 2h16l-2-2z"/><path d="M10 20a2 2 0 004 0"/></svg></span><span class="nav-txt">Reminders</span></a>
+        <a href="customize.html" data-nav="customize" class=""><span class="nav-ico i5" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9c.2.6.8 1 1.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></span><span class="nav-txt">Customize</span></a>
+      </div>
+      <div class="app-side-foot">
+        <a href="community.html">Study community</a>
+        <a href="share.html">Share &amp; invite</a>
+        <a href="download.html#android" class="app-side-android" data-android-download><img src="assets/img/android/android-icon-192.png" alt="" width="18" height="18" loading="lazy" decoding="async">Get the Android app</a>
+        <a href="onboarding.html?redo=1">Quick start</a>
+        <a href="onboarding-classic.html?edit=1">Edit setup</a>
+        <button type="button" id="side-feedback">Beta feedback</button>
+        <a href="account.html" data-nav="account">Account &amp; data</a>
+        <a href="admin.html" data-nav="admin" id="side-admin" hidden></a>
+        <a href="index.html">Public site</a>
+        <button type="button" id="today-logout">Log out</button>
+      </div>
+    </aside>
+    <main class="app-main" id="main">
+      <header class="app-head">
+        <div>
+          <span class="tag sage" id="today-tag">Loading…</span>
+          <h1 id="today-hello">Cleaning</h1>
+          <p class="app-sub" id="today-sub">Ghar ka kaam — zones me bato, due hone par yaad dilayenge.</p>
+        </div>
+        <div class="app-head-side">
+          <span class="app-date" id="today-date"></span>
+          <div class="app-head-chips" id="app-chips" aria-label="Your quick stats"></div>
+        </div>
+      </header>
+      
+      <div class="m2-stats">
+        <div class="m2-stat"><b id="cl-zones">0</b><span>zones</span></div>
+        <div class="m2-stat"><b id="cl-due">0</b><span>due / late today</span></div>
+        <div class="m2-stat"><b id="cl-pct">0%</b><span>home in order</span></div>
+        <div class="m2-stat"><b id="cl-done-week">0</b><span>done this week</span></div>
+      </div>
+
+      <div class="q-grid">
+        <section class="lite-card q-card" id="cl-reset-card">
+          <div class="app-card-head"><h3>15-minute reset</h3><span class="app-count" id="cl-timer">15:00</span></div>
+          <p class="q-sub">Top 5 tasks jo sabse pehle due hain — ek timer chalao, bas itna karo.</p>
+          <ul class="m2-list" id="cl-reset-list"></ul>
+          <p class="app-empty" id="cl-reset-empty">Sab kuch theek hai — aaj koi task due nahi.</p>
+          <div class="m2-inline" style="margin-top:8px">
+            <button type="button" class="btn primary sm" id="cl-timer-start">Start 15 min</button>
+            <button type="button" class="btn sm" id="cl-timer-stop" hidden>Stop</button>
+          </div>
+          <p class="auth2-fine" style="text-align:left">Reset complete karne par +5 XP (din me ek baar).</p>
+        </section>
+
+        <section class="lite-card q-card">
+          <div class="app-card-head"><h3>Add a zone</h3></div>
+          <form class="m2-form" id="cl-zone-form" novalidate>
+            <label class="tt-lab">Zone name <input class="auth2-input" id="cl-zone-name" maxlength="50" placeholder="e.g. Study desk" required></label>
+            <div class="m2-inline">
+              <label class="tt-lab">Icon
+                <select class="auth2-input" id="cl-zone-icon">
+                  <option value="🛏">🛏 Bedroom</option><option value="🍳">🍳 Kitchen</option><option value="🚿">🚿 Bathroom</option>
+                  <option value="📚">📚 Study</option><option value="🛋">🛋 Living room</option><option value="🧺">🧺 Laundry</option><option value="🚪">🚪 Entry</option>
+                </select>
+              </label>
+              <button class="auth2-submit" type="submit" style="align-self:flex-end">Add zone</button>
+            </div>
+          </form>
+          <p class="auth2-note" id="cl-msg" role="status" aria-live="polite" hidden></p>
+          <p class="auth2-fine" style="text-align:left">Task format: <b>name | every N days</b> — e.g. "Change bedsheet | 7".</p>
+        </section>
+      </div>
+
+      <section class="lite-card q-card" style="margin-top:14px">
+        <div class="app-card-head"><h3>Zones</h3><span class="app-count" id="cl-zone-count"></span></div>
+        <div class="m2-grid" id="cl-zones-list"></div>
+        <p class="app-empty" id="cl-empty">Koi zone nahi — pehle ek add karo (Study desk, Kitchen…).</p>
+      </section>
+      <div class="lite-card setup-bar" id="today-setup" hidden style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <span>Your profile is not finished yet — add your course and goal (optional).</span>
+        <a class="btn butter" href="onboarding-classic.html?edit=1">Finish setup</a>
+      </div>
+    </main>
+  </div>
+  <p class="app-lite-note" id="today-guest" hidden>You are not logged in. <a href="login.html?next=today.html">Log in</a> to open your space.</p>
+<footer class="pfooter">
+  <div class="pfooter-in">
+    <div class="pfooter-brand">
+      <a class="brand" href="index.html" style="border:0;padding:0;margin:0 0 10px">
+        <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+        <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+      </a>
+      <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One calm place for your timetable, attendance, study timer, tasks, habits and budget — installable as a phone app, cloud-synced. Built for Indian students.</p>
+      <div class="row" style="margin-top:12px">
+        <span class="tag butter">Made in India</span>
+        <span class="tag sky">Free beta</span>
+      </div>
+    </div>
+    <div><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="demo.html">Try live demo</a>
+      <a href="community.html">Study communities</a>
+      <a href="download.html#android">Android Beta APK</a>
+      <a href="share.html">Share the app</a>
+    </div>
+    <div><h4>Account</h4>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Create free account</a>
+      <a href="gallery.html">Screen gallery</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <div><h4>Trust &amp; help</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="children-privacy.html">Children’s Privacy</a>
+      <a href="contact.html">Contact &amp; help</a>
+      <a href="sitemap.html">Site map</a>
+    </div>
+  </div>
+  <div class="pfooter-base">
+    <span>© 2026 Personal Life OS · <b>Zefox</b> · Made in India</span>
+    <span class="pfooter-legal">
+      <a href="about.html">About</a> · <a href="security.html">Security</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a> · <a href="data-requests.html">Data requests</a> · <a href="sitemap.html">Site map</a>
+    </span>
+  </div>
+</footer>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/screen-render.js"></script>
+<script src="assets/js/public.js"></script>
+<script src="assets/js/site-config.js"></script>
+<script src="assets/vendor/firebase-app-compat.js"></script>
+<script src="assets/vendor/firebase-auth-compat.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/offline-db.js"></script>
+<script src="assets/js/app-lite.js"></script>
+<script src="assets/js/quest-core.js"></script>
+<script src="assets/js/quest.js"></script>
+<script src="assets/js/quest2.js"></script>
+<script src="assets/js/quest-modules.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/monitor.js"></script>
+<nav class="and-bottomnav" aria-label="Primary mobile navigation">
+    <div class="and-bottomnav-in">
+      <a class="and-nav-item" href="today.html" data-and-item="today"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>Today</span></a>
+      <a class="and-nav-item" href="quest.html" data-and-item="quest"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.6 4.4L17 9l-4.4 1.6L11 15l-1.6-4.4L5 9l4.4-1.6L11 3z"/><path d="M18 14l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z"/></svg></span><span>Quest</span></a>
+      <a class="and-nav-item" href="study.html" data-and-item="study"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span>Study</span></a>
+      <a class="and-nav-item" href="community.html" data-and-item="community"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z"/></svg></span><span>Community</span></a>
+      <button type="button" class="and-nav-item on" id="and-menu-btn" data-and-item="menu" aria-haspopup="dialog" aria-controls="and-sheet" aria-expanded="false"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span>Menu</span></button>
+    </div>
+  </nav>
+  <div class="design-switch" id="design-switch" role="group" aria-label="Layout mode">
+    <button type="button" data-design-set="auto">Auto</button>
+    <button type="button" data-design-set="browser">Desktop</button>
+    <button type="button" data-design-set="android">Android</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,396 @@
+{
+  "global": {
+    "$description": "Personal Life OS by Zefox — design tokens exported from public/assets/css/tokens.css",
+    "source": "public/assets/css/tokens.css",
+    "generated_by": "scripts/figma-sync.mjs",
+    "format": "Tokens Studio (Figma) — import with the Tokens Studio plugin, or paste into Figma Variables",
+    "color": {
+      "paper": {
+        "$type": "color",
+        "$value": "#fdf9f0",
+        "$description": "CSS var --paper"
+      },
+      "paper-deep": {
+        "$type": "color",
+        "$value": "#f6efdf",
+        "$description": "CSS var --paper-deep"
+      },
+      "grid-line": {
+        "$type": "color",
+        "$value": "#e9e1d2",
+        "$description": "CSS var --grid-line"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#141414",
+        "$description": "CSS var --ink"
+      },
+      "ink-soft": {
+        "$type": "color",
+        "$value": "#3b3a37",
+        "$description": "CSS var --ink-soft"
+      },
+      "ink-muted": {
+        "$type": "color",
+        "$value": "#8a857c",
+        "$description": "CSS var --ink-muted"
+      },
+      "line": {
+        "$type": "color",
+        "$value": "#141414",
+        "$description": "CSS var --line"
+      },
+      "butter": {
+        "$type": "color",
+        "$value": "#fbe9a6",
+        "$description": "CSS var --butter"
+      },
+      "butter-deep": {
+        "$type": "color",
+        "$value": "#f6dc7a",
+        "$description": "CSS var --butter-deep"
+      },
+      "blush": {
+        "$type": "color",
+        "$value": "#f9d9e1",
+        "$description": "CSS var --blush"
+      },
+      "blush-deep": {
+        "$type": "color",
+        "$value": "#f3c1cf",
+        "$description": "CSS var --blush-deep"
+      },
+      "sage": {
+        "$type": "color",
+        "$value": "#d7ecdc",
+        "$description": "CSS var --sage"
+      },
+      "sage-deep": {
+        "$type": "color",
+        "$value": "#b9dfc6",
+        "$description": "CSS var --sage-deep"
+      },
+      "peach": {
+        "$type": "color",
+        "$value": "#fbe0c6",
+        "$description": "CSS var --peach"
+      },
+      "peach-deep": {
+        "$type": "color",
+        "$value": "#f7cba4",
+        "$description": "CSS var --peach-deep"
+      },
+      "sky": {
+        "$type": "color",
+        "$value": "#dce9fb",
+        "$description": "CSS var --sky"
+      },
+      "sky-deep": {
+        "$type": "color",
+        "$value": "#bcd6f5",
+        "$description": "CSS var --sky-deep"
+      },
+      "lavender": {
+        "$type": "color",
+        "$value": "#e5e0fb",
+        "$description": "CSS var --lavender"
+      },
+      "lavender-deep": {
+        "$type": "color",
+        "$value": "#cfc6f4",
+        "$description": "CSS var --lavender-deep"
+      },
+      "coral": {
+        "$type": "color",
+        "$value": "#f9b8ae",
+        "$description": "CSS var --coral"
+      },
+      "coral-deep": {
+        "$type": "color",
+        "$value": "#f39284",
+        "$description": "CSS var --coral-deep"
+      },
+      "c-base": {
+        "$type": "color",
+        "$value": "var(--paper)",
+        "$description": "CSS var --c-base"
+      },
+      "c-base-2": {
+        "$type": "color",
+        "$value": "var(--paper-deep)",
+        "$description": "CSS var --c-base-2"
+      },
+      "c-secondary": {
+        "$type": "color",
+        "$value": "var(--butter)",
+        "$description": "CSS var --c-secondary"
+      },
+      "c-tertiary": {
+        "$type": "color",
+        "$value": "var(--lavender)",
+        "$description": "CSS var --c-tertiary"
+      },
+      "c-accent": {
+        "$type": "color",
+        "$value": "var(--coral-deep)",
+        "$description": "CSS var --c-accent"
+      },
+      "c-accent-ink": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "CSS var --c-accent-ink"
+      },
+      "c-accent-soft": {
+        "$type": "color",
+        "$value": "#ffe8e2",
+        "$description": "CSS var --c-accent-soft"
+      },
+      "ic-1": {
+        "$type": "color",
+        "$value": "#e8896b",
+        "$description": "CSS var --ic-1"
+      },
+      "ic-2": {
+        "$type": "color",
+        "$value": "#6f9ceb",
+        "$description": "CSS var --ic-2"
+      },
+      "ic-3": {
+        "$type": "color",
+        "$value": "#9b86e8",
+        "$description": "CSS var --ic-3"
+      },
+      "ic-4": {
+        "$type": "color",
+        "$value": "#4fb383",
+        "$description": "CSS var --ic-4"
+      },
+      "ic-5": {
+        "$type": "color",
+        "$value": "#e7b23c",
+        "$description": "CSS var --ic-5"
+      },
+      "ic-6": {
+        "$type": "color",
+        "$value": "#d9739a",
+        "$description": "CSS var --ic-6"
+      },
+      "ic-7": {
+        "$type": "color",
+        "$value": "#4aa8b8",
+        "$description": "CSS var --ic-7"
+      },
+      "ic-8": {
+        "$type": "color",
+        "$value": "#c98a4b",
+        "$description": "CSS var --ic-8"
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "#fff06a",
+        "$description": "CSS var --highlight"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#2f7d4f",
+        "$description": "CSS var --success"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#b46a12",
+        "$description": "CSS var --warning"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#c2453b",
+        "$description": "CSS var --danger"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "#2d5bd7",
+        "$description": "CSS var --focus"
+      }
+    },
+    "ratio": {
+      "ratio-base": {
+        "$type": "number",
+        "$value": "60%",
+        "$description": "CSS var --ratio-base"
+      },
+      "ratio-secondary": {
+        "$type": "number",
+        "$value": "15%",
+        "$description": "CSS var --ratio-secondary"
+      },
+      "ratio-tertiary": {
+        "$type": "number",
+        "$value": "15%",
+        "$description": "CSS var --ratio-tertiary"
+      },
+      "ratio-accent": {
+        "$type": "number",
+        "$value": "10%",
+        "$description": "CSS var --ratio-accent"
+      }
+    },
+    "font": {
+      "font-display": {
+        "$type": "fontFamily",
+        "$value": "'Archivo Black', 'Arial Black', sans-serif",
+        "$description": "CSS var --font-display"
+      },
+      "font-serif": {
+        "$type": "fontFamily",
+        "$value": "'Playfair Display', Georgia, serif",
+        "$description": "CSS var --font-serif"
+      },
+      "font-body": {
+        "$type": "fontFamily",
+        "$value": "'Space Grotesk', 'Segoe UI', sans-serif",
+        "$description": "CSS var --font-body"
+      },
+      "font-hand": {
+        "$type": "fontFamily",
+        "$value": "'Caveat', 'Comic Sans MS', cursive",
+        "$description": "CSS var --font-hand"
+      }
+    },
+    "font-size": {
+      "fs-hero": {
+        "$type": "dimension",
+        "$value": "clamp(2.6rem, 6vw, 4.6rem)",
+        "$description": "CSS var --fs-hero"
+      },
+      "fs-h1": {
+        "$type": "dimension",
+        "$value": "clamp(1.9rem, 3.6vw, 2.9rem)",
+        "$description": "CSS var --fs-h1"
+      },
+      "fs-h2": {
+        "$type": "dimension",
+        "$value": "clamp(1.35rem, 2.2vw, 1.75rem)",
+        "$description": "CSS var --fs-h2"
+      },
+      "fs-h3": {
+        "$type": "dimension",
+        "$value": "1.12rem",
+        "$description": "CSS var --fs-h3"
+      },
+      "fs-body": {
+        "$type": "dimension",
+        "$value": "0.96rem",
+        "$description": "CSS var --fs-body"
+      },
+      "fs-small": {
+        "$type": "dimension",
+        "$value": "0.82rem",
+        "$description": "CSS var --fs-small"
+      },
+      "fs-micro": {
+        "$type": "dimension",
+        "$value": "0.7rem",
+        "$description": "CSS var --fs-micro"
+      }
+    },
+    "radius": {
+      "radius-sm": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$description": "CSS var --radius-sm"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "CSS var --radius"
+      },
+      "radius-lg": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "CSS var --radius-lg"
+      },
+      "radius-pill": {
+        "$type": "dimension",
+        "$value": "999px",
+        "$description": "CSS var --radius-pill"
+      }
+    },
+    "border": {
+      "border-w": {
+        "$type": "dimension",
+        "$value": "1.5px",
+        "$description": "CSS var --border-w"
+      }
+    },
+    "shadow": {
+      "shadow-sticker": {
+        "$type": "boxShadow",
+        "$value": "0 3px 0 var(--ink)",
+        "$description": "CSS var --shadow-sticker"
+      },
+      "shadow-card": {
+        "$type": "boxShadow",
+        "$value": "0 1px 0 var(--ink), 0 8px 24px rgba(20, 20, 20, 0.06)",
+        "$description": "CSS var --shadow-card"
+      }
+    },
+    "spacing": {
+      "sp-1": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "CSS var --sp-1"
+      },
+      "sp-2": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$description": "CSS var --sp-2"
+      },
+      "sp-3": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "CSS var --sp-3"
+      },
+      "sp-4": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "CSS var --sp-4"
+      },
+      "sp-5": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "CSS var --sp-5"
+      },
+      "sp-6": {
+        "$type": "dimension",
+        "$value": "32px",
+        "$description": "CSS var --sp-6"
+      },
+      "sp-7": {
+        "$type": "dimension",
+        "$value": "48px",
+        "$description": "CSS var --sp-7"
+      },
+      "sp-8": {
+        "$type": "dimension",
+        "$value": "72px",
+        "$description": "CSS var --sp-8"
+      }
+    },
+    "layout": {
+      "sidebar-w": {
+        "$type": "dimension",
+        "$value": "256px",
+        "$description": "CSS var --sidebar-w"
+      },
+      "topbar-h": {
+        "$type": "dimension",
+        "$value": "64px",
+        "$description": "CSS var --topbar-h"
+      },
+      "maxw": {
+        "$type": "dimension",
+        "$value": "1240px",
+        "$description": "CSS var --maxw"
+      }
+    }
+  }
+}

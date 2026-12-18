@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /auth-done.html
+
+Sitemap: https://p4rnt.github.io/zefox/sitemap.xml

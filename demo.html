@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Try demo — no account needed · Personal Life OS</title>
+<meta name="description" content="Personal Life OS demo — sample timetable, focus timer, habits and attendance. Try the app before creating an account.">
+<meta name="theme-color" content="#fdf9f0">
+<meta property="og:title" content="Try demo — no account needed · Personal Life OS">
+<meta property="og:description" content="Personal Life OS demo — sample timetable, focus timer, habits and attendance. Try the app before creating an account.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/pwa-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/pwa-512.png">
+<script src="assets/js/design.js"></script>
+<link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+<link rel="stylesheet" href="assets/css/public.css">
+<link rel="stylesheet" href="assets/css/quest.css">
+<link rel="stylesheet" href="assets/css/quest2.css">
+<link rel="stylesheet" href="assets/css/public-android.css">
+
+</head>
+<body class="public demo-body" data-page="demo">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="pnav" id="pnav">
+  <div class="pnav-in">
+    <a class="brand" href="index.html" aria-label="Personal Life OS home">
+      <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+      <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+    </a>
+    <nav class="pnav-links" id="pnav-links" aria-label="Public navigation">
+      <a class="pnav-link " href="index.html#features" >Features</a>
+      <a class="pnav-link " href="index.html#modules" >Tour</a>
+      <a class="pnav-link " href="community.html" >Community</a>
+      <a class="pnav-link " href="download.html#android" >Download</a>
+      <a class="pnav-link " href="index.html#faq" >FAQ</a>
+      <a class="pnav-link pnav-android-m" href="demo.html">Try live demo</a>
+      <a class="pnav-link pnav-android-m" href="login.html">Log in</a>
+    </nav>
+    <div class="pnav-actions">
+      <span class="pnav-auth" id="pnav-auth">
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <a class="btn sm ghost" href="login.html">Log in</a>
+        <a class="btn sm primary" href="signup.html">Start free</a>
+      </span>
+      <span class="pnav-user" id="pnav-user" hidden>
+        <a class="pnav-user-link" href="today.html" title="Your space">
+          <span class="pnav-user-av" id="pnav-user-av" aria-hidden="true">OS</span>
+          <span class="pnav-user-name" id="pnav-user-name">Today</span>
+        </a>
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <button class="btn sm ghost pnav-logout" id="pnav-logout" type="button">Log out</button>
+      </span>
+      <button class="pnav-burger" id="pnav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <main class="demo-page" id="main">
+    <noscript><div class="demo-banner" role="alert"><b>JavaScript band hai.</b> Interactive demo (timetable, timer, habits) chalane ke liye browser me JavaScript ON karo.</div></noscript>
+    <div class="demo-banner" role="note">
+      <span class="tag butter">Sample data</span>
+      <b>Yeh aapka personal account nahi hai.</b> Aapki changes sirf is device ke browser me locally save hoti hain (cloud par kuch nahi jata). Account banane par sirf aapki sample habits (max 5) transfer ho sakti hain.
+    </div>
+
+    <header class="demo-head">
+      <div>
+        <div class="kicker">Try demo · no account needed</div>
+        <h1>Ek chhota <em>sample space</em>.</h1>
+        <p>Ye wahi Today page hai jo account banane ke baad milta hai — sample timetable, ek focus timer, aur habit tracker. Khul ke try karo; saari changes sirf is browser me local rehti hain.</p>
+      </div>
+      <div class="demo-head-actions">
+        <a class="btn primary sm" href="signup.html?from=demo">Create free account</a>
+        <a class="btn sm ghost" href="index.html">← Home</a>
+      </div>
+    </header>
+
+    <div class="demo-grid">
+      <!-- TODAY'S SAMPLE TIMETABLE -->
+      <section class="demo-card" aria-labelledby="demo-tt-t">
+        <div class="demo-card-head">
+          <h2 id="demo-tt-t">Aaj ka timetable <small>sample</small></h2>
+          <span class="demo-chip" id="demo-day">Today</span>
+        </div>
+        <ul class="block-list" id="demo-blocks"></ul>
+        <p class="app-empty" id="demo-blocks-empty" hidden>Sample classes load nahi hue — page refresh karo.</p>
+      </section>
+
+      <!-- FOCUS TIMER -->
+      <section class="demo-card demo-timer" aria-labelledby="demo-tm-t">
+        <div class="demo-card-head">
+          <h2 id="demo-tm-t">Focus timer <small>sample</small></h2>
+          <span class="demo-chip" id="demo-tm-state">Ready</span>
+        </div>
+        <div class="demo-ring-wrap">
+          <svg class="st-ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="st-ring-bg" cx="110" cy="110" r="96"></circle>
+            <circle class="st-ring-fg" id="demo-ring" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <div class="demo-time" id="demo-time" aria-live="polite">25:00</div>
+        </div>
+        <div class="demo-timer-btns">
+          <button type="button" class="demo-preset on" data-min="25">25 min</button>
+          <button type="button" class="demo-preset" data-min="15">15 min</button>
+          <button type="button" class="demo-preset" data-min="45">45 min</button>
+        </div>
+        <div class="row" style="gap:8px;margin-top:10px">
+          <button type="button" class="btn primary sm" id="demo-start">Start timer</button>
+          <button type="button" class="btn sm" id="demo-pause" hidden>Pause</button>
+          <button type="button" class="btn sm" id="demo-reset" hidden>Reset</button>
+        </div>
+        <p class="demo-note">Sample timer — minutes save nahi hote. Asli timer lock mode, session history aur weekly chart ke saath aata hai.</p>
+      </section>
+
+      <!-- HABIT TRACKER -->
+      <section class="demo-card" aria-labelledby="demo-hb-t">
+        <div class="demo-card-head">
+          <h2 id="demo-hb-t">Habit tracker <small>sample</small></h2>
+          <span class="demo-chip" id="demo-hb-count">0 of 3</span>
+        </div>
+        <ul class="task-list" id="demo-habits"></ul>
+        <form class="app-add" id="demo-habit-form" novalidate style="margin-top:10px">
+          <input class="auth2-input" id="demo-habit-name" type="text" maxlength="48" placeholder="Apni ek habit add karo…" aria-label="Sample habit name" autocomplete="off">
+          <button class="btn sm" type="submit">+ Add</button>
+        </form>
+        <p class="demo-note">Is browser me yaad rehta hai (sample only) — account banaoge to yahi habits migrate ho jayengi.</p>
+      </section>
+
+      <!-- TASKS -->
+      <section class="demo-card" aria-labelledby="demo-tk-t">
+        <div class="demo-card-head">
+          <h2 id="demo-tk-t">Assignments <small>sample</small></h2>
+          <span class="demo-chip" id="demo-tk-count">0 done</span>
+        </div>
+        <ul class="task-list" id="demo-tasks"></ul>
+        <p class="demo-note">Sample tasks — tick karke dekh sakte ho, delete kar sakte ho.</p>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section class="demo-card" aria-labelledby="demo-at-t">
+        <div class="demo-card-head">
+          <h2 id="demo-at-t">Attendance <small>sample</small></h2>
+          <span class="demo-chip">Target 75%</span>
+        </div>
+        <ul class="demo-att" id="demo-att"></ul>
+        <p class="demo-note">Asli app me har lecture log karke percentage apne aap update hota hai.</p>
+      </section>
+
+      <!-- SECOND BRAIN QUEST -->
+      <section class="demo-card" aria-labelledby="demo-q-t">
+        <div class="demo-card-head">
+          <h2 id="demo-q-t">Second Brain Quest <small>sample</small></h2>
+          <span class="demo-chip" id="demo-q-xp">Level 2 · 0 / 200 XP</span>
+        </div>
+        <p class="demo-note" style="margin-top:0">Aaj ke top 3 quests — ek tap me complete karo, XP live badhta hai. Sab sample hai — sirf is browser me local rehta hai (cloud me save nahi hota).</p>
+        <ul class="task-list" id="demo-quests"></ul>
+        <div class="demo-q-meta" id="demo-q-meta"></div>
+        <div class="demo-q-wins">
+          <div class="demo-q-wins-head"><b>Wins jar</b><span id="demo-q-wins-count">0 wins saved</span></div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <input class="auth2-input" id="demo-q-win-in" type="text" maxlength="80" placeholder="Ek chhoti jeet likho…" aria-label="Sample win" autocomplete="off" style="flex:1;min-width:150px">
+            <button type="button" class="btn sm" id="demo-q-win-add">+ Save win</button>
+          </div>
+          <ul class="q-pill-list" id="demo-q-wins"></ul>
+        </div>
+        <p class="demo-note">Asli Quest me mission bonus, streak, badges, focus ring, brain dump aur 2027 vision board bhi — is browser me sample only.</p>
+      </section>
+    </div>
+
+    <div class="demo-cta">
+      <div>
+        <h2>Maza aaya? Apna space banāo — 2 minute me.</h2>
+        <p>Email + DOB (age check ke liye), phir pehla class ya timer. Demo ki sirf sample habits (max 5) account me transfer ho sakti hain — timetable, timer aur tasks transfer nahi hote.</p>
+      </div>
+      <div class="row">
+        <a class="btn primary pill-lg" href="signup.html?from=demo">Create free account</a>
+        <a class="btn pill-lg" href="login.html">I have an account</a>
+      </div>
+    </div>
+  </main>
+<footer class="pfooter">
+  <div class="pfooter-in">
+    <div class="pfooter-brand">
+      <a class="brand" href="index.html" style="border:0;padding:0;margin:0 0 10px">
+        <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+        <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+      </a>
+      <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One calm place for your timetable, attendance, study timer, tasks, habits and budget — installable as a phone app, cloud-synced. Built for Indian students.</p>
+      <div class="row" style="margin-top:12px">
+        <span class="tag butter">Made in India</span>
+        <span class="tag sky">Free beta</span>
+      </div>
+    </div>
+    <div><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="demo.html">Try live demo</a>
+      <a href="community.html">Study communities</a>
+      <a href="download.html#android">Android Beta APK</a>
+      <a href="share.html">Share the app</a>
+    </div>
+    <div><h4>Account</h4>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Create free account</a>
+      <a href="gallery.html">Screen gallery</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <div><h4>Trust &amp; help</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="children-privacy.html">Children’s Privacy</a>
+      <a href="contact.html">Contact &amp; help</a>
+      <a href="sitemap.html">Site map</a>
+    </div>
+  </div>
+  <div class="pfooter-base">
+    <span>© 2026 Personal Life OS · <b>Zefox</b> · Made in India</span>
+    <span class="pfooter-legal">
+      <a href="about.html">About</a> · <a href="security.html">Security</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a> · <a href="data-requests.html">Data requests</a> · <a href="sitemap.html">Site map</a>
+    </span>
+  </div>
+</footer>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/screen-render.js"></script>
+<script src="assets/js/public.js"></script>
+<script src="assets/js/demo.js"></script>
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/monitor.js"></script>
+<nav class="and-bottomnav" aria-label="Primary mobile navigation">
+    <div class="and-bottomnav-in">
+      <a class="and-nav-item" href="today.html" data-and-item="today"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>Today</span></a>
+      <a class="and-nav-item" href="quest.html" data-and-item="quest"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.6 4.4L17 9l-4.4 1.6L11 15l-1.6-4.4L5 9l4.4-1.6L11 3z"/><path d="M18 14l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z"/></svg></span><span>Quest</span></a>
+      <a class="and-nav-item" href="study.html" data-and-item="study"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span>Study</span></a>
+      <a class="and-nav-item" href="community.html" data-and-item="community"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z"/></svg></span><span>Community</span></a>
+      <a class="and-nav-item" href="share.html" data-and-item="share"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span>Share</span></a>
+    </div>
+  </nav>
+  <div class="design-switch" id="design-switch" role="group" aria-label="Layout mode">
+    <button type="button" data-design-set="auto">Auto</button>
+    <button type="button" data-design-set="browser">Desktop</button>
+    <button type="button" data-design-set="android">Android</button>
+  </div>
+</body>
+</html>

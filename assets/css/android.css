@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Personal Life OS — ANDROID / MOBILE DESIGN (Material-3 inspired)
+   Loaded automatically when <html data-design="android"> — on Android phones,
+   Android tablets (≤1100px), mobile browsers (≤768px), installed Android PWAs,
+   the Capacitor APK, or when previewed via ?design=android.
+   Desktop/laptop visitors never load or pay for this file.
+   ========================================================================== */
+
+html.design-android {
+  --and-bar: 64px;
+  --and-appbar: 56px;
+  --and-radius: 16px;
+  --and-gutter: 16px;
+}
+html.design-android,
+html.design-android body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Flat paper surface instead of browser paper grid + offset shadows */
+html.design-android body {
+  background-image: none !important;
+  background-color: var(--paper) !important;
+  background-attachment: scroll !important;
+  padding-bottom: calc(var(--and-bar) + 12px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+html.design-android .skip-link { display: none; }
+
+/* ---------- Public top app bar (Android style + usable Log in & drawer) ---------- */
+html.design-android .pnav {
+  position: sticky; top: 0; z-index: 90;
+  background: var(--paper);
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--grid-line);
+  box-shadow: none;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+html.design-android .pnav.is-stuck { box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06); }
+html.design-android .pnav-in {
+  max-width: none; height: var(--and-appbar);
+  padding: 0 8px 0 14px; gap: 8px;
+}
+html.design-android .pnav .brand { flex: 1 1 auto; margin-right: auto; min-width: 0; }
+html.design-android .pnav .brand-mark {
+  width: 32px; height: 32px; flex: 0 0 32px; padding: 0;
+  border-radius: 10px; border: 0; box-shadow: none; background: transparent;
+}
+html.design-android .pnav .brand-name {
+  font-family: var(--font-body); font-size: 0.96rem; font-weight: 800; letter-spacing: -0.02em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html.design-android .pnav .brand-name em { display: none; }
+html.design-android .pnav-actions { margin-left: auto; gap: 4px; flex: 0 0 auto; }
+html.design-android .pnav-actions .pnav-android,
+html.design-android .pnav-actions .pnav-install,
+html.design-android .pnav-actions .pnav-logout,
+html.design-android .pnav-auth .btn.primary { display: none !important; }
+html.design-android .pnav-auth .btn.ghost {
+  display: inline-flex; min-height: 36px; padding: 6px 14px;
+  font-size: 0.82rem; font-weight: 700;
+  background: var(--paper-deep); color: var(--ink); border-radius: 999px;
+}
+html.design-android .pnav-user-name { display: none; }
+html.design-android .pnav-burger {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent;
+  box-shadow: none !important;
+}
+html.design-android .pnav-burger:active { background: var(--paper-deep); }
+html.design-android .pnav-links {
+  display: none; position: fixed; left: 0; right: 0;
+  top: calc(var(--and-appbar) + env(safe-area-inset-top, 0px)); z-index: 95;
+  flex-direction: column; align-items: stretch; gap: 2px;
+  max-height: calc(100dvh - var(--and-appbar) - env(safe-area-inset-top, 0px));
+  overflow-y: auto; background: var(--paper);
+  border-bottom: 1px solid var(--grid-line);
+  border-radius: 0 0 20px 20px;
+  padding: 10px 14px 18px;
+  box-shadow: 0 20px 36px rgba(20, 20, 20, 0.16);
+}
+html.design-android .pnav-links.open { display: flex !important; }
+html.design-android .pnav-links .pnav-drawer-head { display: flex !important; }
+html.design-android .pnav-links .pnav-link {
+  display: flex; align-items: center; min-height: 46px; padding: 10px 12px;
+  font-size: 0.94rem; font-weight: 600; border-radius: 12px;
+}
+html.design-android .pnav-links .pnav-android-m { display: flex !important; }
+html.design-android.android-native .pnav-links .pnav-android-m { display: none !important; }
+
+/* ---------- Signed-in sticky Android Top App Bar ---------- */
+html.design-android .and-appbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  position: sticky; top: 0; z-index: 90;
+  min-height: calc(var(--and-appbar) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0 14px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--grid-line);
+}
+html.design-android .and-appbar-av { border-color: var(--butter-deep); }
+
+/* ---------- Material-3 5-tab Bottom Navigation Bar ---------- */
+html.design-android .and-bottomnav {
+  display: block;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+  height: calc(var(--and-bar) + env(safe-area-inset-bottom, 0px));
+  padding: 6px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+  background: #fffdf7;
+  border-top: 1px solid var(--grid-line);
+  box-shadow: 0 -6px 20px rgba(20, 20, 20, 0.06);
+}
+html.design-android .and-bottomnav-in {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 560px; margin: 0 auto; height: 100%; align-items: center;
+}
+html.design-android .and-nav-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; min-height: 50px; border-radius: 12px; min-width: 0;
+  text-decoration: none; color: var(--ink-muted);
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1;
+  border: 0; background: none; cursor: pointer; padding: 2px;
+  touch-action: manipulation;
+}
+html.design-android .and-nav-item > span:last-child {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html.design-android .and-nav-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 54px; height: 30px; border-radius: 999px;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+html.design-android .and-nav-item svg { width: 22px; height: 22px; }
+html.design-android .and-nav-item:active .and-nav-pill { transform: scale(0.94); }
+html.design-android .and-nav-item.on { color: var(--ink); font-weight: 700; }
+html.design-android .and-nav-item.on .and-nav-pill { background: var(--butter); }
+html.design-android .and-nav-item.on svg { stroke-width: 2.25; }
+
+/* Lift offline banner above the bottom nav */
+html.design-android .pwa-net {
+  bottom: calc(var(--and-bar) + 12px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ---------- Signed-in app shell, Android layout ---------- */
+html.design-android .app-wrap { display: block; max-width: none; min-height: 0; }
+html.design-android .app-side,
+html.design-android .app-side-scrim { display: none !important; }
+html.design-android .app-main { padding: 12px var(--and-gutter) 28px; min-width: 0; max-width: 100%; }
+html.design-android .app-main > * { min-width: 0; max-width: 100%; }
+
+/* Keep .app-head visible as a compact, informative Android header */
+html.design-android .app-head {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: 8px; margin-bottom: 14px;
+}
+html.design-android .app-head #today-tag {
+  font-size: 0.66rem; padding: 2px 9px; border-width: 1px;
+}
+html.design-android .app-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.28rem, 5.6vw, 1.65rem);
+  line-height: 1.08; margin: 4px 0 2px;
+}
+html.design-android .app-sub { font-size: 0.84rem; line-height: 1.4; }
+html.design-android .app-date { display: none; }
+html.design-android .app-head-side { width: 100%; min-width: 0; }
+html.design-android .app-head-chips {
+  display: flex; flex-wrap: nowrap; gap: 6px;
+  overflow-x: auto; padding-bottom: 2px; margin-left: 0;
+  scrollbar-width: none;
+}
+html.design-android .app-head-chips::-webkit-scrollbar { display: none; }
+html.design-android .app-head-chips > * { flex: 0 0 auto; white-space: nowrap; }
+
+/* Material elevation cards instead of ink offset shadows */
+html.design-android .lite-card,
+html.design-android .app-card,
+html.design-android .pdownload-card,
+html.design-android .cm-card,
+html.design-android .pfeat-card {
+  background: #fff;
+  border: 1px solid var(--grid-line);
+  border-radius: var(--and-radius);
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.05), 0 4px 14px rgba(20, 20, 20, 0.04);
+  min-width: 0; max-width: 100%;
+}
+html.design-android .lite-card h3,
+html.design-android .app-card-head h3 {
+  font-family: var(--font-body); font-weight: 700; font-size: 0.98rem; letter-spacing: -0.01em;
+}
+html.design-android .app-card-head .app-count {
+  font-size: 0.68rem; font-weight: 600; background: var(--paper-deep); color: var(--ink-soft);
+  border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+}
+html.design-android .app-card-head .app-count:empty { display: none; }
+
+/* Single-column phone grids (zero overflow at 360px & 390px) */
+html.design-android .app-grid,
+html.design-android .app-lite-grid,
+html.design-android .tt-layout,
+html.design-android .tt-week,
+html.design-android .st-layout { grid-template-columns: minmax(0, 1fr); }
+html.design-android .app-add { flex-wrap: wrap; }
+html.design-android .app-add .auth2-input { min-width: 160px; }
+html.design-android .q-mini { flex-wrap: wrap; gap: 8px; }
+html.design-android .q-mini .btn { margin-left: auto; }
+html.design-android .tt-day { border: 1px solid var(--grid-line); box-shadow: none; }
+html.design-android table { display: block; overflow-x: auto; max-width: 100%; }
+
+/* ---------- Buttons: pill CTAs, 48dp touch targets ---------- */
+html.design-android .btn,
+html.design-android .auth2-submit {
+  min-height: 46px; border-radius: 999px; font-weight: 700;
+  border: 0; box-shadow: none; letter-spacing: 0.005em;
+}
+html.design-android .btn:not(.primary):not(.butter):not(.ghost) {
+  background: #fff; color: var(--ink); border: 1px solid var(--grid-line);
+}
+html.design-android .btn.primary { background: var(--ink); color: var(--paper); }
+html.design-android .btn.butter { background: var(--butter); color: var(--ink); }
+html.design-android .btn.ghost { background: transparent; color: var(--ink); }
+html.design-android .btn.sm { min-height: 40px; padding: 8px 15px; font-size: 0.84rem; }
+html.design-android .btn:hover { transform: none; box-shadow: none; }
+html.design-android .btn:active { transform: scale(0.98); }
+html.design-android .btn.pill-lg { padding: 13px 24px; }
+html.design-android .auth2-input,
+html.design-android select.auth2-input {
+  border-radius: 12px; border: 1px solid var(--grid-line);
+  box-shadow: none; background: #fff; min-height: 44px;
+}
+html.design-android .auth2-input:focus { border-color: var(--ink); }
+
+/* ---------- Public website pages: Android landing ---------- */
+html.design-android .planding .phero { padding: 20px 0 10px; }
+html.design-android .phero-in { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 560px; padding: 0 var(--and-gutter); }
+html.design-android .phero-stage { min-height: 0; padding-top: 4px; }
+html.design-android .phero-ring, html.design-android .phero-cue { display: none; }
+html.design-android .phero-phone, html.design-android .phero-phone .phone { width: 100%; max-width: 310px; margin: 0 auto; }
+html.design-android .phero-phone .phone-screen { height: 450px; }
+html.design-android .phero-title { font-family: var(--font-display); font-size: clamp(1.85rem, 8vw, 2.5rem); line-height: 1.02; letter-spacing: -0.03em; }
+html.design-android .phero-title em { font-family: var(--font-serif); }
+html.design-android .phero-sub { font-size: 0.95rem; }
+html.design-android .phero-cta { flex-direction: column; align-items: stretch; gap: 10px; }
+html.design-android .phero-cta .btn { width: 100%; justify-content: center; }
+html.design-android .pfloat, html.design-android .pmarquee { display: none; }
+html.design-android .psec { padding: 32px 0; }
+html.design-android .psec-in { padding: 0 var(--and-gutter); }
+html.design-android .psec-title { font-family: var(--font-body); font-weight: 700; text-transform: none; letter-spacing: -0.02em; font-size: clamp(1.38rem, 6vw, 1.85rem); line-height: 1.12; }
+html.design-android .psec-title em { font-family: var(--font-serif); }
+html.design-android .psec-kicker { letter-spacing: 0.1em; }
+html.design-android .psec-kicker::before { display: none; }
+html.design-android .pps-grid,
+html.design-android .psteps,
+html.design-android .pfeat-grid,
+html.design-android .pbento,
+html.design-android .pdownload-grid { grid-template-columns: minmax(0, 1fr); }
+html.design-android .pnumbers-in { grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 var(--and-gutter); }
+html.design-android .pnum { border: 1px solid var(--grid-line); border-radius: var(--and-radius); background: #fff; padding: 12px 14px; box-shadow: none; }
+html.design-android .pnum b { font-family: var(--font-display); }
+html.design-android .pfooter { padding-bottom: calc(var(--and-bar) + 16px); background: var(--paper); }
+html.design-android .pfooter-in { grid-template-columns: 1fr 1fr; gap: 18px; padding: 22px var(--and-gutter) 8px; }
+html.design-android .pfooter-brand { grid-column: 1 / -1; }
+html.design-android .pfooter-base { padding: 8px var(--and-gutter) 16px; flex-direction: column; gap: 8px; }
+
+/* Download / install page */
+html.design-android .pinfo-hero { padding: 20px var(--and-gutter) 12px; }
+html.design-android .pinfo-hero h1 { font-family: var(--font-display); font-size: clamp(1.85rem, 8vw, 2.5rem); }
+html.design-android .pinfo-body { padding: 12px var(--and-gutter) 22px; }
+html.design-android .pwa-device-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+html.design-android .pdownload-card { padding: 16px; }
+html.design-android .card.sticker { box-shadow: none; }
+
+/* Community + share pages */
+html.design-android .cm-page { padding: 16px var(--and-gutter) 26px; }
+html.design-android .cm-hero, html.design-android .cm-grid-2 { grid-template-columns: minmax(0, 1fr); }
+html.design-android .cm-hero-art { display: none; }
+html.design-android .cm-card { padding: 16px; }
+html.design-android .cm-chip { display: inline-flex; }
+
+/* Auth & legal pages */
+html.design-android .auth2-card { grid-template-columns: minmax(0, 1fr); border: 1px solid var(--grid-line); border-radius: 18px; box-shadow: none; padding: 16px; }
+html.design-android .auth2-right { display: none; }
+html.design-android .legal-page { padding: 20px var(--and-gutter) 26px; }
+html.design-android .legal-wrap { grid-template-columns: minmax(0, 1fr); }
+html.design-android .legal-toc { position: static; box-shadow: none; }
+html.design-android .legal-body { padding: 18px 16px; border-radius: var(--and-radius); box-shadow: none; }
+html.design-android .and-pill { box-shadow: none; border-color: var(--butter-deep); }
+
+/* Android tablet / wide Android (≥769px) */
+@media (min-width: 769px) {
+  html.design-android .pfeat-grid,
+  html.design-android .pbento,
+  html.design-android .psteps,
+  html.design-android .pps-grid,
+  html.design-android .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.design-android .pfooter-in { grid-template-columns: repeat(3, 1fr); }
+  html.design-android .app-main { max-width: 860px; margin: 0 auto; padding-left: 22px; padding-right: 22px; }
+  html.design-android .and-dl { max-width: 680px; }
+}
+
+/* ---------- Design-space pages (shell(): gallery, template, module pages) ---------- */
+html.design-android .shell { grid-template-columns: minmax(0, 1fr); }
+html.design-android .sidebar { display: none; }
+html.design-android .topbar { padding: 10px var(--and-gutter); gap: 8px; }
+html.design-android .topbar .search-box,
+html.design-android .topbar .btn { display: none; }
+html.design-android .topbar .crumbs { font-size: 0.82rem; }
+html.design-android .page { padding: 16px var(--and-gutter) 26px; }
+html.design-android .site-footer { padding-bottom: calc(var(--and-bar) + 14px); }
+html.design-android .hero { padding: 12px 0 18px; }
+html.design-android .hero .hero-title { font-size: clamp(1.8rem, 8vw, 2.5rem); }
+html.design-android .hero-split,
+html.design-android .mod-grid,
+html.design-android .grid.cols-auto { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+html.design-android .hero-actions { flex-direction: column; align-items: stretch; }
+html.design-android .hero-actions .btn { justify-content: center; }
+html.design-android .section { margin-top: 28px; }
+html.design-android .section-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+html.design-android .section-head h2 { font-family: var(--font-body); font-weight: 700; text-transform: none; letter-spacing: -0.02em; font-size: 1.48rem; }
+html.design-android .mod-tile { box-shadow: none; border: 1px solid var(--grid-line); }
+html.design-android .mod-tile::before { width: 6px; }
+html.design-android .mod-tile:hover { transform: none; }
+html.design-android .btn.lg,
+html.design-android .btn.pill-lg { max-width: 100%; white-space: normal; justify-content: center; }
+
+/* ---------- Bottom-sheet "All pages" menu (signed-in shell) ---------- */
+.and-sheet {
+  position: fixed; inset: 0; z-index: 220;
+  background: rgba(20, 20, 20, 0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.and-sheet[hidden] { display: none !important; }
+.and-sheet-in {
+  width: 100%; max-width: 560px; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); border-radius: 24px 24px 0 0;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  animation: andUp 0.22s ease;
+}
+.and-sheet-handle { display: flex; justify-content: center; padding: 2px 0 8px; }
+.and-sheet-handle span { width: 38px; height: 4px; border-radius: 999px; background: var(--grid-line, #d6cfbd); }
+@keyframes andUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+.and-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 10px; }
+.and-sheet-head b { font-family: var(--font-display); font-size: 1.04rem; }
+.and-sheet-x {
+  width: 44px; height: 44px; border: 0; background: var(--paper-deep); color: var(--ink);
+  border-radius: 50%; font-size: 1.3rem; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.and-sheet .app-side-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; margin-bottom: 10px;
+  background: #fff; border: 1px solid var(--grid-line); border-radius: 14px;
+}
+.and-sheet .app-side-user b,
+.and-sheet .app-side-user small { max-width: none; }
+.and-sheet .app-nav {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-direction: unset; gap: 8px; padding: 0;
+}
+.and-sheet .app-nav .nav-group {
+  grid-column: 1 / -1; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-muted); padding: 10px 2px 2px; margin: 0;
+}
+.and-sheet .app-nav a {
+  display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+  gap: 9px; min-height: 48px; padding: 9px 11px; min-width: 0;
+  background: #fff; border: 1px solid var(--grid-line); border-radius: 12px;
+  text-decoration: none; color: var(--ink); font-size: 0.84rem; font-weight: 600;
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.03);
+}
+.and-sheet .app-nav a .nav-txt {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html.design-android .and-sheet .app-nav a.on { background: var(--butter); border-color: var(--butter-deep); color: var(--ink); }
+.and-sheet .app-nav a[hidden],
+.and-sheet .app-nav .nav-group[hidden],
+.and-sheet .app-side-foot [hidden] { display: none !important; }
+.and-sheet .app-side-foot {
+  display: flex; flex-direction: column; gap: 2px;
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--grid-line);
+}
+.and-sheet .app-side-foot a,
+.and-sheet .app-side-foot button {
+  text-align: left; background: none; border: 0; padding: 10px 10px; border-radius: 10px;
+  font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--ink-soft);
+  text-decoration: none; cursor: pointer; min-height: 44px;
+  display: flex; align-items: center; gap: 8px;
+}
+.and-sheet .app-side-foot button[data-orig-id="today-logout"] { color: #a93226; font-weight: 700; }
+
+/* Hide web-only bits inside the native Capacitor APK */
+html.design-android.android-native .web-only,
+html.design-android.android-native .app-side-android { display: none !important; }
+.and-install-note { display: none; }
+html.design-android.android-native .and-install-note { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .and-sheet-in { animation: none; }
+  html.design-android .btn:active,
+  html.design-android .and-nav-item:active .and-nav-pill { transform: none; }
+  html.design-android .and-nav-pill { transition: none; }
+}

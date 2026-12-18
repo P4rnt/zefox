@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact · Personal Life OS</title>
+<meta name="description" content="Contact Personal Life OS by Zefox — mailto form, data requests and grievance details.">
+<meta name="theme-color" content="#fdf9f0">
+<meta property="og:title" content="Contact · Personal Life OS">
+<meta property="og:description" content="Contact Personal Life OS by Zefox — mailto form, data requests and grievance details.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/pwa-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/pwa-512.png">
+<script src="assets/js/design.js"></script>
+<link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+<link rel="stylesheet" href="assets/css/public.css">
+<link rel="stylesheet" href="assets/css/quest.css">
+<link rel="stylesheet" href="assets/css/quest2.css">
+<link rel="stylesheet" href="assets/css/public-android.css">
+
+</head>
+<body class="public " data-page="contact">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="pnav" id="pnav">
+  <div class="pnav-in">
+    <a class="brand" href="index.html" aria-label="Personal Life OS home">
+      <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+      <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+    </a>
+    <nav class="pnav-links" id="pnav-links" aria-label="Public navigation">
+      <a class="pnav-link " href="index.html#features" >Features</a>
+      <a class="pnav-link " href="index.html#modules" >Tour</a>
+      <a class="pnav-link " href="community.html" >Community</a>
+      <a class="pnav-link " href="download.html#android" >Download</a>
+      <a class="pnav-link " href="index.html#faq" >FAQ</a>
+      <a class="pnav-link pnav-android-m" href="demo.html">Try live demo</a>
+      <a class="pnav-link pnav-android-m" href="login.html">Log in</a>
+    </nav>
+    <div class="pnav-actions">
+      <span class="pnav-auth" id="pnav-auth">
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <a class="btn sm ghost" href="login.html">Log in</a>
+        <a class="btn sm primary" href="signup.html">Start free</a>
+      </span>
+      <span class="pnav-user" id="pnav-user" hidden>
+        <a class="pnav-user-link" href="today.html" title="Your space">
+          <span class="pnav-user-av" id="pnav-user-av" aria-hidden="true">OS</span>
+          <span class="pnav-user-name" id="pnav-user-name">Today</span>
+        </a>
+        <button class="btn sm ghost pnav-install" type="button" data-pwa-install>Install</button>
+        <button class="btn sm ghost pnav-logout" id="pnav-logout" type="button">Log out</button>
+      </span>
+      <button class="pnav-burger" id="pnav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <main class="legal-page" id="main">
+    <div class="legal-head reveal">
+      <span class="tag sage">Say hello</span>
+      <h1>Contact <em>us</em>.</h1>
+      <p class="legal-meta">Questions, feedback, bug reports or a data request — we read everything. This form opens your mail app (mailto) — nothing is stored on this site.</p>
+    </div>
+    <div class="legal-wrap" style="grid-template-columns:1.1fr 0.9fr">
+      <article class="legal-body reveal" style="--d:60ms">
+        <form class="auth-form" id="contact-form" novalidate>
+          <div class="field"><label for="c-name">Your name</label><input class="control" id="c-name" type="text" placeholder="Your name" required></div>
+          <div class="field"><label for="c-email">Your email</label><input class="control" id="c-email" type="email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="c-topic">What is it about?</label>
+            <select class="control" id="c-topic">
+              <option>General question</option><option>Bug report</option><option>Feature request</option>
+              <option>Data request (access / correct / delete)</option><option>Under-18 / parental consent</option>
+              <option>Grievance</option><option>Security report</option>
+            </select></div>
+          <div class="field"><label for="c-msg">Message</label><textarea class="control" id="c-msg" rows="5" placeholder="Tell us what’s on your mind…" required></textarea></div>
+          <button class="btn primary pill-lg" type="submit" style="width:100%">Open in my mail app <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <p class="auth-note" id="contact-note">This opens your default email app with the message pre-filled. Prefer to write directly? Email <b>hello@zefox.in</b> (placeholder — update before launch).</p>
+        </form>
+      </article>
+      <aside class="reveal" style="--d:140ms">
+        <div class="auth-alt" style="margin-top:0">
+          <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> Data &amp; privacy requests</h4>
+          <p>Use the <a href="data-requests.html" style="font-weight:700;text-decoration:underline">Data Requests</a> guide or the <a href="grievance.html" style="font-weight:700;text-decoration:underline">Grievance Officer</a>.</p>
+        </div>
+        <div class="auth-alt">
+          <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Response time</h4>
+          <p>We’re a small beta team — expect a reply within 2–3 working days. Formal grievances are answered within 30 days.</p>
+        </div>
+        <div class="auth-alt">
+          <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5-7-11a7 7 0 1114 0c0 6-7 11-7 11z"/></svg> Operator</h4>
+          <p>Data Fiduciary: <b>Zefox</b> · Personal Life OS · India.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var f = document.getElementById('contact-form'); if (!f) return;
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var n = document.getElementById('c-name').value.trim() || 'Friend';
+        var em = document.getElementById('c-email').value.trim();
+        var t = document.getElementById('c-topic').value;
+        var m = document.getElementById('c-msg').value.trim();
+        var body = 'Name: ' + n + '\nEmail: ' + em + '\nTopic: ' + t + '\n\n' + m;
+        var href = 'mailto:hello@zefox.in?subject=' + encodeURIComponent('[Personal Life OS] ' + t) + '&body=' + encodeURIComponent(body);
+        window.location.href = href;
+        var note = document.getElementById('contact-note');
+        if (note) { note.hidden = false; note.textContent = 'Opening your mail app… If nothing happened, use the button again or email hello@zefox.in directly.'; }
+      });
+    });
+  </script>
+<footer class="pfooter">
+  <div class="pfooter-in">
+    <div class="pfooter-brand">
+      <a class="brand" href="index.html" style="border:0;padding:0;margin:0 0 10px">
+        <span class="brand-mark"><img src="assets/img/logo-mark.svg" alt="" width="36" height="36" loading="eager" decoding="async"></span>
+        <span class="brand-name">Personal Life OS<em>by Zefox</em></span>
+      </a>
+      <p class="muted" style="font-size:var(--fs-small);max-width:34ch">One calm place for your timetable, attendance, study timer, tasks, habits and budget — installable as a phone app, cloud-synced. Built for Indian students.</p>
+      <div class="row" style="margin-top:12px">
+        <span class="tag butter">Made in India</span>
+        <span class="tag sky">Free beta</span>
+      </div>
+    </div>
+    <div><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="demo.html">Try live demo</a>
+      <a href="community.html">Study communities</a>
+      <a href="download.html#android">Android Beta APK</a>
+      <a href="share.html">Share the app</a>
+    </div>
+    <div><h4>Account</h4>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Create free account</a>
+      <a href="gallery.html">Screen gallery</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <div><h4>Trust &amp; help</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="children-privacy.html">Children’s Privacy</a>
+      <a href="contact.html">Contact &amp; help</a>
+      <a href="sitemap.html">Site map</a>
+    </div>
+  </div>
+  <div class="pfooter-base">
+    <span>© 2026 Personal Life OS · <b>Zefox</b> · Made in India</span>
+    <span class="pfooter-legal">
+      <a href="about.html">About</a> · <a href="security.html">Security</a> · <a href="minors.html">Under-18</a> · <a href="grievance.html">Grievance</a> · <a href="data-requests.html">Data requests</a> · <a href="sitemap.html">Site map</a>
+    </span>
+  </div>
+</footer>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/screen-render.js"></script>
+<script src="assets/js/public.js"></script>
+
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/monitor.js"></script>
+<nav class="and-bottomnav" aria-label="Primary mobile navigation">
+    <div class="and-bottomnav-in">
+      <a class="and-nav-item" href="today.html" data-and-item="today"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>Today</span></a>
+      <a class="and-nav-item" href="quest.html" data-and-item="quest"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.6 4.4L17 9l-4.4 1.6L11 15l-1.6-4.4L5 9l4.4-1.6L11 3z"/><path d="M18 14l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z"/></svg></span><span>Quest</span></a>
+      <a class="and-nav-item" href="study.html" data-and-item="study"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span>Study</span></a>
+      <a class="and-nav-item" href="community.html" data-and-item="community"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z"/></svg></span><span>Community</span></a>
+      <a class="and-nav-item" href="share.html" data-and-item="share"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span>Share</span></a>
+    </div>
+  </nav>
+  <div class="design-switch" id="design-switch" role="group" aria-label="Layout mode">
+    <button type="button" data-design-set="auto">Auto</button>
+    <button type="button" data-design-set="browser">Desktop</button>
+    <button type="button" data-design-set="android">Android</button>
+  </div>
+</body>
+</html>

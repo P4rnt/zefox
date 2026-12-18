@@ -1,0 +1,1350 @@
+{
+  "$description": "Screen frames for the Figma file — one frame per entry, named exactly as \"frame\".",
+  "total": 152,
+  "modules": [
+    {
+      "num": "01",
+      "name": "Onboarding",
+      "slug": "onboarding",
+      "screens": 6
+    },
+    {
+      "num": "02",
+      "name": "Authentication",
+      "slug": "authentication",
+      "screens": 8
+    },
+    {
+      "num": "03",
+      "name": "Dashboard / Today",
+      "slug": "dashboard-today",
+      "screens": 7
+    },
+    {
+      "num": "04",
+      "name": "Habit Management",
+      "slug": "habit-management",
+      "screens": 10
+    },
+    {
+      "num": "05",
+      "name": "Academic Management",
+      "slug": "academic-management",
+      "screens": 13
+    },
+    {
+      "num": "06",
+      "name": "Study Management",
+      "slug": "study-management",
+      "screens": 8
+    },
+    {
+      "num": "07",
+      "name": "College Management",
+      "slug": "college-management",
+      "screens": 8
+    },
+    {
+      "num": "08",
+      "name": "Examination & Revision",
+      "slug": "examination-revision",
+      "screens": 8
+    },
+    {
+      "num": "09",
+      "name": "Task Management",
+      "slug": "task-management",
+      "screens": 7
+    },
+    {
+      "num": "10",
+      "name": "Calendar & Time Management",
+      "slug": "calendar-time-management",
+      "screens": 7
+    },
+    {
+      "num": "11",
+      "name": "Travel Management",
+      "slug": "travel-management",
+      "screens": 8
+    },
+    {
+      "num": "12",
+      "name": "Health & Wellness",
+      "slug": "health-wellness",
+      "screens": 7
+    },
+    {
+      "num": "13",
+      "name": "Goals Management",
+      "slug": "goals-management",
+      "screens": 7
+    },
+    {
+      "num": "14",
+      "name": "Project Management",
+      "slug": "project-management",
+      "screens": 6
+    },
+    {
+      "num": "15",
+      "name": "Notes & Knowledge",
+      "slug": "notes-knowledge",
+      "screens": 7
+    },
+    {
+      "num": "16",
+      "name": "Finance",
+      "slug": "finance",
+      "screens": 7
+    },
+    {
+      "num": "17",
+      "name": "Analytics & Insights",
+      "slug": "analytics-insights",
+      "screens": 7
+    },
+    {
+      "num": "18",
+      "name": "AI Assistant",
+      "slug": "ai-assistant",
+      "screens": 6
+    },
+    {
+      "num": "19",
+      "name": "Notifications",
+      "slug": "notifications",
+      "screens": 4
+    },
+    {
+      "num": "20",
+      "name": "Settings & Personalization",
+      "slug": "settings-personalization",
+      "screens": 7
+    },
+    {
+      "num": "21",
+      "name": "Backup & Synchronization",
+      "slug": "backup-synchronization",
+      "screens": 4
+    }
+  ],
+  "screens": [
+    {
+      "frame": "01. Onboarding / Splash Screen",
+      "screen_id": "ONB-01",
+      "module": "Onboarding",
+      "module_slug": "onboarding",
+      "tint": "butter",
+      "route": "module-onboarding.html#ONB-01"
+    },
+    {
+      "frame": "01. Onboarding / Welcome & Introduction",
+      "screen_id": "ONB-02",
+      "module": "Onboarding",
+      "module_slug": "onboarding",
+      "tint": "butter",
+      "route": "module-onboarding.html#ONB-02"
+    },
+    {
+      "frame": "01. Onboarding / Select Language",
+      "screen_id": "ONB-03",
+      "module": "Onboarding",
+      "module_slug": "onboarding",
+      "tint": "butter",
+      "route": "module-onboarding.html#ONB-03"
+    },
+    {
+      "frame": "01. Onboarding / Personal Setup",
+      "screen_id": "ONB-04",
+      "module": "Onboarding",
+      "module_slug": "onboarding",
+      "tint": "butter",
+      "route": "module-onboarding.html#ONB-04"
+    },
+    {
+      "frame": "01. Onboarding / Choose Life Management Areas",
+      "screen_id": "ONB-05",
+      "module": "Onboarding",
+      "module_slug": "onboarding",
+      "tint": "butter",
+      "route": "module-onboarding.html#ONB-05"
+    },
+    {
+      "frame": "01. Onboarding / Initial Setup Complete",
+      "screen_id": "ONB-06",
+      "module": "Onboarding",
+      "module_slug": "onboarding",
+      "tint": "butter",
+      "route": "module-onboarding.html#ONB-06"
+    },
+    {
+      "frame": "02. Authentication / Login",
+      "screen_id": "AUTH-01",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-01"
+    },
+    {
+      "frame": "02. Authentication / Create Account",
+      "screen_id": "AUTH-02",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-02"
+    },
+    {
+      "frame": "02. Authentication / Email Verification",
+      "screen_id": "AUTH-03",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-03"
+    },
+    {
+      "frame": "02. Authentication / Forgot Password",
+      "screen_id": "AUTH-04",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-04"
+    },
+    {
+      "frame": "02. Authentication / Reset Password",
+      "screen_id": "AUTH-05",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-05"
+    },
+    {
+      "frame": "02. Authentication / Google Authentication",
+      "screen_id": "AUTH-06",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-06"
+    },
+    {
+      "frame": "02. Authentication / Session & Device Management",
+      "screen_id": "AUTH-07",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-07"
+    },
+    {
+      "frame": "02. Authentication / Account Recovery",
+      "screen_id": "AUTH-08",
+      "module": "Authentication",
+      "module_slug": "authentication",
+      "tint": "blush",
+      "route": "module-authentication.html#AUTH-08"
+    },
+    {
+      "frame": "03. Dashboard / Today / Personal Dashboard",
+      "screen_id": "DASH-01",
+      "module": "Dashboard / Today",
+      "module_slug": "dashboard-today",
+      "tint": "butter",
+      "route": "module-dashboard-today.html#DASH-01"
+    },
+    {
+      "frame": "03. Dashboard / Today / Daily Overview",
+      "screen_id": "DASH-02",
+      "module": "Dashboard / Today",
+      "module_slug": "dashboard-today",
+      "tint": "butter",
+      "route": "module-dashboard-today.html#DASH-02"
+    },
+    {
+      "frame": "03. Dashboard / Today / Today's Timeline",
+      "screen_id": "DASH-03",
+      "module": "Dashboard / Today",
+      "module_slug": "dashboard-today",
+      "tint": "butter",
+      "route": "module-dashboard-today.html#DASH-03"
+    },
+    {
+      "frame": "03. Dashboard / Today / Quick Add",
+      "screen_id": "DASH-04",
+      "module": "Dashboard / Today",
+      "module_slug": "dashboard-today",
+      "tint": "butter",
+      "route": "module-dashboard-today.html#DASH-04"
+    },
+    {
+      "frame": "03. Dashboard / Today / Daily Priorities",
+      "screen_id": "DASH-05",
+      "module": "Dashboard / Today",
+      "module_slug": "dashboard-today",
+      "tint": "butter",
+      "route": "module-dashboard-today.html#DASH-05"
+    },
+    {
+      "frame": "03. Dashboard / Today / Daily Review",
+      "screen_id": "DASH-06",
+      "module": "Dashboard / Today",
+      "module_slug": "dashboard-today",
+      "tint": "butter",
+      "route": "module-dashboard-today.html#DASH-06"
+    },
+    {
+      "frame": "03. Dashboard / Today / Daily Summary",
+      "screen_id": "DASH-07",
+      "module": "Dashboard / Today",
+      "module_slug": "dashboard-today",
+      "tint": "butter",
+      "route": "module-dashboard-today.html#DASH-07"
+    },
+    {
+      "frame": "04. Habit Management / Habit Dashboard",
+      "screen_id": "HAB-01",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-01"
+    },
+    {
+      "frame": "04. Habit Management / All Habits",
+      "screen_id": "HAB-02",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-02"
+    },
+    {
+      "frame": "04. Habit Management / Create Habit",
+      "screen_id": "HAB-03",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-03"
+    },
+    {
+      "frame": "04. Habit Management / Edit Habit",
+      "screen_id": "HAB-04",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-04"
+    },
+    {
+      "frame": "04. Habit Management / Habit Details",
+      "screen_id": "HAB-05",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-05"
+    },
+    {
+      "frame": "04. Habit Management / Daily Habit Checklist",
+      "screen_id": "HAB-06",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-06"
+    },
+    {
+      "frame": "04. Habit Management / Habit Calendar",
+      "screen_id": "HAB-07",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-07"
+    },
+    {
+      "frame": "04. Habit Management / Streak & Milestones",
+      "screen_id": "HAB-08",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-08"
+    },
+    {
+      "frame": "04. Habit Management / Habit Categories",
+      "screen_id": "HAB-09",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-09"
+    },
+    {
+      "frame": "04. Habit Management / Habit Performance",
+      "screen_id": "HAB-10",
+      "module": "Habit Management",
+      "module_slug": "habit-management",
+      "tint": "blush",
+      "route": "module-habit-management.html#HAB-10"
+    },
+    {
+      "frame": "05. Academic Management / Academic Dashboard",
+      "screen_id": "ACA-01",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-01"
+    },
+    {
+      "frame": "05. Academic Management / Academic Profile",
+      "screen_id": "ACA-02",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-02"
+    },
+    {
+      "frame": "05. Academic Management / Institution & Course",
+      "screen_id": "ACA-03",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-03"
+    },
+    {
+      "frame": "05. Academic Management / Semester Management",
+      "screen_id": "ACA-04",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-04"
+    },
+    {
+      "frame": "05. Academic Management / Subject Library",
+      "screen_id": "ACA-05",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-05"
+    },
+    {
+      "frame": "05. Academic Management / Subject Details",
+      "screen_id": "ACA-06",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-06"
+    },
+    {
+      "frame": "05. Academic Management / Unit & Chapter Explorer",
+      "screen_id": "ACA-07",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-07"
+    },
+    {
+      "frame": "05. Academic Management / Topic Details",
+      "screen_id": "ACA-08",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-08"
+    },
+    {
+      "frame": "05. Academic Management / Syllabus Checklist",
+      "screen_id": "ACA-09",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-09"
+    },
+    {
+      "frame": "05. Academic Management / Study Resources",
+      "screen_id": "ACA-10",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-10"
+    },
+    {
+      "frame": "05. Academic Management / Notes & Attachments",
+      "screen_id": "ACA-11",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-11"
+    },
+    {
+      "frame": "05. Academic Management / Weak Topics",
+      "screen_id": "ACA-12",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-12"
+    },
+    {
+      "frame": "05. Academic Management / Academic Progress",
+      "screen_id": "ACA-13",
+      "module": "Academic Management",
+      "module_slug": "academic-management",
+      "tint": "sage",
+      "route": "module-academic-management.html#ACA-13"
+    },
+    {
+      "frame": "06. Study Management / Study Dashboard",
+      "screen_id": "STD-01",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-01"
+    },
+    {
+      "frame": "06. Study Management / Study Session Setup",
+      "screen_id": "STD-02",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-02"
+    },
+    {
+      "frame": "06. Study Management / Focus Timer",
+      "screen_id": "STD-03",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-03"
+    },
+    {
+      "frame": "06. Study Management / Active Study Session",
+      "screen_id": "STD-04",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-04"
+    },
+    {
+      "frame": "06. Study Management / Session Completion",
+      "screen_id": "STD-05",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-05"
+    },
+    {
+      "frame": "06. Study Management / Study History",
+      "screen_id": "STD-06",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-06"
+    },
+    {
+      "frame": "06. Study Management / Subject-wise Study Analytics",
+      "screen_id": "STD-07",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-07"
+    },
+    {
+      "frame": "06. Study Management / Focus & Distraction Log",
+      "screen_id": "STD-08",
+      "module": "Study Management",
+      "module_slug": "study-management",
+      "tint": "sky",
+      "route": "module-study-management.html#STD-08"
+    },
+    {
+      "frame": "07. College Management / College Dashboard",
+      "screen_id": "COL-01",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-01"
+    },
+    {
+      "frame": "07. College Management / College Timetable",
+      "screen_id": "COL-02",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-02"
+    },
+    {
+      "frame": "07. College Management / Lecture Details",
+      "screen_id": "COL-03",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-03"
+    },
+    {
+      "frame": "07. College Management / Attendance Overview",
+      "screen_id": "COL-04",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-04"
+    },
+    {
+      "frame": "07. College Management / Attendance Details",
+      "screen_id": "COL-05",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-05"
+    },
+    {
+      "frame": "07. College Management / Assignment Manager",
+      "screen_id": "COL-06",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-06"
+    },
+    {
+      "frame": "07. College Management / Practical & Lab Records",
+      "screen_id": "COL-07",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-07"
+    },
+    {
+      "frame": "07. College Management / Faculty & College Information",
+      "screen_id": "COL-08",
+      "module": "College Management",
+      "module_slug": "college-management",
+      "tint": "peach",
+      "route": "module-college-management.html#COL-08"
+    },
+    {
+      "frame": "08. Examination & Revision / Examination Dashboard",
+      "screen_id": "EXM-01",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-01"
+    },
+    {
+      "frame": "08. Examination & Revision / Exam Calendar",
+      "screen_id": "EXM-02",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-02"
+    },
+    {
+      "frame": "08. Examination & Revision / Exam Details",
+      "screen_id": "EXM-03",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-03"
+    },
+    {
+      "frame": "08. Examination & Revision / Preparation Tracker",
+      "screen_id": "EXM-04",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-04"
+    },
+    {
+      "frame": "08. Examination & Revision / Revision Scheduler",
+      "screen_id": "EXM-05",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-05"
+    },
+    {
+      "frame": "08. Examination & Revision / Question Bank",
+      "screen_id": "EXM-06",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-06"
+    },
+    {
+      "frame": "08. Examination & Revision / Mock Test & Results",
+      "screen_id": "EXM-07",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-07"
+    },
+    {
+      "frame": "08. Examination & Revision / Exam Countdown",
+      "screen_id": "EXM-08",
+      "module": "Examination & Revision",
+      "module_slug": "examination-revision",
+      "tint": "coral",
+      "route": "module-examination-revision.html#EXM-08"
+    },
+    {
+      "frame": "09. Task Management / My Tasks",
+      "screen_id": "TSK-01",
+      "module": "Task Management",
+      "module_slug": "task-management",
+      "tint": "butter",
+      "route": "module-task-management.html#TSK-01"
+    },
+    {
+      "frame": "09. Task Management / Create Task",
+      "screen_id": "TSK-02",
+      "module": "Task Management",
+      "module_slug": "task-management",
+      "tint": "butter",
+      "route": "module-task-management.html#TSK-02"
+    },
+    {
+      "frame": "09. Task Management / Task Details",
+      "screen_id": "TSK-03",
+      "module": "Task Management",
+      "module_slug": "task-management",
+      "tint": "butter",
+      "route": "module-task-management.html#TSK-03"
+    },
+    {
+      "frame": "09. Task Management / Task Board",
+      "screen_id": "TSK-04",
+      "module": "Task Management",
+      "module_slug": "task-management",
+      "tint": "butter",
+      "route": "module-task-management.html#TSK-04"
+    },
+    {
+      "frame": "09. Task Management / Recurring Tasks",
+      "screen_id": "TSK-05",
+      "module": "Task Management",
+      "module_slug": "task-management",
+      "tint": "butter",
+      "route": "module-task-management.html#TSK-05"
+    },
+    {
+      "frame": "09. Task Management / Priorities & Deadlines",
+      "screen_id": "TSK-06",
+      "module": "Task Management",
+      "module_slug": "task-management",
+      "tint": "butter",
+      "route": "module-task-management.html#TSK-06"
+    },
+    {
+      "frame": "09. Task Management / Completed & Archived Tasks",
+      "screen_id": "TSK-07",
+      "module": "Task Management",
+      "module_slug": "task-management",
+      "tint": "butter",
+      "route": "module-task-management.html#TSK-07"
+    },
+    {
+      "frame": "10. Calendar & Time Management / Calendar Dashboard",
+      "screen_id": "CAL-01",
+      "module": "Calendar & Time Management",
+      "module_slug": "calendar-time-management",
+      "tint": "sky",
+      "route": "module-calendar-time-management.html#CAL-01"
+    },
+    {
+      "frame": "10. Calendar & Time Management / Daily Calendar",
+      "screen_id": "CAL-02",
+      "module": "Calendar & Time Management",
+      "module_slug": "calendar-time-management",
+      "tint": "sky",
+      "route": "module-calendar-time-management.html#CAL-02"
+    },
+    {
+      "frame": "10. Calendar & Time Management / Weekly Calendar",
+      "screen_id": "CAL-03",
+      "module": "Calendar & Time Management",
+      "module_slug": "calendar-time-management",
+      "tint": "sky",
+      "route": "module-calendar-time-management.html#CAL-03"
+    },
+    {
+      "frame": "10. Calendar & Time Management / Monthly Calendar",
+      "screen_id": "CAL-04",
+      "module": "Calendar & Time Management",
+      "module_slug": "calendar-time-management",
+      "tint": "sky",
+      "route": "module-calendar-time-management.html#CAL-04"
+    },
+    {
+      "frame": "10. Calendar & Time Management / Time Blocking",
+      "screen_id": "CAL-05",
+      "module": "Calendar & Time Management",
+      "module_slug": "calendar-time-management",
+      "tint": "sky",
+      "route": "module-calendar-time-management.html#CAL-05"
+    },
+    {
+      "frame": "10. Calendar & Time Management / Routine Scheduler",
+      "screen_id": "CAL-06",
+      "module": "Calendar & Time Management",
+      "module_slug": "calendar-time-management",
+      "tint": "sky",
+      "route": "module-calendar-time-management.html#CAL-06"
+    },
+    {
+      "frame": "10. Calendar & Time Management / Schedule Conflict Manager",
+      "screen_id": "CAL-07",
+      "module": "Calendar & Time Management",
+      "module_slug": "calendar-time-management",
+      "tint": "sky",
+      "route": "module-calendar-time-management.html#CAL-07"
+    },
+    {
+      "frame": "11. Travel Management / Travel Dashboard",
+      "screen_id": "TRV-01",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-01"
+    },
+    {
+      "frame": "11. Travel Management / Daily Commute",
+      "screen_id": "TRV-02",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-02"
+    },
+    {
+      "frame": "11. Travel Management / Create Journey",
+      "screen_id": "TRV-03",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-03"
+    },
+    {
+      "frame": "11. Travel Management / Journey Details",
+      "screen_id": "TRV-04",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-04"
+    },
+    {
+      "frame": "11. Travel Management / Travel History",
+      "screen_id": "TRV-05",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-05"
+    },
+    {
+      "frame": "11. Travel Management / Trip Planner",
+      "screen_id": "TRV-06",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-06"
+    },
+    {
+      "frame": "11. Travel Management / Travel Expense",
+      "screen_id": "TRV-07",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-07"
+    },
+    {
+      "frame": "11. Travel Management / Travel Checklist",
+      "screen_id": "TRV-08",
+      "module": "Travel Management",
+      "module_slug": "travel-management",
+      "tint": "peach",
+      "route": "module-travel-management.html#TRV-08"
+    },
+    {
+      "frame": "12. Health & Wellness / Wellness Dashboard",
+      "screen_id": "HLH-01",
+      "module": "Health & Wellness",
+      "module_slug": "health-wellness",
+      "tint": "sage",
+      "route": "module-health-wellness.html#HLH-01"
+    },
+    {
+      "frame": "12. Health & Wellness / Sleep Tracker",
+      "screen_id": "HLH-02",
+      "module": "Health & Wellness",
+      "module_slug": "health-wellness",
+      "tint": "sage",
+      "route": "module-health-wellness.html#HLH-02"
+    },
+    {
+      "frame": "12. Health & Wellness / Water Tracker",
+      "screen_id": "HLH-03",
+      "module": "Health & Wellness",
+      "module_slug": "health-wellness",
+      "tint": "sage",
+      "route": "module-health-wellness.html#HLH-03"
+    },
+    {
+      "frame": "12. Health & Wellness / Exercise Tracker",
+      "screen_id": "HLH-04",
+      "module": "Health & Wellness",
+      "module_slug": "health-wellness",
+      "tint": "sage",
+      "route": "module-health-wellness.html#HLH-04"
+    },
+    {
+      "frame": "12. Health & Wellness / Meal Log",
+      "screen_id": "HLH-05",
+      "module": "Health & Wellness",
+      "module_slug": "health-wellness",
+      "tint": "sage",
+      "route": "module-health-wellness.html#HLH-05"
+    },
+    {
+      "frame": "12. Health & Wellness / Mood & Energy Journal",
+      "screen_id": "HLH-06",
+      "module": "Health & Wellness",
+      "module_slug": "health-wellness",
+      "tint": "sage",
+      "route": "module-health-wellness.html#HLH-06"
+    },
+    {
+      "frame": "12. Health & Wellness / Wellness History",
+      "screen_id": "HLH-07",
+      "module": "Health & Wellness",
+      "module_slug": "health-wellness",
+      "tint": "sage",
+      "route": "module-health-wellness.html#HLH-07"
+    },
+    {
+      "frame": "13. Goals Management / Goals Dashboard",
+      "screen_id": "GLS-01",
+      "module": "Goals Management",
+      "module_slug": "goals-management",
+      "tint": "lav",
+      "route": "module-goals-management.html#GLS-01"
+    },
+    {
+      "frame": "13. Goals Management / Create Goal",
+      "screen_id": "GLS-02",
+      "module": "Goals Management",
+      "module_slug": "goals-management",
+      "tint": "lav",
+      "route": "module-goals-management.html#GLS-02"
+    },
+    {
+      "frame": "13. Goals Management / Goal Details",
+      "screen_id": "GLS-03",
+      "module": "Goals Management",
+      "module_slug": "goals-management",
+      "tint": "lav",
+      "route": "module-goals-management.html#GLS-03"
+    },
+    {
+      "frame": "13. Goals Management / Milestone Manager",
+      "screen_id": "GLS-04",
+      "module": "Goals Management",
+      "module_slug": "goals-management",
+      "tint": "lav",
+      "route": "module-goals-management.html#GLS-04"
+    },
+    {
+      "frame": "13. Goals Management / Goal Timeline",
+      "screen_id": "GLS-05",
+      "module": "Goals Management",
+      "module_slug": "goals-management",
+      "tint": "lav",
+      "route": "module-goals-management.html#GLS-05"
+    },
+    {
+      "frame": "13. Goals Management / Goal Progress",
+      "screen_id": "GLS-06",
+      "module": "Goals Management",
+      "module_slug": "goals-management",
+      "tint": "lav",
+      "route": "module-goals-management.html#GLS-06"
+    },
+    {
+      "frame": "13. Goals Management / Achievements",
+      "screen_id": "GLS-07",
+      "module": "Goals Management",
+      "module_slug": "goals-management",
+      "tint": "lav",
+      "route": "module-goals-management.html#GLS-07"
+    },
+    {
+      "frame": "14. Project Management / Project Dashboard",
+      "screen_id": "PRJ-01",
+      "module": "Project Management",
+      "module_slug": "project-management",
+      "tint": "blush",
+      "route": "module-project-management.html#PRJ-01"
+    },
+    {
+      "frame": "14. Project Management / All Projects",
+      "screen_id": "PRJ-02",
+      "module": "Project Management",
+      "module_slug": "project-management",
+      "tint": "blush",
+      "route": "module-project-management.html#PRJ-02"
+    },
+    {
+      "frame": "14. Project Management / Create Project",
+      "screen_id": "PRJ-03",
+      "module": "Project Management",
+      "module_slug": "project-management",
+      "tint": "blush",
+      "route": "module-project-management.html#PRJ-03"
+    },
+    {
+      "frame": "14. Project Management / Project Details",
+      "screen_id": "PRJ-04",
+      "module": "Project Management",
+      "module_slug": "project-management",
+      "tint": "blush",
+      "route": "module-project-management.html#PRJ-04"
+    },
+    {
+      "frame": "14. Project Management / Project Task Board",
+      "screen_id": "PRJ-05",
+      "module": "Project Management",
+      "module_slug": "project-management",
+      "tint": "blush",
+      "route": "module-project-management.html#PRJ-05"
+    },
+    {
+      "frame": "14. Project Management / Project Timeline & Resources",
+      "screen_id": "PRJ-06",
+      "module": "Project Management",
+      "module_slug": "project-management",
+      "tint": "blush",
+      "route": "module-project-management.html#PRJ-06"
+    },
+    {
+      "frame": "15. Notes & Knowledge / Notes Dashboard",
+      "screen_id": "NTS-01",
+      "module": "Notes & Knowledge",
+      "module_slug": "notes-knowledge",
+      "tint": "butter",
+      "route": "module-notes-knowledge.html#NTS-01"
+    },
+    {
+      "frame": "15. Notes & Knowledge / All Notes",
+      "screen_id": "NTS-02",
+      "module": "Notes & Knowledge",
+      "module_slug": "notes-knowledge",
+      "tint": "butter",
+      "route": "module-notes-knowledge.html#NTS-02"
+    },
+    {
+      "frame": "15. Notes & Knowledge / Create Note",
+      "screen_id": "NTS-03",
+      "module": "Notes & Knowledge",
+      "module_slug": "notes-knowledge",
+      "tint": "butter",
+      "route": "module-notes-knowledge.html#NTS-03"
+    },
+    {
+      "frame": "15. Notes & Knowledge / Note Editor",
+      "screen_id": "NTS-04",
+      "module": "Notes & Knowledge",
+      "module_slug": "notes-knowledge",
+      "tint": "butter",
+      "route": "module-notes-knowledge.html#NTS-04"
+    },
+    {
+      "frame": "15. Notes & Knowledge / Formula & Knowledge Library",
+      "screen_id": "NTS-05",
+      "module": "Notes & Knowledge",
+      "module_slug": "notes-knowledge",
+      "tint": "butter",
+      "route": "module-notes-knowledge.html#NTS-05"
+    },
+    {
+      "frame": "15. Notes & Knowledge / Attachments & Documents",
+      "screen_id": "NTS-06",
+      "module": "Notes & Knowledge",
+      "module_slug": "notes-knowledge",
+      "tint": "butter",
+      "route": "module-notes-knowledge.html#NTS-06"
+    },
+    {
+      "frame": "15. Notes & Knowledge / Journal & Daily Reflections",
+      "screen_id": "NTS-07",
+      "module": "Notes & Knowledge",
+      "module_slug": "notes-knowledge",
+      "tint": "butter",
+      "route": "module-notes-knowledge.html#NTS-07"
+    },
+    {
+      "frame": "16. Finance / Finance Dashboard",
+      "screen_id": "FIN-01",
+      "module": "Finance",
+      "module_slug": "finance",
+      "tint": "peach",
+      "route": "module-finance.html#FIN-01"
+    },
+    {
+      "frame": "16. Finance / Expense List",
+      "screen_id": "FIN-02",
+      "module": "Finance",
+      "module_slug": "finance",
+      "tint": "peach",
+      "route": "module-finance.html#FIN-02"
+    },
+    {
+      "frame": "16. Finance / Add Expense",
+      "screen_id": "FIN-03",
+      "module": "Finance",
+      "module_slug": "finance",
+      "tint": "peach",
+      "route": "module-finance.html#FIN-03"
+    },
+    {
+      "frame": "16. Finance / Expense Details",
+      "screen_id": "FIN-04",
+      "module": "Finance",
+      "module_slug": "finance",
+      "tint": "peach",
+      "route": "module-finance.html#FIN-04"
+    },
+    {
+      "frame": "16. Finance / Monthly Budget",
+      "screen_id": "FIN-05",
+      "module": "Finance",
+      "module_slug": "finance",
+      "tint": "peach",
+      "route": "module-finance.html#FIN-05"
+    },
+    {
+      "frame": "16. Finance / Savings Goals",
+      "screen_id": "FIN-06",
+      "module": "Finance",
+      "module_slug": "finance",
+      "tint": "peach",
+      "route": "module-finance.html#FIN-06"
+    },
+    {
+      "frame": "16. Finance / Financial Reports",
+      "screen_id": "FIN-07",
+      "module": "Finance",
+      "module_slug": "finance",
+      "tint": "peach",
+      "route": "module-finance.html#FIN-07"
+    },
+    {
+      "frame": "17. Analytics & Insights / Insights Dashboard",
+      "screen_id": "ANL-01",
+      "module": "Analytics & Insights",
+      "module_slug": "analytics-insights",
+      "tint": "sky",
+      "route": "module-analytics-insights.html#ANL-01"
+    },
+    {
+      "frame": "17. Analytics & Insights / Habit Analytics",
+      "screen_id": "ANL-02",
+      "module": "Analytics & Insights",
+      "module_slug": "analytics-insights",
+      "tint": "sky",
+      "route": "module-analytics-insights.html#ANL-02"
+    },
+    {
+      "frame": "17. Analytics & Insights / Academic Analytics",
+      "screen_id": "ANL-03",
+      "module": "Analytics & Insights",
+      "module_slug": "analytics-insights",
+      "tint": "sky",
+      "route": "module-analytics-insights.html#ANL-03"
+    },
+    {
+      "frame": "17. Analytics & Insights / Time Distribution",
+      "screen_id": "ANL-04",
+      "module": "Analytics & Insights",
+      "module_slug": "analytics-insights",
+      "tint": "sky",
+      "route": "module-analytics-insights.html#ANL-04"
+    },
+    {
+      "frame": "17. Analytics & Insights / Productivity Trends",
+      "screen_id": "ANL-05",
+      "module": "Analytics & Insights",
+      "module_slug": "analytics-insights",
+      "tint": "sky",
+      "route": "module-analytics-insights.html#ANL-05"
+    },
+    {
+      "frame": "17. Analytics & Insights / Finance Analytics",
+      "screen_id": "ANL-06",
+      "module": "Analytics & Insights",
+      "module_slug": "analytics-insights",
+      "tint": "sky",
+      "route": "module-analytics-insights.html#ANL-06"
+    },
+    {
+      "frame": "17. Analytics & Insights / Custom Reports & Export",
+      "screen_id": "ANL-07",
+      "module": "Analytics & Insights",
+      "module_slug": "analytics-insights",
+      "tint": "sky",
+      "route": "module-analytics-insights.html#ANL-07"
+    },
+    {
+      "frame": "18. AI Assistant / AI Assistant Home",
+      "screen_id": "AI-01",
+      "module": "AI Assistant",
+      "module_slug": "ai-assistant",
+      "tint": "lav",
+      "route": "module-ai-assistant.html#AI-01"
+    },
+    {
+      "frame": "18. AI Assistant / AI Chat",
+      "screen_id": "AI-02",
+      "module": "AI Assistant",
+      "module_slug": "ai-assistant",
+      "tint": "lav",
+      "route": "module-ai-assistant.html#AI-02"
+    },
+    {
+      "frame": "18. AI Assistant / AI Daily Planner",
+      "screen_id": "AI-03",
+      "module": "AI Assistant",
+      "module_slug": "ai-assistant",
+      "tint": "lav",
+      "route": "module-ai-assistant.html#AI-03"
+    },
+    {
+      "frame": "18. AI Assistant / AI Recommendations",
+      "screen_id": "AI-04",
+      "module": "AI Assistant",
+      "module_slug": "ai-assistant",
+      "tint": "lav",
+      "route": "module-ai-assistant.html#AI-04"
+    },
+    {
+      "frame": "18. AI Assistant / AI Report Generator",
+      "screen_id": "AI-05",
+      "module": "AI Assistant",
+      "module_slug": "ai-assistant",
+      "tint": "lav",
+      "route": "module-ai-assistant.html#AI-05"
+    },
+    {
+      "frame": "18. AI Assistant / AI Conversation History",
+      "screen_id": "AI-06",
+      "module": "AI Assistant",
+      "module_slug": "ai-assistant",
+      "tint": "lav",
+      "route": "module-ai-assistant.html#AI-06"
+    },
+    {
+      "frame": "19. Notifications / Notification Centre",
+      "screen_id": "NOT-01",
+      "module": "Notifications",
+      "module_slug": "notifications",
+      "tint": "coral",
+      "route": "module-notifications.html#NOT-01"
+    },
+    {
+      "frame": "19. Notifications / Reminder Management",
+      "screen_id": "NOT-02",
+      "module": "Notifications",
+      "module_slug": "notifications",
+      "tint": "coral",
+      "route": "module-notifications.html#NOT-02"
+    },
+    {
+      "frame": "19. Notifications / Notification Preferences",
+      "screen_id": "NOT-03",
+      "module": "Notifications",
+      "module_slug": "notifications",
+      "tint": "coral",
+      "route": "module-notifications.html#NOT-03"
+    },
+    {
+      "frame": "19. Notifications / Notification History",
+      "screen_id": "NOT-04",
+      "module": "Notifications",
+      "module_slug": "notifications",
+      "tint": "coral",
+      "route": "module-notifications.html#NOT-04"
+    },
+    {
+      "frame": "20. Settings & Personalization / Profile & Account",
+      "screen_id": "SET-01",
+      "module": "Settings & Personalization",
+      "module_slug": "settings-personalization",
+      "tint": "sage",
+      "route": "module-settings-personalization.html#SET-01"
+    },
+    {
+      "frame": "20. Settings & Personalization / Personal Preferences",
+      "screen_id": "SET-02",
+      "module": "Settings & Personalization",
+      "module_slug": "settings-personalization",
+      "tint": "sage",
+      "route": "module-settings-personalization.html#SET-02"
+    },
+    {
+      "frame": "20. Settings & Personalization / Appearance & Theme",
+      "screen_id": "SET-03",
+      "module": "Settings & Personalization",
+      "module_slug": "settings-personalization",
+      "tint": "sage",
+      "route": "module-settings-personalization.html#SET-03"
+    },
+    {
+      "frame": "20. Settings & Personalization / Language & Region",
+      "screen_id": "SET-04",
+      "module": "Settings & Personalization",
+      "module_slug": "settings-personalization",
+      "tint": "sage",
+      "route": "module-settings-personalization.html#SET-04"
+    },
+    {
+      "frame": "20. Settings & Personalization / Privacy & Permissions",
+      "screen_id": "SET-05",
+      "module": "Settings & Personalization",
+      "module_slug": "settings-personalization",
+      "tint": "sage",
+      "route": "module-settings-personalization.html#SET-05"
+    },
+    {
+      "frame": "20. Settings & Personalization / Security Settings",
+      "screen_id": "SET-06",
+      "module": "Settings & Personalization",
+      "module_slug": "settings-personalization",
+      "tint": "sage",
+      "route": "module-settings-personalization.html#SET-06"
+    },
+    {
+      "frame": "20. Settings & Personalization / Integration Management",
+      "screen_id": "SET-07",
+      "module": "Settings & Personalization",
+      "module_slug": "settings-personalization",
+      "tint": "sage",
+      "route": "module-settings-personalization.html#SET-07"
+    },
+    {
+      "frame": "21. Backup & Synchronization / Sync Dashboard",
+      "screen_id": "SYN-01",
+      "module": "Backup & Synchronization",
+      "module_slug": "backup-synchronization",
+      "tint": "sky",
+      "route": "module-backup-synchronization.html#SYN-01"
+    },
+    {
+      "frame": "21. Backup & Synchronization / Offline Data Queue",
+      "screen_id": "SYN-02",
+      "module": "Backup & Synchronization",
+      "module_slug": "backup-synchronization",
+      "tint": "sky",
+      "route": "module-backup-synchronization.html#SYN-02"
+    },
+    {
+      "frame": "21. Backup & Synchronization / Backup & Restore",
+      "screen_id": "SYN-03",
+      "module": "Backup & Synchronization",
+      "module_slug": "backup-synchronization",
+      "tint": "sky",
+      "route": "module-backup-synchronization.html#SYN-03"
+    },
+    {
+      "frame": "21. Backup & Synchronization / Data Export & Account Deletion",
+      "screen_id": "SYN-04",
+      "module": "Backup & Synchronization",
+      "module_slug": "backup-synchronization",
+      "tint": "sky",
+      "route": "module-backup-synchronization.html#SYN-04"
+    }
+  ]
+}

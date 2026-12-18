@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docs &amp; setup · Personal Life OS</title>
+<meta name="description" content="How this site is built, hosted on GitHub Pages, and how the Personal Life OS application blueprint maps to it.">
+<meta name="theme-color" content="#fdf9f0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/pwa-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/pwa-512.png">
+<script src="assets/js/design.js"></script>
+<link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+<link rel="stylesheet" href="assets/css/public-android.css">
+
+</head>
+<body data-page="docs">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="sidebar-scrim" id="sidebar-scrim"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation"></aside>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation"></button>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> · <span>Docs &amp; setup</span></nav>
+      <div class="spacer"></div>
+      <label class="search-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="site-search" placeholder="Search screens…" aria-label="Search screens"></label>
+      <a class="btn sm butter" href="gallery.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Gallery</a>
+    </header>
+    
+  <main class="page" id="main">
+    <div class="hero" style="padding:36px 0 10px">
+      <div class="eyebrow"><span class="tag sage">Docs</span><span class="tag plain">Zero-dependency static site</span></div>
+      <h1 class="hero-title" style="max-width:18ch;font-size:clamp(2.2rem,4.6vw,3.4rem)">How this <em>works</em></h1>
+    </div>
+
+    <section class="section" id="pages" style="margin-top:20px">
+      <div class="section-head"><div class="left"><div class="kicker">GitHub Pages</div><h2>Hosting &amp; the <em>URL</em></h2></div></div>
+      <div class="grid cols-2">
+        <div class="card sticker">
+          <div class="kicker">Live URL</div>
+          <h3 class="h3" style="font-size:1.3rem"><a href="https://p4rnt.github.io/zefox/" target="_blank" rel="noopener" style="text-decoration:none">https://p4rnt.github.io/zefox/ ↗</a></h3>
+          <p class="muted" style="font-size:var(--fs-small);margin-top:6px">This is the URL that appears at the top of the repository as its website link.</p>
+        </div>
+        <div class="card sticker" style="background:var(--butter)">
+          <div class="kicker">One-time setup (if Pages is off)</div>
+          <ol style="margin:0;padding-left:18px;font-size:var(--fs-small);line-height:1.7">
+            <li>Open <span class="mono">github.com/P4rnt/zefox/settings/pages</span></li>
+            <li>Under <b>Build and deployment</b>, set <b>Source</b> to <b>GitHub Actions</b></li>
+            <li>Push to <span class="mono">main</span> — <span class="mono">.github/workflows/pages.yml</span> builds and deploys automatically</li>
+            <li>Repo <b>About → Website</b> field: <span class="mono">https://p4rnt.github.io/zefox/</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="card sticker" style="margin-top:18px">
+        <div class="row between" style="margin-bottom:8px"><div><div class="kicker">Deploy workflow · .github/workflows/pages.yml</div></div><button class="btn sm" data-copy="#wf-code">Copy</button></div>
+        <pre id="wf-code" style="margin:0;overflow-x:auto;font-size:0.72rem;line-height:1.5"><code>name: Build &amp; Deploy Personal Life OS to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run build
+      - run: npm run gallery
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+  deploy:
+    needs: build
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v4</code></pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="left"><div class="kicker">Build pipeline</div><h2>What <span class="mono">npm run build</span> does</h2></div></div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-time">1 · data</div><div class="tl-title">Reads src/data/modules.json</div><div class="tl-sub">21 modules · 152 screens · slugs + tints + icons</div></div>
+        <div class="tl-item"><div class="tl-time">2 · pages</div><div class="tl-title">Generates index, template, gallery, database, docs, site map + 21 module pages</div><div class="tl-sub">Pure Node string templates — zero dependencies</div></div>
+        <div class="tl-item"><div class="tl-time">3 · assets</div><div class="tl-title">Copies public/ (CSS tokens, fonts, JS, images)</div><div class="tl-sub">Fonts: Archivo Black, Playfair Display, Space Grotesk, Caveat</div></div>
+        <div class="tl-item"><div class="tl-time">4 · gallery</div><div class="tl-title">npm run gallery renders all 152 screen previews</div><div class="tl-sub">Headless Chromium → public/gallery/&lt;SCREEN-ID&gt;.png</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="left"><div class="kicker">Product blueprint</div><h2>What's on this site <em>today</em> vs the app</h2><p>The 24-page master blueprint describes the full application; this repository hosts its design system, template approval page and complete 152-screen design gallery. The app itself is the next build phase.</p></div></div>
+      <div class="grid cols-3">
+        <div class="card sticker" style="background:var(--sage)"><div class="kicker">Done here</div><h3 class="h3">Design system + 152 screen designs</h3><p style="font-size:var(--fs-small);margin:6px 0 0">Tokens, components, 21 module pages, gallery, blueprint previews, database reference.</p></div>
+        <div class="card sticker" style="background:var(--butter)"><div class="kicker">Next</div><h3 class="h3">React + TypeScript + Vite app</h3><p style="font-size:var(--fs-small);margin:6px 0 0">Local DB (SQLite/IndexedDB), repository layer, sync engine, Capacitor APK.</p></div>
+        <div class="card sticker" style="background:var(--blush)"><div class="kicker">Then</div><h3 class="h3">Supabase + AI gateway</h3><p style="font-size:var(--fs-small);margin:6px 0 0">Auth, RLS, storage, edge functions, reminders and the grounded AI assistant.</p></div>
+      </div>
+    </section>
+  </main>
+  </div>
+</div>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/screens.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/screen-render.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/monitor.js"></script>
+<nav class="and-bottomnav" aria-label="Primary mobile navigation">
+    <div class="and-bottomnav-in">
+      <a class="and-nav-item" href="today.html" data-and-item="today"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>Today</span></a>
+      <a class="and-nav-item" href="quest.html" data-and-item="quest"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.6 4.4L17 9l-4.4 1.6L11 15l-1.6-4.4L5 9l4.4-1.6L11 3z"/><path d="M18 14l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z"/></svg></span><span>Quest</span></a>
+      <a class="and-nav-item" href="study.html" data-and-item="study"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span>Study</span></a>
+      <a class="and-nav-item" href="community.html" data-and-item="community"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z"/></svg></span><span>Community</span></a>
+      <a class="and-nav-item" href="share.html" data-and-item="share"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span>Share</span></a>
+    </div>
+  </nav>
+  <div class="design-switch" id="design-switch" role="group" aria-label="Layout mode">
+    <button type="button" data-design-set="auto">Auto</button>
+    <button type="button" data-design-set="browser">Desktop</button>
+    <button type="button" data-design-set="android">Android</button>
+  </div>
+</body>
+</html>

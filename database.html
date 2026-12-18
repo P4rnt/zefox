@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Database blueprint · Personal Life OS</title>
+<meta name="description" content="Relational model, table inventory, RLS policy reference and offline sync contract for Personal Life OS.">
+<meta name="theme-color" content="#fdf9f0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/pwa-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/pwa-512.png">
+<script src="assets/js/design.js"></script>
+<link rel="preload" href="assets/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+<link rel="stylesheet" href="assets/css/public-android.css">
+
+</head>
+<body data-page="database">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="sidebar-scrim" id="sidebar-scrim"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation"></aside>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation"></button>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> · <span>Database blueprint</span></nav>
+      <div class="spacer"></div>
+      <label class="search-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="site-search" placeholder="Search screens…" aria-label="Search screens"></label>
+      <a class="btn sm butter" href="gallery.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Gallery</a>
+    </header>
+    
+  <main class="page" id="main">
+    <div class="hero" style="padding:36px 0 10px">
+      <div class="eyebrow"><span class="tag sky">Blueprint · section 7</span><span class="tag plain">PostgreSQL + Supabase</span></div>
+      <h1 class="hero-title" style="max-width:18ch;font-size:clamp(2.2rem,4.6vw,3.4rem)">Data <em>blueprint</em></h1>
+      <p class="hero-sub">A relational system with user-owned records, stable UUIDs, timestamps, explicit status fields and row-level security on every table.</p>
+    </div>
+
+    <section class="section" style="margin-top:24px">
+      <div class="section-head"><div class="left"><div class="kicker">Logical table inventory</div><h2>Entities by <em>domain</em></h2></div></div>
+      <div class="stack" style="gap:22px">
+        
+          <div class="card sticker">
+            <div class="kicker">Identity & Onboarding</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">profiles</td><td>id, full_name, avatar_path, timezone, locale, week_starts_on</td></tr><tr><td class="mono">user_preferences</td><td>user_id PK, theme, language, notifications_enabled, week_start_day</td></tr><tr><td class="mono">onboarding_progress</td><td>user_id, step, completed_at</td></tr><tr><td class="mono">enabled_modules</td><td>id, user_id, module_key, enabled, settings · unique(user_id, module_key)</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">Habits</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">habit_categories</td><td>id, user_id, name, color, icon</td></tr><tr><td class="mono">habits</td><td>id, user_id, category_id, title, tracking_type, target_value, start_date, active, deleted_at</td></tr><tr><td class="mono">habit_schedules</td><td>habit_id, frequency, weekdays, reminder_time, schedule_config</td></tr><tr><td class="mono">habit_logs</td><td>id, user_id, habit_id, log_date, status, value, note · unique(habit_id, log_date)</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">Academics & Study</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">semesters</td><td>id, user_id, institution_name, program_name, semester_number, start_date, end_date, status</td></tr><tr><td class="mono">subjects</td><td>id, user_id, semester_id, name, subject_code, target_hours, color</td></tr><tr><td class="mono">academic_units</td><td>id, subject_id, title, unit_number, sort_order</td></tr><tr><td class="mono">topics</td><td>id, unit_id, title, description, estimated_minutes</td></tr><tr><td class="mono">topic_progress</td><td>id, user_id, topic_id, status, mastery_score 0–100</td></tr><tr><td class="mono">study_sessions</td><td>id, user_id, subject_id, topic_id, planned_seconds, actual_seconds, started_at, ended_at, status</td></tr><tr><td class="mono">focus_events</td><td>id, user_id, session_id, event_type, occurred_at</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">College & Exams</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">college_timetable</td><td>id, user_id, subject_id, weekday, start_time, end_time, room</td></tr><tr><td class="mono">attendance_records</td><td>id, user_id, subject_id, class_date, status, source, recorded_at</td></tr><tr><td class="mono">assignments</td><td>id, user_id, subject_id, title, due_at, status, attachment_path</td></tr><tr><td class="mono">practical_records</td><td>id, user_id, subject_id, title, performed_at, status, notes</td></tr><tr><td class="mono">examinations</td><td>id, user_id, semester_id, title, exam_date, exam_type</td></tr><tr><td class="mono">revision_items</td><td>id, user_id, topic_id, scheduled_at, status, completed_at</td></tr><tr><td class="mono">mock_tests</td><td>id, user_id, subject_id, title, total_marks, score, attempted_at</td></tr><tr><td class="mono">question_attempts</td><td>id, user_id, topic_id, question_id, answer, correct, attempted_at</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">Tasks & Calendar</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">tasks</td><td>id, user_id, title, description, module_key, priority, status, due_at, scheduled_start, scheduled_end, completed_at, deleted_at</td></tr><tr><td class="mono">task_dependencies</td><td>task_id, depends_on_task_id (no self-dependency, no cycles)</td></tr><tr><td class="mono">calendar_events</td><td>id, user_id, title, event_type, starts_at, ends_at, timezone, source_module, source_record_id, location</td></tr><tr><td class="mono">time_blocks</td><td>id, user_id, task_id, starts_at, ends_at, actual_start, actual_end</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">Travel & Wellness</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">journeys</td><td>id, user_id, origin, destination, travel_mode, planned_departure, actual_departure, actual_arrival, distance_km</td></tr><tr><td class="mono">trips</td><td>id, user_id, title, start_date, end_date, status</td></tr><tr><td class="mono">travel_expenses</td><td>id, user_id, journey_id, amount, currency, category</td></tr><tr><td class="mono">sleep_logs</td><td>id, user_id, sleep_at, wake_at, duration_seconds, quality</td></tr><tr><td class="mono">water_logs</td><td>id, user_id, logged_at, amount_ml</td></tr><tr><td class="mono">exercise_logs</td><td>id, user_id, activity, duration_seconds, logged_at</td></tr><tr><td class="mono">meal_logs</td><td>id, user_id, meal_type, description, logged_at</td></tr><tr><td class="mono">mood_logs</td><td>id, user_id, mood, energy, logged_at</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">Goals, Projects & Notes</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">goals</td><td>id, user_id, title, description, target_date, progress 0–100, status</td></tr><tr><td class="mono">milestones</td><td>goal_id, title, due_date, completed_at, sort_order</td></tr><tr><td class="mono">projects</td><td>id, user_id, title, description, status, start_date, target_date</td></tr><tr><td class="mono">project_resources</td><td>project_id, title, resource_type, storage_path</td></tr><tr><td class="mono">notes</td><td>id, user_id, title, content, subject_id, project_id, tags, deleted_at</td></tr><tr><td class="mono">note_attachments</td><td>id, user_id, note_id, storage_path, mime_type, size_bytes</td></tr><tr><td class="mono">journal_entries</td><td>id, user_id, entry_date, content, mood</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">Finance, AI & Analytics</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">expense_categories</td><td>id, user_id, name</td></tr><tr><td class="mono">expenses</td><td>id, user_id, title, amount &gt;= 0, currency ISO 4217, category, expense_date, source_module, journey_id</td></tr><tr><td class="mono">budgets</td><td>id, user_id, category_id, amount, period_start, period_end</td></tr><tr><td class="mono">savings_goals</td><td>id, user_id, title, target_amount, current_amount, target_date</td></tr><tr><td class="mono">ai_conversations</td><td>id, user_id, title, created_at</td></tr><tr><td class="mono">ai_messages</td><td>id, conversation_id, role, content, source_refs, created_at</td></tr><tr><td class="mono">analytics_snapshots</td><td>id, user_id, metric_key, period_start, period_end, value</td></tr><tr><td class="mono">saved_reports</td><td>id, user_id, title, configuration</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card sticker">
+            <div class="kicker">Notifications, Sync & Governance</div>
+            <div class="table-scroll"><table class="spec-table" style="margin-top:8px">
+              <thead><tr><th style="width:210px">Table</th><th>Important fields &amp; constraints</th></tr></thead>
+              <tbody><tr><td class="mono">notifications</td><td>id, user_id, title, body, notification_type, scheduled_at, delivered_at, read_at</td></tr><tr><td class="mono">reminder_rules</td><td>id, user_id, module_key, entity_id, trigger_config, enabled</td></tr><tr><td class="mono">device_installations</td><td>id, user_id, installation_id, platform, last_seen_at</td></tr><tr><td class="mono">sync_operations</td><td>id, user_id, device_id, entity_type, entity_id, operation, payload, client_version, processed_at, error_message</td></tr><tr><td class="mono">audit_logs</td><td>id, user_id, action, entity_type, entity_id, details, created_at</td></tr><tr><td class="mono">user_exports</td><td>id, user_id, format, status, storage_path, created_at</td></tr></tbody>
+            </table></div>
+          </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="left"><div class="kicker">Row Level Security</div><h2>Ownership is <em>enforced</em>, not assumed</h2><p>Representative core policy from the blueprint. Production migrations define policies for every table, including child tables, storage buckets, RPCs and Edge Functions.</p></div></div>
+      <div class="card sticker" style="background:var(--ink);color:var(--paper)">
+        <div class="row between" style="margin-bottom:8px"><span class="tag butter">SQL · RLS</span><button class="btn sm" data-copy="#rls-sql" style="background:#fff;color:var(--ink)">Copy</button></div>
+        <pre id="rls-sql" style="margin:0;overflow-x:auto;font-size:0.8rem;line-height:1.6"><code>alter table public.habits enable row level security;
+
+create policy "Users manage their own habits"
+on public.habits
+for all
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+-- Apply equivalent ownership rules to every user-owned table.
+-- For child tables without user_id, verify ownership through
+-- the parent row using a secure policy or database function.</code></pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="left"><div class="kicker">Offline-first sync</div><h2>Write local, <em>sync</em> safe</h2><p>Validate → write to local SQLite / IndexedDB → update UI → append to durable outbox → push when online → server validates owner, schema and base version → idempotency check → commit → return canonical version.</p></div></div>
+      <div class="grid cols-2">
+        <div class="card sticker" style="background:var(--butter)">
+          <div class="kicker">Sync operation contract</div>
+          <pre style="margin:0;overflow-x:auto;font-size:0.74rem;line-height:1.55"><code>{
+  "operation_id": "UUID",
+  "entity_type": "habit_log",
+  "entity_id": "UUID",
+  "operation": "insert | update | delete",
+  "base_version": 0,
+  "client_version": 1,
+  "device_id": "UUID",
+  "payload": {},
+  "created_at": "UTC timestamp"
+}</code></pre>
+        </div>
+        <div class="card sticker">
+          <div class="kicker">Conflict handling</div>
+          <div class="list-row"><span class="lead" style="background:var(--sage)">1</span><div><div class="t">Only one device changed the record</div><div class="s">Apply update after version validation</div></div></div>
+          <div class="list-row"><span class="lead" style="background:var(--blush)">2</span><div><div class="t">Two devices changed different fields</div><div class="s">Merge only if field-level merge is safe</div></div></div>
+          <div class="list-row"><span class="lead" style="background:var(--butter)">3</span><div><div class="t">Same field changed twice</div><div class="s">Preserve both versions or request review</div></div></div>
+          <div class="list-row"><span class="lead" style="background:var(--sky)">4</span><div><div class="t">Offline deletion</div><div class="s">Tombstone it and propagate</div></div></div>
+          <div class="list-row"><span class="lead" style="background:var(--peach)">5</span><div><div class="t">Retry after failure</div><div class="s">Exponential backoff + jitter, bounded attempts</div></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+</div>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/screens.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/screen-render.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/monitor.js"></script>
+<nav class="and-bottomnav" aria-label="Primary mobile navigation">
+    <div class="and-bottomnav-in">
+      <a class="and-nav-item" href="today.html" data-and-item="today"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>Today</span></a>
+      <a class="and-nav-item" href="quest.html" data-and-item="quest"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.6 4.4L17 9l-4.4 1.6L11 15l-1.6-4.4L5 9l4.4-1.6L11 3z"/><path d="M18 14l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z"/></svg></span><span>Quest</span></a>
+      <a class="and-nav-item" href="study.html" data-and-item="study"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span>Study</span></a>
+      <a class="and-nav-item" href="community.html" data-and-item="community"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z"/></svg></span><span>Community</span></a>
+      <a class="and-nav-item" href="share.html" data-and-item="share"><span class="and-nav-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span>Share</span></a>
+    </div>
+  </nav>
+  <div class="design-switch" id="design-switch" role="group" aria-label="Layout mode">
+    <button type="button" data-design-set="auto">Auto</button>
+    <button type="button" data-design-set="browser">Desktop</button>
+    <button type="button" data-design-set="android">Android</button>
+  </div>
+</body>
+</html>

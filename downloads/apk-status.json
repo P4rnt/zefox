@@ -1,0 +1,12 @@
+{
+  "status": "live",
+  "channel": "beta",
+  "signing": "debug-beta",
+  "has_aab": false,
+  "version": "2.3.0",
+  "sha256": "3952de007d3b4a22e78a3baffb4dc93e350e2f7ea6035634e6d4f743d0c7d5ef",
+  "size_bytes": 13885964,
+  "commit": "7f53c77",
+  "built_at": "2026-12-18T03:23:23Z",
+  "run_url": "https://github.com/P4rnt/zefox/actions/runs/50206719489"
+}
