@@ -332,7 +332,7 @@ html[data-design="android"] .auth2-submit.auth2-passkey {
 }
 @media (min-width: 901px) {
   html.design-browser .app-grid { align-items: stretch; }
-  html.design-browser .app-head-side { align-items: flex-end; }
+  html.design-browser .app-head-side { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 }
 
 /* ---------- Step 8: Offline cache & sync-queue banner controls ---------- */

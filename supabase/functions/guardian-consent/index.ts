@@ -30,7 +30,11 @@ const sha256 = async (s) => {
 };
 const randHex = (bytes) =>
   Array.from(crypto.getRandomValues(new Uint8Array(bytes))).map((b) => b.toString(16).padStart(2, '0')).join('');
-const randOtp = () => String(Math.floor(100000 + Math.random() * 900000));
+const randOtp = () => {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return String(100000 + (buf[0] % 900000));
+};
 const maskEmail = (e) => {
   const [u, d] = String(e || '').split('@');
   if (!d) return '••••';
@@ -40,8 +44,8 @@ const maskEmail = (e) => {
 let googleToken = null;
 let googleJwks = null;
 
-async function getGoogleJwks() {
-  if (googleJwks) return googleJwks;
+async function getGoogleJwks(force = false) {
+  if (googleJwks && !force) return googleJwks;
   const res = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
   if (!res.ok) throw new Error('jwks-fetch-failed');
   const data = await res.json();
@@ -58,9 +62,14 @@ async function verifyFirebaseIdToken(idToken, projectId) {
   const [h, p, s] = idToken.split('.');
   if (!h || !p || !s) throw new Error('bad-token');
   const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(h)));
+  if (header.alg !== 'RS256') throw new Error('bad-alg');
   const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(p)));
-  const keys = await getGoogleJwks();
-  const key = keys[header.kid];
+  let keys = await getGoogleJwks(false);
+  let key = keys[header.kid];
+  if (!key) {
+    keys = await getGoogleJwks(true);
+    key = keys[header.kid];
+  }
   if (!key) throw new Error('unknown-kid');
   const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlToBytes(s), new TextEncoder().encode(h + '.' + p));
   if (!ok) throw new Error('bad-signature');
@@ -141,6 +150,7 @@ function safeOrigin(raw, req) {
   const env = Deno.env.get('PUBLIC_SITE_URL');
   if (env && /^https:\/\//.test(env)) return env.replace(/\/$/, '');
   const cand = String(raw || req.headers.get('Origin') || '').replace(/\/$/, '');
+  if (/^https:\/\/p4rnt\.github\.io$/i.test(cand)) return DEFAULT_ORIGIN;
   if (/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[a-z0-9._-]+)?$/i.test(cand) && /(p4rnt\.github\.io|\.vercel\.app|zefox\.)/i.test(cand)) return cand;
   return DEFAULT_ORIGIN;
 }
@@ -195,6 +205,8 @@ Deno.serve(async (req) => {
       if (name.length < 2) return json({ error: 'guardian-name' }, 400);
       if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return json({ error: 'guardian-email' }, 400);
       if (email === String(payload.email || '').toLowerCase()) return json({ error: 'guardian-email-is-child' }, 400);
+      const ipHash = (await sha256((req.headers.get('x-forwarded-for') || 'local') + ':zefox-gsalt')).slice(0, 64);
+      if (!(await rateLimit('guardian_request', ipHash, 5, 60))) return json({ error: 'rate-limited', message: 'Too many guardian requests. Please try again in an hour.' }, 429);
 
       // one pending request per child: replace the old pending one
       await sb('zefox_guardians?child_uid=eq.' + encodeURIComponent(uid) + '&status=eq.pending', { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
@@ -203,7 +215,6 @@ Deno.serve(async (req) => {
       const otp = randOtp();
       const token_hash = await sha256(token);
       const otp_hash = await sha256(token + ':' + otp);
-      const ip_hash = await sha256((req.headers.get('x-forwarded-for') || 'local') + ':zefox-g');
       const inserted = await sb('zefox_guardians', {
         method: 'POST', headers: { Prefer: 'return=representation' },
         body: JSON.stringify({
@@ -211,7 +222,7 @@ Deno.serve(async (req) => {
           status: 'pending', token_hash, otp_hash,
           expires_at: new Date(Date.now() + 7 * 864e5).toISOString(),
           otp_expires_at: new Date(Date.now() + 15 * 60e3).toISOString(),
-          ip_hash: ip_hash.slice(0, 64), user_agent: String(req.headers.get('user-agent') || '').slice(0, 200),
+          ip_hash: ipHash, user_agent: String(req.headers.get('user-agent') || '').slice(0, 200),
         }),
       });
       const g = Array.isArray(inserted) ? inserted[0] : inserted;
@@ -250,6 +261,8 @@ Deno.serve(async (req) => {
       if (!g) return json({ error: 'not-found' }, 404);
       if (g.status !== 'pending') return json({ error: 'already-' + g.status }, 409);
       if (new Date(g.expires_at).getTime() < Date.now()) return json({ error: 'expired' }, 410);
+      const ipHash = (await sha256((req.headers.get('x-forwarded-for') || 'local') + ':zefox-gsalt')).slice(0, 64);
+      if (!(await rateLimit('guardian_otp', ipHash, 10, 60))) return json({ error: 'rate-limited', message: 'Too many code requests. Please try again later.' }, 429);
       const otp = randOtp();
       await sb('zefox_guardians?id=eq.' + g.id, {
         method: 'PATCH', headers: { Prefer: 'return=minimal' },
@@ -333,6 +346,10 @@ Deno.serve(async (req) => {
 
     return json({ error: 'unknown-action' }, 400);
   } catch (err) {
-    return json({ error: String((err as Error)?.message || err).slice(0, 300) }, 400);
+    const msg = String((err as Error)?.message || err);
+    if (/bad-token|bad-alg|unknown-kid|bad-signature|token-expired|bad-aud|bad-iss|no-sub/.test(msg)) {
+      return json({ error: 'unauthorized', detail: msg }, 401);
+    }
+    return json({ error: msg.slice(0, 300) }, 400);
   }
 });

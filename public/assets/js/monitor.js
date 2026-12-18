@@ -5,6 +5,7 @@
    - skip localhost/file previews so dev noise does not pollute the production table. */
 (function () {
   if (/(^|\.)localhost$|^127\.0\.0\.1$|^0\.0\.0\.0$/.test(location.hostname) || location.protocol === 'file:') return;
+  if (/Google-Read-Aloud|Googlebot|bingbot|DuckDuckBot|Slurp|YandexBot|Baiduspider/i.test(navigator.userAgent || '')) return;
   function cfg() { var c = window.LIFEOS_SUPABASE; return c && c.url && c.key ? c : null; }
 
   var seen = {};

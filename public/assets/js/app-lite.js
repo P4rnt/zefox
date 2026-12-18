@@ -102,15 +102,17 @@
     };
 
     async function loadTodayTasks(user) {
+      if (!$('#task-list')) return;
       const h = await headers(user);
-      const open = await fetch(CFG.url + '/rest/v1/zefox_tasks?select=id,title,done,due_date&done=eq.false&or=(due_date.is.null,due_date.lte.' + todayISO() + ')&order=created_at.asc&limit=60', { headers: h }).then((r) => r.ok ? r.json() : []);
-      const done = await fetch(CFG.url + '/rest/v1/zefox_tasks?select=id,title,done,due_date&done=eq.true&due_date=eq.' + todayISO() + '&order=created_at.asc&limit=40', { headers: h }).then((r) => r.ok ? r.json() : []);
+      const open = await fetch(CFG.url + '/rest/v1/zefox_tasks?select=id,title,done,due_date&done=eq.false&or=(due_date.is.null,due_date.lte.' + todayISO() + ')&order=created_at.asc&limit=60', { headers: h }).then((r) => r.ok ? r.json() : []).catch(() => []);
+      const done = await fetch(CFG.url + '/rest/v1/zefox_tasks?select=id,title,done,due_date&done=eq.true&due_date=eq.' + todayISO() + '&order=created_at.asc&limit=40', { headers: h }).then((r) => r.ok ? r.json() : []).catch(() => []);
       const all = (open || []).concat(done || []).filter((t, i, arr) => arr.findIndex((x) => x.id === t.id) === i);
       renderTaskList(all, $('#task-empty'), { due: false });
     }
     async function loadAllTasks(user) {
+      if (!$('#task-list')) return;
       const h = await headers(user);
-      const rows = await fetch(CFG.url + '/rest/v1/zefox_tasks?select=id,title,done,due_date&order=done.asc,due_date.asc.nullslast,created_at.desc&limit=150', { headers: h }).then((r) => r.ok ? r.json() : []);
+      const rows = await fetch(CFG.url + '/rest/v1/zefox_tasks?select=id,title,done,due_date&order=done.asc,due_date.asc.nullslast,created_at.desc&limit=150', { headers: h }).then((r) => r.ok ? r.json() : []).catch(() => []);
       renderTaskList(rows || [], $('#task-empty'), { due: true });
     }
     const reloadTasks = (user) => $('#task-due') ? loadAllTasks(user) : loadTodayTasks(user);
@@ -1406,20 +1408,21 @@
         const studyCard = $('#card-study'); if (studyCard) studyCard.hidden = areas.length ? areas.indexOf('study') < 0 : false;
         const blocksCard = $('#card-blocks'); if (blocksCard) blocksCard.hidden = areas.length ? areas.indexOf('timetable') < 0 && areas.indexOf('exams') < 0 : false;
       }
+      const safeRun = async (fn) => { try { await fn(); } catch (_e) {} };
       if ($('#tt-form')) {
         const goal = $('#tt-goal'); if (goal) goal.textContent = (prof && prof.exam_goal) || draft.exam_goal || 'No goal set yet — you can add one in Edit setup.';
         initTimetable();
-        await loadBlocks(user);
+        await safeRun(() => loadBlocks(user));
       }
-      await reloadTasks(user);
-      if ($('#block-list')) await loadTodayBlocks(user);
-      if (isTodayPage) initTodayEmpty(user);
-      if ($('#st-ring-fg')) { initStudyTimer(); await loadStudyDashboard(user); }
-      if ($('#today-study-total')) await loadTodayStudy(user);
-      if ($('#hb-cal')) { const loadH = initHabits(); if (loadH) await loadH(user); }
-      if ($('#at-list')) { const loadA = initAttendance(); if (loadA) await loadA(user); }
-      if ($('#bg-form')) { const loadB = initBudget(); if (loadB) await loadB(user); }
-      if ($('#in-sums')) { const loadI = initInsights(); if (loadI) await loadI(user); }
+      if ($('#task-list')) await safeRun(() => reloadTasks(user));
+      if ($('#block-list')) await safeRun(() => loadTodayBlocks(user));
+      if (isTodayPage) await safeRun(() => initTodayEmpty(user));
+      if ($('#st-ring-fg')) { initStudyTimer(); await safeRun(() => loadStudyDashboard(user)); }
+      if ($('#today-study-total')) await safeRun(() => loadTodayStudy(user));
+      if ($('#hb-cal')) { const loadH = initHabits(); if (loadH) await safeRun(() => loadH(user)); }
+      if ($('#at-list')) { const loadA = initAttendance(); if (loadA) await safeRun(() => loadA(user)); }
+      if ($('#bg-form')) { const loadB = initBudget(); if (loadB) await safeRun(() => loadB(user)); }
+      if ($('#in-sums')) { const loadI = initInsights(); if (loadI) await safeRun(() => loadI(user)); }
       if ($('#ac-export')) initAccount();
       initBetaFeedback(user);
     });

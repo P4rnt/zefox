@@ -105,15 +105,18 @@
         return '<article class="lite-card mx-card" data-nt-id="' + esc(n.id) + '">' +
           '<div class="mx-card-top"><h3>' + esc(n.title) + '</h3>' +
             '<div class="mx-meta">' +
+              (String(n.id).indexOf('local-') === 0 ? '<span class="tag plain">Queued</span>' : '') +
               (n.pinned ? '<span class="tag butter">Pinned</span>' : '') +
               (n.subject ? '<span class="tag sky">' + esc(n.subject) + '</span>' : '') +
             '</div></div>' +
           (n.body ? '<p class="mx-body">' + esc(n.body.slice(0, 500)) + (n.body.length > 500 ? '…' : '') + '</p>' : '<p class="mx-muted">Empty note</p>') +
           (tags.length ? '<div class="mx-meta">' + tags.map(function (t) { return '<span class="tag plain">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
           '<div class="mx-card-actions">' +
-            '<button type="button" class="mx-btn-xs' + (n.pinned ? ' is-pin' : '') + '" data-nt-pin="' + esc(n.id) + '">' + (n.pinned ? 'Unpin' : 'Pin') + '</button>' +
-            '<button type="button" class="mx-btn-xs" data-nt-edit="' + esc(n.id) + '">Edit</button>' +
-            '<button type="button" class="mx-btn-xs is-del" data-nt-del="' + esc(n.id) + '">Delete</button>' +
+            (String(n.id).indexOf('local-') === 0
+              ? '<span class="mx-muted">Waiting to sync before editing…</span>'
+              : '<button type="button" class="mx-btn-xs' + (n.pinned ? ' is-pin' : '') + '" data-nt-pin="' + esc(n.id) + '">' + (n.pinned ? 'Unpin' : 'Pin') + '</button>' +
+                '<button type="button" class="mx-btn-xs" data-nt-edit="' + esc(n.id) + '">Edit</button>' +
+                '<button type="button" class="mx-btn-xs is-del" data-nt-del="' + esc(n.id) + '">Delete</button>') +
             '<span class="mx-muted" style="margin-left:auto">' + esc(fmtDate(n.updated_at || n.created_at)) + '</span>' +
           '</div></article>';
       }).join('');
@@ -155,7 +158,12 @@
           : await api('POST', 'zefox_notes', user, payload, 'return=representation');
         form.hidden = true;
         if (out.queued) {
-          notes.unshift(Object.assign({ id: id || ('local-' + Date.now()), updated_at: new Date().toISOString() }, payload));
+          var nowIso = new Date().toISOString();
+          if (id) {
+            notes = notes.map(function (x) { return String(x.id) === String(id) ? Object.assign({}, x, payload, { updated_at: nowIso }) : x; });
+          } else {
+            notes.unshift(Object.assign({ id: 'local-' + Date.now(), updated_at: nowIso }, payload));
+          }
           render();
         } else {
           await load();

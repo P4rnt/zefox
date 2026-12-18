@@ -47,6 +47,22 @@
     if (!res.ok) throw new Error('api-' + res.status);
     return true;
   }
+  async function ensureClaim(user) {
+    if (typeof window.LIFEOS_ENSURE_CLAIM === 'function') {
+      try { await window.LIFEOS_ENSURE_CLAIM(user); } catch (e) {}
+    }
+  }
+  function loadLocalDraft(uid) {
+    try { return JSON.parse(localStorage.getItem('lifeos_profile_v1_' + uid) || 'null') || {}; } catch (e) { return {}; }
+  }
+  async function saveProfileProgress(user, patch) {
+    if (!user || !(CFG.url && CFG.key)) return;
+    await ensureClaim(user);
+    if (typeof window.LIFEOS_SYNC_PROFILE === 'function') {
+      try { await window.LIFEOS_SYNC_PROFILE(user); } catch (e) {}
+    }
+    try { await sbPatch('zefox_profiles?id=eq.' + encodeURIComponent(user.uid), user, patch); } catch (e) {}
+  }
   const todayISO = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   const dowISO = () => { const j = new Date().getDay(); return j === 0 ? 7 : j; };
 
@@ -105,8 +121,7 @@
 
     /* ---------- SKIP (every mini-setup) ---------- */
     $$('[data-skip]').forEach((b) => b.addEventListener('click', () => {
-      const step = b.closest('.onb2-step');
-      showDone({ kind: 'skip', goal, label: NEXT_ACTION[goal] ? NEXT_ACTION[goal].hint : '' });
+      finish('skip', NEXT_ACTION[goal] ? NEXT_ACTION[goal].hint : '');
     }));
 
     /* ---------- save helpers ---------- */
@@ -115,15 +130,17 @@
       // mark onboarding complete at the profile level (needs the signed-in user)
       const user = a && a.currentUser;
       if (user) {
-        try { await sbPatch('zefox_profiles?id=eq.' + encodeURIComponent(user.uid), user, { onboarding_completed_at: new Date().toISOString(), life_areas: [goal === 'timetable' ? 'timetable' : goal] }); } catch (e) {}
+        const patch = { onboarding_completed_at: new Date().toISOString() };
+        if (goal) patch.life_areas = [goal === 'timetable' ? 'timetable' : goal];
+        await saveProfileProgress(user, patch);
         try { localStorage.setItem('lifeos_profile_v1_' + user.uid + '_onb2', JSON.stringify({ goal, done_at: new Date().toISOString() })); } catch (e) {}
       }
       // Under-18 users: the ONE next action is the guardian consent step, not Today/calendar.
       try {
         const uid = user && user.uid;
         const draft = uid ? JSON.parse(localStorage.getItem('lifeos_profile_v1_' + uid) || 'null') : null;
-        isMinor = !!(draft && draft.age_band === 'minor_self');
-      } catch (e) { isMinor = false; }
+        isMinor = isMinor || !!(draft && draft.age_band === 'minor_self');
+      } catch (e) {}
       showDone({ kind, goal, label });
     };
     const showDone = ({ kind, goal: g, label }) => {
@@ -255,8 +272,11 @@
 
     /* ---------- 2E explore ---------- */
     const ex = $('#onb2-explore-go');
-    if (ex) ex.addEventListener('click', () => {
-      if (a && a.currentUser) { sbPatch('zefox_profiles?id=eq.' + encodeURIComponent(a.currentUser.uid), a.currentUser, { onboarding_completed_at: new Date().toISOString() }).catch(() => {}); }
+    if (ex) ex.addEventListener('click', async () => {
+      ex.disabled = true;
+      if (a && a.currentUser) {
+        await saveProfileProgress(a.currentUser, { onboarding_completed_at: new Date().toISOString() });
+      }
       window.location.href = 'today.html';
     });
 
@@ -282,14 +302,17 @@
       // if the profile is already onboarded and not editing → straight to Today
       (async () => {
         try {
+          await ensureClaim(u);
           const token = await u.getIdToken();
           const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(u.uid) + '&select=onboarding_completed_at,life_areas,age_band', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + token } });
           const row = res.ok ? (await res.json())[0] : null;
+          const draft = loadLocalDraft(u.uid);
+          if (row && row.age_band === 'minor_self') isMinor = true;
           const isGoogle = Array.isArray(u.providerData) && u.providerData.some((p) => p && p.providerId === 'google.com');
-          if (res.ok && isGoogle && !(row && row.age_band)) {
+          if (res.ok && ((isGoogle && !(row && row.age_band)) || (!row && !draft.age_band))) {
             window.location.replace('onboarding-classic.html?complete=1'); return;
           }
-              if (row && row.onboarding_completed_at && !new URLSearchParams(location.search).get('redo') && !sessionStorage.getItem('zefox_onb2_force')) {
+          if (row && row.onboarding_completed_at && !new URLSearchParams(location.search).get('redo') && !sessionStorage.getItem('zefox_onb2_force')) {
             // already onboarded (or come back from the success screen) → Today
             window.location.replace('today.html'); return;
           }
