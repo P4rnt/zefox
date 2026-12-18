@@ -149,17 +149,18 @@
     return run;
   }
 
-  /* ---------- profile upsert into Supabase (zefox_profiles) using the Firebase ID token ---------- */
+  /* ---------- profile insert-if-missing into Supabase (zefox_profiles) using the Firebase ID token ---------- */
   async function syncProfile(user, draft) {
     try {
       if (!user || !(CFG.url && CFG.key)) return false;
+      const d = draft || loadDraft(user.uid) || {};
+      if (!d.age_band) return false; // never create a bare row without verified age_band / DOB (preserves DPDP gate)
       await ensureClaim(user);
       const token = await user.getIdToken();
-      const d = draft || loadDraft(user.uid) || {};
       const body = {
         id: user.uid,
         full_name: d.full_name || user.displayName || null,
-        age_band: d.age_band || null,
+        age_band: d.age_band,
         consent_status: (d.age_band === 'minor_self' || d.guardian_required) ? 'minor_self_declared' : 'self',
       };
       if (d.dob) body.dob = d.dob;
@@ -169,13 +170,15 @@
           apikey: CFG.key,
           Authorization: 'Bearer ' + token,
           'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates,return=minimal',
+          Prefer: 'resolution=ignore-duplicates,return=minimal',
         },
         body: JSON.stringify(body),
       });
       return res.ok;
     } catch (e) { return false; }
   }
+  window.LIFEOS_ENSURE_CLAIM = ensureClaim;
+  window.LIFEOS_SYNC_PROFILE = syncProfile;
 
 
 
@@ -185,19 +188,19 @@
   }
 
   /* ---------- cloud profile + post-auth routing (onboarding gate) ---------- */
-  async function fetchCloudProfile(user) {
+  async function fetchCloudProfileState(user) {
     try {
-      if (!user || !(CFG.url && CFG.key)) return null;
+      if (!user || !(CFG.url && CFG.key)) return { ok: false, row: null };
       await ensureClaim(user);
       const token = await user.getIdToken();
       const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(user.uid) +
         '&select=full_name,dob,course,exam_goal,life_areas,onboarding_completed_at,consent_status,age_band', {
         headers: { apikey: CFG.key, Authorization: 'Bearer ' + token },
       });
-      if (!res.ok) return null;
+      if (!res.ok) return { ok: false, row: null };
       const rows = await res.json();
-      return Array.isArray(rows) && rows.length ? rows[0] : null;
-    } catch (e) { return null; }
+      return { ok: true, row: Array.isArray(rows) && rows.length ? rows[0] : null };
+    } catch (e) { return { ok: false, row: null }; }
   }
   function safeNext() {
     try {
@@ -214,16 +217,20 @@
   }
   async function routeAfterAuth(user, minor) {
     const next = safeNext();
-    const prof = await fetchCloudProfile(user);
+    const { ok, row: prof } = await fetchCloudProfileState(user);
+    const draft = (user && loadDraft(user.uid)) || {};
     if (prof && prof.onboarding_completed_at) {
       if (prof.age_band === 'minor_self' && prof.consent_status !== 'guardian_verified') { window.location.href = 'parental-consent.html'; return; }
       if (next && next !== 'onboarding.html' && next !== 'auth-done.html') { window.location.href = next; return; }
       window.location.href = 'today.html'; return;
     }
-    if (isGoogleUser(user) && !(prof && prof.age_band)) {
+    if (ok && isGoogleUser(user) && !(prof && prof.age_band)) {
       window.location.href = 'onboarding-classic.html?complete=1'; return;
     }
-    if (!prof && (loadDraft(user.uid) || {}).onboarding_completed_at) { window.location.href = 'today.html'; return; }
+    if (!prof && draft.onboarding_completed_at) { window.location.href = 'today.html'; return; }
+    if (ok && !prof && !draft.age_band) {
+      window.location.href = 'onboarding-classic.html?complete=1'; return;
+    }
     window.location.href = 'onboarding.html';
   }
 
@@ -372,12 +379,14 @@
         const user = cred.user;
         try { await user.updateProfile({ displayName: name }); } catch (e2) {}
         await ensureClaim(user);
-        if (minor) { await recordConsent(user, '1.0', 'u18-decl-v1-2026-12-16'); }
-        saveDraft(user.uid, {
+        const signupDraft = {
           full_name: name, dob: dobVal,
           age_band: minor ? 'minor_self' : 'adult',
           guardian_required: false,
-        });
+        };
+        saveDraft(user.uid, signupDraft);
+        await syncProfile(user, signupDraft);
+        if (minor) { await recordConsent(user, '1.0', 'u18-decl-v1-2026-12-16'); }
         try {
           await user.sendEmailVerification({ url: ABS('verify.html'), handleCodeInApp: false });
         } catch (e3) { /* account exists; user can resend from verify page */ }
@@ -599,7 +608,7 @@
       a.applyActionCode(oobCode).then(async () => {
         setBusy(btn, false);
         const u = a.currentUser;
-        if (u) { try { await u.reload(); } catch (e) {} if (a.currentUser) { syncProfile(a.currentUser); } }
+        if (u) { try { await u.reload(); } catch (e) {} if (a.currentUser) { await syncProfile(a.currentUser); } }
         showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
         setTimeout(() => { finish(a.currentUser); }, 900);
       }).catch(async (err) => {
@@ -609,7 +618,7 @@
           try { await u.reload(); } catch (e) {}
           if (u.emailVerified) {
             setBusy(btn, false);
-            syncProfile(u);
+            await syncProfile(u);
             showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
             setTimeout(() => { finish(u); }, 700);
             return;
@@ -634,9 +643,10 @@
       setBusy(btn, true, 'Checking');
       try {
         await u.reload();
-        setBusy(btn, false);
         if (u.emailVerified) {
-          ensureClaim(u);
+          await ensureClaim(u);
+          await syncProfile(u);
+          setBusy(btn, false);
           const draft = loadDraft(u.uid) || {};
           showMsg(form, 'Email verified — welcome to Personal Life OS!', 'ok', 'verify-msg');
           setTimeout(async () => {
@@ -644,6 +654,7 @@
             await routeAfterAuth(u, false);
           }, 500);
         } else {
+          setBusy(btn, false);
           showMsg(form, 'Not verified yet — open the link from the email first, then tap “I’ve clicked the link”.', 'err', 'verify-msg');
         }
       } catch (err) { setBusy(btn, false); showMsg(form, friendly(err), 'err', 'verify-msg'); }
@@ -877,7 +888,8 @@
           setTimeout(() => { window.location.href = 'verify.html'; }, 800);
           return;
         }
-        ensureClaim(u);
+        await ensureClaim(u);
+        await syncProfile(u);
         const draft = loadDraft(u.uid) || {};
         setBusy(btn, false);
         if (draft.guardian_required) {
@@ -983,6 +995,7 @@
       if (!user) return;
       try {
         const draft = loadDraft(user.uid) || {};
+        await ensureClaim(user);
         const token = await user.getIdToken?.();
         const res = await fetch(CFG.url + '/rest/v1/zefox_profiles?id=eq.' + encodeURIComponent(user.uid) + '&select=age_band,consent_status,guardian_email,onboarding_completed_at&limit=1', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + token } });
         const row = res.ok ? (await res.json())[0] : null;
@@ -1021,7 +1034,7 @@
       if (user.emailVerified) syncProfile(user, draft);
       const name = user.displayName || draft.full_name || '';
       if (tag) tag.textContent = 'Signed in';
-      if (sub) sub.textContent = 'You’re logged in to Personal Life OS. The full app is the next build phase — your account is ready for it.';
+      if (sub) sub.textContent = 'You’re logged in to Personal Life OS — your planner is ready.';
       nameEl.textContent = name ? ('Welcome, ' + name + '!') : 'Welcome!';
       if (emailEl) emailEl.textContent = user.email || '';
       if (outBtn) outBtn.hidden = false;
