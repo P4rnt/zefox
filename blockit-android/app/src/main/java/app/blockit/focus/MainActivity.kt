@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private val Accent = Color(0xFFFF5A1F)
@@ -308,20 +309,76 @@ private fun InsightsScreen() {
 private fun ProgressScreen() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("blockit_local", Context.MODE_PRIVATE) }
+    val dao = remember { (context.applicationContext as BlockitApplication).database.blockitDao() }
+    val scope = rememberCoroutineScope()
+    val habits by dao.observeHabits().collectAsState(initial = emptyList())
+    val today = java.time.LocalDate.now().toString()
+    val completions by dao.observeCompletionsForDate(today).collectAsState(initial = emptyList())
+    val completedIds = remember(completions) { completions.map { it.habitId }.toSet() }
+    var showAdd by remember { mutableStateOf(false) }
+    var newHabit by remember { mutableStateOf("") }
+
     Column(Modifier.fillMaxSize().background(Ink).padding(22.dp)) {
         Text("Progress", color = Paper, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Text("Small sessions build lasting consistency.", color = Muted)
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(18.dp))
         Surface(color = SurfaceDark, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(20.dp)) {
                 Text("FOCUS TOWER", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
                 Spacer(Modifier.height(8.dp))
-                Text("0 floors", color = Paper, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                Text("Complete verified sessions to grow your tower.", color = Muted, fontSize = 13.sp)
+                Text(prefs.getInt("completed_sessions", 0).toString() + " sessions", color = Paper, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text("Complete focus sessions to build your consistency.", color = Muted, fontSize = 13.sp)
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Text("Completed sessions: " + prefs.getInt("completed_sessions", 0), color = Paper)
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Daily habits", color = Paper, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            TextButton(onClick = { showAdd = true }) { Text("+ ADD", color = Accent) }
+        }
+        Text(completedIds.size.toString() + " of " + habits.size + " completed today", color = Muted, fontSize = 12.sp)
+        Spacer(Modifier.height(8.dp))
+        if (habits.isEmpty()) {
+            Text("Add your first habit to start tracking daily consistency.", color = Muted, fontSize = 13.sp)
+        } else {
+            LazyColumn {
+                items(habits, key = { it.id }) { habit ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp).background(SurfaceDark, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = habit.id in completedIds,
+                            onCheckedChange = { checked ->
+                                scope.launch {
+                                    if (checked) dao.completeHabit(app.blockit.focus.data.HabitCompletionEntity(habit.id, today, System.currentTimeMillis()))
+                                    else dao.removeHabitCompletion(habit.id, today)
+                                }
+                            },
+                            colors = CheckboxDefaults.colors(checkedColor = Accent)
+                        )
+                        Text(habit.title, color = Paper, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+    if (showAdd) {
+        AlertDialog(
+            onDismissRequest = { showAdd = false },
+            title = { Text("New habit") },
+            text = { OutlinedTextField(value = newHabit, onValueChange = { newHabit = it }, label = { Text("Habit name") }, singleLine = true) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val title = newHabit.trim()
+                    if (title.isNotEmpty()) scope.launch {
+                        dao.saveHabit(app.blockit.focus.data.HabitEntity(title = title, createdAtEpochMs = System.currentTimeMillis()))
+                        newHabit = ""
+                        showAdd = false
+                    }
+                }) { Text("SAVE", color = Accent) }
+            },
+            dismissButton = { TextButton(onClick = { showAdd = false }) { Text("CANCEL") } }
+        )
     }
 }
 
