@@ -48,8 +48,10 @@ Status values: **Planned** · **In progress** · **Implemented** · **Verified**
 | Achievements | Planned | Milestones with accessible labels |
 | Screen-time reports | Planned (permission entry point only) | UsageStatsManager data with permission-state handling |
 | Widgets | Planned | At-a-glance timer/status; refresh and stale-state handling |
+| Pomodoro cycles | In progress | Domain transition rules tested; automatic phase orchestration and break UI pending |
+| Habit tracking | In progress | Room model/DAO and daily checklist UI foundation |
 
-| Pomodoro cycles | In progress (domain transition rules tested; automatic phase orchestration and break UI pending) |\n| Habit tracking | In progress (Room model/DAO and daily checklist UI foundation) |\n\n## Cross-phase quality requirements
+## Cross-phase quality requirements
 
 - Offline-first operation; no mandatory sign-in or network dependency.
 - Room migrations and data integrity tests.
