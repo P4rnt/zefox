@@ -1,0 +1,87 @@
+name: BLOCKIT Beta Release
+
+on:
+  push:
+    tags:
+      - "blockit-v*"
+  workflow_dispatch:
+    inputs:
+      prerelease_label:
+        description: "Release label"
+        required: true
+        default: "beta"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blockit-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build and publish installable beta APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build installable debug APK
+        working-directory: blockit-android
+        run: gradle :app:assembleDebug
+
+      - name: Generate SHA-256 checksum
+        run: |
+          cd blockit-android/app/build/outputs/apk/debug
+          sha256sum app-debug.apk > app-debug.apk.sha256
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: blockit-${{ github.ref_name }}-debug
+          path: |
+            blockit-android/app/build/outputs/apk/debug/app-debug.apk
+            blockit-android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "BLOCKIT ${{ github.ref_name }} — Beta"
+          tag_name: ${{ github.ref_name }}
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            ## BLOCKIT Android Beta
+
+            This is an installable **debug-signed beta APK** for testing. It is not a Play Store production release.
+
+            - Review the project changelog and QA matrix before installing.
+            - Android Accessibility and Usage Access permissions are opt-in and must be enabled by the user.
+            - OEM background restrictions may affect scheduled behaviour.
+            - Report reproducible issues with device model and Android version.
+
+            The APK SHA-256 checksum is attached.
+          files: |
+            blockit-android/app/build/outputs/apk/debug/app-debug.apk
+            blockit-android/app/build/outputs/apk/debug/app-debug.apk.sha256
