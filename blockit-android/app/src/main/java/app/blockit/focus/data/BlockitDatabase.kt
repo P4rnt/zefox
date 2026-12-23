@@ -89,6 +89,12 @@ interface BlockitDao {
 
     @Query("SELECT * FROM habit_completions WHERE habitId = :habitId ORDER BY localDate DESC")
     fun observeHabitCompletions(habitId: Long): Flow<List<HabitCompletionEntity>>
+
+    @Query("SELECT * FROM habit_completions WHERE localDate = :localDate")
+    fun observeCompletionsForDate(localDate: String): Flow<List<HabitCompletionEntity>>
+
+    @Query("DELETE FROM habit_completions WHERE habitId = :habitId AND localDate = :localDate")
+    suspend fun removeHabitCompletion(habitId: Long, localDate: String)
 }
 
 @Database(
